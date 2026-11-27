@@ -1,0 +1,147 @@
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { EditorRico } from '../../componentes/editor-rico';
+import {
+  ICONE_DA_ORIGEM,
+  ICONES_DE_HABILIDADE,
+  ICONES_DE_RECARGA,
+  corDaHabilidade,
+  iconeDeHabilidade,
+} from '../../componentes/icones-habilidades';
+import { Modal } from '../../componentes/modal';
+import {
+  CORES_DAS_ROLAGENS,
+  Habilidade,
+  habilidadeVazia,
+  OrigemHabilidade,
+  Personagem,
+} from '../../modelos/personagem';
+import { htmlParaTexto, resumir } from '../../regras/texto-rico';
+import { REGRAS_DE_USOS, usosMaximos } from '../../regras/usos';
+import { EstadoFicha } from '../../servicos/estado-ficha.service';
+
+export const ORIGENS: readonly { id: OrigemHabilidade; nome: string; singular: string }[] = [
+  { id: 'raca', nome: 'Raça', singular: 'Habilidade de raça' },
+  { id: 'classe', nome: 'Classe', singular: 'Habilidade de classe' },
+  { id: 'talento', nome: 'Talentos', singular: 'Talento' },
+  { id: 'outra', nome: 'Outras', singular: 'Outra habilidade' },
+];
+
+const RECARGAS: Record<string, string> = {
+  curto: 'Recupera no descanso curto.',
+  longo: 'Recupera no descanso longo.',
+};
+
+// Eager: os campos alteram o objeto do personagem direto (sem signals), então a tela confere tudo a cada evento.
+@Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
+  selector: 'app-painel-habilidades',
+  imports: [FormsModule, Modal, EditorRico],
+  host: { class: 'habilidades-host' },
+  templateUrl: './painel-habilidades.html',
+})
+export class PainelHabilidades {
+  protected readonly estado = inject(EstadoFicha);
+  protected readonly ORIGENS = ORIGENS;
+  protected readonly RECARGAS = RECARGAS;
+
+  protected readonly aberta = signal<Habilidade | null>(null);
+  protected readonly editando = signal(false);
+  protected readonly confirmandoExclusao = signal(false);
+
+  protected readonly ICONES = ICONES_DE_HABILIDADE;
+  protected readonly ICONES_DE_RECARGA = ICONES_DE_RECARGA;
+  protected readonly CORES = CORES_DAS_ROLAGENS;
+  protected readonly corDaHabilidade = corDaHabilidade;
+  /** A galeria de ícones aberta no editor. */
+  protected readonly escolhendoIcone = signal(false);
+  protected readonly REGRAS_DE_USOS = REGRAS_DE_USOS;
+  protected readonly usosMaximos = usosMaximos;
+
+  protected get p(): Personagem {
+    return this.estado.personagem()!;
+  }
+
+  /** Todas as habilidades, por origem (raça, classe, talento, outras) e na ordem em que foram criadas. */
+  protected ordenadas(): Habilidade[] {
+    const ordem = ORIGENS.map((o) => o.id);
+    return [...this.p.habilidades].sort(
+      (a, b) => ordem.indexOf(a.origem) - ordem.indexOf(b.origem),
+    );
+  }
+
+  protected icone(h: Habilidade) {
+    return iconeDeHabilidade(h.icone, h.origem);
+  }
+
+  protected iconeDaOrigem(origem: OrigemHabilidade) {
+    return iconeDeHabilidade(ICONE_DA_ORIGEM[origem], origem);
+  }
+
+  protected escolherIcone(h: Habilidade, id: string): void {
+    h.icone = id;
+    this.escolhendoIcone.set(false);
+  }
+
+  /** "Raça", "Classe", "Talento", "Outra": escrito na carta, ao lado do selo. */
+  protected origemCurta(origem: OrigemHabilidade): string {
+    return { raca: 'Raça', classe: 'Classe', talento: 'Talento', outra: 'Outra' }[origem];
+  }
+
+  protected resumo(h: Habilidade): string {
+    return resumir(h.resumo, h.descricao);
+  }
+
+  protected nomeDaOrigem(origem: OrigemHabilidade): string {
+    return ORIGENS.find((o) => o.id === origem)?.singular ?? '';
+  }
+
+  protected nova(origem: OrigemHabilidade): void {
+    const h = habilidadeVazia(origem);
+    this.p.habilidades.push(h);
+    this.abrir(h, true);
+  }
+
+  protected abrir(h: Habilidade, editar = false): void {
+    this.escolhendoIcone.set(false);
+    this.aberta.set(h);
+    this.editando.set(editar);
+    this.confirmandoExclusao.set(false);
+  }
+
+  /** Uma habilidade nova fechada sem nada escrito não fica na ficha. */
+  protected fechar(): void {
+    const h = this.aberta();
+    if (h && !h.nome.trim() && !h.resumo.trim() && !htmlParaTexto(h.descricao)) {
+      this.p.habilidades = this.p.habilidades.filter((x) => x !== h);
+    }
+    this.aberta.set(null);
+    this.estado.salvarDepois();
+  }
+
+  protected excluir(): void {
+    const h = this.aberta();
+    this.p.habilidades = this.p.habilidades.filter((x) => x !== h);
+    this.aberta.set(null);
+    this.estado.salvarDepois();
+  }
+
+  protected usos(h: Habilidade): number[] {
+    const max = usosMaximos(this.p, h) ?? 0;
+    return Array.from({ length: max }, (_, i) => i);
+  }
+
+  protected disponiveis(h: Habilidade): number {
+    const max = this.usos(h).length;
+    return Math.max(0, max - Math.min(max, h.usosGastos));
+  }
+
+  /** Clicar num uso disponível gasta até ele; num gasto, recupera até ele. */
+  protected marcarUso(h: Habilidade, i: number, evento: Event): void {
+    evento.stopPropagation();
+    const max = this.usos(h).length;
+    const disponiveis = this.disponiveis(h);
+    h.usosGastos = max - (i < disponiveis ? i : i + 1);
+    this.estado.salvarDepois();
+  }
+}

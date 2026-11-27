@@ -1,0 +1,466 @@
+// Página inicial (mestre ou jogador) e visão do mestre: mesas e a mesa aberta.
+
+// Início ---------------------------------------------------------------------------
+
+// Tudo centrado: a escolha é a única coisa da página.
+.inicio-pagina {
+  max-width: 900px;
+  min-height: calc(100vh - 56px);
+  margin: 0 auto;
+  padding: 48px 20px 64px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+}
+
+.inicio-topo .lista-sub {
+  margin-inline: auto;
+}
+
+.inicio-topo h1 {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 64px;
+  font-weight: 600;
+  line-height: 0.9;
+}
+
+.visoes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 40px;
+}
+
+.visao {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 26px 26px 24px;
+  border: 1.5px solid var(--linha-fina);
+  border-radius: 10px;
+  background: var(--papel);
+  color: inherit;
+  text-decoration: none;
+  transition:
+    border-color 0.15s,
+    transform 0.15s;
+  svg {
+    width: 46px;
+    height: 46px;
+    margin-bottom: 6px;
+    fill: none;
+    stroke: var(--destaque);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  &:hover {
+    border-color: var(--destaque);
+    transform: translateY(-2px);
+    .visao-nome {
+      color: var(--destaque-texto);
+    }
+  }
+  // A última visão escolhida neste navegador.
+  &.ultima {
+    border-color: var(--linha);
+  }
+}
+
+.visao-nome {
+  font-family: var(--fonte-titulo);
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.visao-texto {
+  color: var(--tinta-suave);
+}
+
+.visao-extra {
+  margin-top: auto;
+  padding-top: 10px;
+  font-family: var(--fonte-versalete);
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: lowercase;
+  color: var(--destaque-texto);
+  &.aviso {
+    color: var(--perigo);
+  }
+}
+
+@media (max-width: 640px) {
+  .inicio-topo h1 {
+    font-size: 48px;
+  }
+  .visoes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .visao,
+  .visao:hover {
+    transition: none;
+    transform: none;
+  }
+}
+
+.inicio-links {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 26px;
+}
+
+.inicio-livro {
+  padding: 9px 18px;
+  font-size: 15px;
+  svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: var(--destaque);
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+  }
+}
+
+// Livro de regras ----------------------------------------------------------------------
+
+.livro-pdf {
+  display: block;
+  width: 100%;
+  height: calc(100vh - 56px);
+  border: 0;
+  background: var(--mesa);
+}
+
+.livro-vazio {
+  max-width: 560px;
+  min-height: calc(100vh - 56px);
+  margin: 0 auto;
+  padding: 40px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  text-align: center;
+  h1 {
+    margin: 0;
+    font-family: var(--fonte-titulo);
+    font-size: 52px;
+    font-weight: 600;
+    line-height: 0.95;
+  }
+  .lista-sub {
+    margin: 0 0 6px;
+  }
+}
+
+.livro-icone {
+  width: 56px;
+  height: 56px;
+  fill: none;
+  stroke: var(--destaque);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+
+// Campos e avisos das páginas do mestre ------------------------------------------------------
+
+.campo-linha {
+  flex: 1;
+  min-width: 0;
+  max-width: 460px;
+  padding: 7px 10px;
+  border: 1.5px solid var(--linha-fina);
+  border-radius: 3px;
+  background: var(--campo);
+  color: var(--tinta);
+  font: inherit;
+  &:focus {
+    outline: none;
+    border-color: var(--linha);
+  }
+}
+
+.lista-acoes + .lista-acoes {
+  margin-top: -8px;
+}
+
+.aviso-nuvem {
+  margin-top: 30px;
+  padding: 16px 18px;
+  border-left: 3px solid var(--destaque);
+  background: var(--painel);
+  strong {
+    display: block;
+    margin-bottom: 4px;
+  }
+  code {
+    font-size: 13.5px;
+    color: var(--destaque-texto);
+  }
+}
+
+// Mesa aberta ------------------------------------------------------------------------
+
+.mesa-pagina {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  min-height: calc(100vh - 56px);
+}
+
+.mesa-principal {
+  min-width: 0;
+  padding: 36px 28px 60px;
+}
+
+.mesa-topo {
+  margin-bottom: 22px;
+}
+
+// O nome é editável direto, sem cara de campo até receber o foco.
+.mesa-nome {
+  width: 100%;
+  padding: 2px 4px;
+  margin-left: -4px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--tinta);
+  font-family: var(--fonte-titulo);
+  font-size: 54px;
+  font-weight: 600;
+  line-height: 1;
+  &:hover {
+    background: var(--destaque-fundo);
+  }
+  &:focus {
+    outline: none;
+    background: var(--campo);
+  }
+}
+
+.mesa-fichas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+  list-style: none;
+  margin: 24px 0 0;
+  padding: 0;
+  .registro-vazio {
+    grid-column: 1 / -1;
+  }
+}
+
+.mesa-ficha {
+  --cor-vida: var(--linha);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 16px 12px;
+  border: 1px solid var(--linha-fina);
+  border-top: 3px solid var(--cor-vida);
+  border-radius: 8px;
+  background: var(--papel);
+  &[data-vida='cheio'] {
+    --cor-vida: var(--vida-cheia);
+  }
+  &[data-vida='ferido'] {
+    --cor-vida: var(--vida-ferida);
+  }
+  &[data-vida='critico'],
+  &[data-vida='caido'] {
+    --cor-vida: var(--vida-critica);
+  }
+  .registro-acoes {
+    flex-wrap: wrap;
+    margin-top: 2px;
+  }
+}
+
+.mesa-ficha-corpo {
+  display: flex;
+  flex-direction: column;
+  color: inherit;
+  text-decoration: none;
+  &:hover .registro-nome {
+    color: var(--destaque-texto);
+  }
+}
+
+// "pelo mestre" e "com vantagem" lado a lado na mesma rolagem.
+.modo-usado + .modo-usado {
+  margin-left: 0.3em;
+}
+
+.mesa-temp {
+  margin-left: 4px;
+  color: var(--vida-temp);
+}
+
+// As mensagens usam o visual do painel de rolagens, sempre ao lado (vira bloco embaixo no celular).
+.mesa-mensagens {
+  height: calc(100vh - 56px);
+  top: 56px;
+}
+
+.mesa-filtro {
+  padding: 4px 14px 8px;
+  select {
+    width: 100%;
+    padding: 6px 8px;
+    border: 1.5px solid var(--linha-fina);
+    border-radius: 3px;
+    background: var(--campo);
+    color: var(--tinta);
+    font: inherit;
+  }
+}
+
+@media (max-width: 1099px) {
+  .mesa-pagina {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mesa-principal {
+    padding: 28px 16px 30px;
+  }
+  .painel-rolagens.mesa-mensagens {
+    position: static;
+    width: auto;
+    height: 70vh;
+    box-shadow: none;
+    border-left: 0;
+    border-top: 1px solid var(--linha-fina);
+  }
+  .mesa-nome {
+    font-size: 42px;
+  }
+}
+
+// Câmeras ----------------------------------------------------------------------------
+
+.cameras {
+  display: block;
+  margin: 0 0 22px;
+  padding: 14px 16px 16px;
+  border: 1px solid var(--linha-fina);
+  border-radius: 10px;
+  background: var(--papel);
+  // Na ficha: no canto de baixo, por cima da folha.
+  &.flutuante {
+    position: fixed;
+    left: 16px;
+    bottom: 16px;
+    z-index: 25;
+    width: min(380px, calc(100vw - 32px));
+    max-height: calc(100vh - 90px);
+    overflow-y: auto;
+    margin: 0;
+    box-shadow: var(--sombra);
+    .cameras-grade {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+}
+
+.cameras-topo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  h2 {
+    flex: 1;
+    margin: 0;
+    font-family: var(--fonte-titulo);
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1;
+  }
+}
+
+.cameras-texto {
+  margin: 0 0 10px;
+  font-size: 14px;
+  color: var(--tinta-suave);
+}
+
+.cameras-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cameras-grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 10px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.camera {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--painel);
+  video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  // A própria imagem em espelho, como num espelho de verdade.
+  &.local video {
+    transform: scaleX(-1);
+  }
+  &.sem-imagem video {
+    visibility: hidden;
+  }
+}
+
+.camera-inicial {
+  position: absolute;
+  inset: 0;
+  display: none;
+  place-items: center;
+  font-family: var(--fonte-titulo);
+  font-size: 54px;
+  font-weight: 600;
+  color: var(--destaque-texto);
+  .sem-imagem & {
+    display: grid;
+  }
+}
+
+.camera-nome {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  max-width: calc(100% - 12px);
+  overflow: hidden;
+  padding: 2px 8px;
+  border-radius: 4px;
+  // Fundo escuro translúcido fixo: o nome precisa ler em cima de qualquer imagem.
+  background: rgba(10, 10, 12, 0.62);
+  color: #ecebe6;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  small {
+    margin-left: 4px;
+    font-weight: 400;
+    opacity: 0.8;
+  }
+}

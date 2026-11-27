@@ -1,0 +1,182 @@
+# Ficha Dinâmica de D&D
+
+Site de fichas de personagem de D&D 5e, no estilo das fichas online: a tela inteira é a ficha, com cabeçalho do personagem,
+faixa de atributos, perícias e seções em abas (Combate, Habilidades, Magias, Inventário, Personagem).
+
+A página inicial pergunta quem está usando: **Jogador** (as fichas dos seus personagens) ou **Mestre** (as mesas). Com a mesa
+online ligada (Firebase, veja abaixo), o jogador copia o link da ficha e o mestre cola na mesa: dali ele vê a vida, a CA e a
+percepção passiva de todos ao vivo, abre qualquer ficha para ajustar junto com o jogador e acompanha as mensagens da mesa (rolagens,
+magias, descansos e dano de todos os personagens, com as rolagens feitas pelo mestre marcadas).
+
+**Livro de regras** em PDF: botão na página inicial e **Livro** na barra da ficha e da mesa, com o atalho **5e.tools** ao lado (abre numa aba nova, com a busca, o
+índice e o zoom do leitor de PDF do navegador). O livro tem direitos autorais, então **não vai junto com o site publicado**: cada
+pessoa escolhe o próprio PDF uma vez e ele fica guardado só no navegador dela. Na sua máquina, um PDF em
+`public/livros/livro-do-jogador.pdf` (fora do git, pelo `.gitignore`) abre direto, sem escolher nada.
+
+**Câmeras** (só imagem, sem som): na mesa, o mestre liga a câmera ou só assiste; o jogador entra pelo botão **Câmeras** da
+própria ficha, que aparece assim que o mestre põe a ficha na mesa. A chamada continua ao trocar entre a mesa e as fichas.
+
+- **Calcula sozinha:** modificadores, bônus de proficiência (pelo nível), testes de resistência, perícias (proficiente ou
+  especialista), Sabedoria passiva, iniciativa, bônus de ataque e dano, CD e ataque de magia.
+- **O resto é escrito pelo jogador:** habilidades, magias, CA, PV, equipamento. Conteúdo de fora do livro básico (5etools,
+  outros livros, homebrew) entra pelo botão **Ajustes**, que mostra um campo de bônus ao lado de cada valor calculado.
+- **Clique para rolar** (com o painel Rolagens aberto e as rolagens ativadas nele, onde cada um escolhe a sua cor no chat, que fica travada enquanto as rolagens estão ativas;
+  sem isso nada rola, e o botão que falta pisca; o d20 de cada rolagem sai na cor de quem rolou, e só o mestre limpa o chat;
+  as chavinhas Vantagem e Desvantagem, no canto da fileira da vida, valem para a próxima rolagem de d20): atributo, teste de resistência, perícia, iniciativa, teste contra a morte, acerto do ataque e ataque de magia.
+  Os dados de dano são escolhidos, sem digitar: um ou mais grupos (quantidade e dado, de d4 a d20) e um bônus fixo. O tipo de dano também é escolhido numa lista,
+  com um símbolo para cada tipo. O bônus do dano aparece colorido logo depois dos dados, e o dano tem o próprio botão, com o desenho do dado principal (o primeiro grupo); se o último acerto daquela arma foi 20 natural, o próximo dano
+  sai crítico (dados dobrados). Shift+clique rola com vantagem, Ctrl+clique com desvantagem. O painel Rolagens também aceita
+  expressões como `2d6+1d4-1` e registra dano, cura, magias conjuradas e descansos.
+- **Habilidades** em cartas com selo: cada carta tem um ícone num selo redondo no alto, a origem escrita (raça, classe,
+  talento, outra), o nome, a descrição breve e, no rodapé, os usos em losangos (clique gasta ou recupera) e o descanso que os
+  recupera. O ícone e a cor são escolhidos no editor (48 ícones; sem escolha, valem os da origem) e aparecem iguais no cartão
+  da habilidade em "Seu turno". O clique na carta abre a descrição completa, com editor (negrito, itálico, sublinhado, tachado, cores e "cor original", título, destaque, listas; os botões acendem
+  onde está o cursor, e o texto no editor é igual ao da leitura).
+  Os usos podem ser um número escrito ou uma regra que acompanha a ficha: bônus de proficiência, nível, metade do nível ou o
+  modificador de um atributo (mínimo 1).
+- **Vida** com o número grande e, embaixo, um medidor que se enche da cor do estado (verde, âmbar, vermelho), com os PV
+  temporários numa camada listrada amarela logo depois da vida, que o dano gasta primeiro (a escala cresce para caber os dois;
+  o campo deles fica anotado de lado, junto do número, com um coraçãozinho amarelo e "temp"; com temporários,
+  o número grande mostra a vida mais eles, em amarelo, e clicar nele edita a vida); botões de Dano e Cura (o dano sai primeiro dos temporários).
+  **Descanso curto e longo** recuperam usos de habilidades, espaços de magia e PV.
+- **Magias:** espaços em gemas (estilo BG3) e lista de magias conhecidas com interruptor de preparada; conjurar gasta o espaço do
+  nível escolhido.
+- **Temas**, em duas guias no botão Tema:
+  - *Padrões:* Preto e vermelho (padrão), Claro (pergaminho com dourado, sem nenhum branco nem tom perto dele), Preto e
+    branco e Baldur's Gate (quase preto marrom com ouro velho, como as fichas do BG3).
+  - *Ancestralidade:* Paladino Infernal (cinza prateado claro com vermelho e dourado), Prodígio Mágico (marrom escuro com dois
+    azuis), Lagarto Curioso (preto levemente avermelhado com vermelho vivo e amarelo) e Inseto Oculto (bege escuro e
+    apagado com roxo e verde).
+
+  Em todos, cada atributo tem a sua cor (vermelho, verde, laranja, azul, violeta e rosa).
+- **Abas lado a lado:** arraste uma aba para a direita (ou use o botão de dividir, no fim da barra de abas, que também
+  junta de novo) para ver duas ao mesmo tempo, como Combate e Habilidades. Cada lado se ajusta à própria largura, e o arranjo fica guardado no
+  navegador. Em tela estreita fica uma aba só.
+- **Coluna lateral:** Sentidos passivos e Proficiências e idiomas abrem e fecham pelo título (fechados, os sentidos ainda
+  mostram a percepção passiva).
+- **Seu turno** (no alto da aba Combate): Ação, Ação bônus, Movimento, Reação e Livre, cada um com um ícone (círculo, triângulo,
+  pegadas, raio, estrela) que se apaga quando o tipo é usado. Abrir um tipo mostra o que a ficha permite fazer com ele (ataques,
+  magias preparadas pelo tempo de conjuração, habilidades que falam daquele tipo); as regras básicas (Disparada, Esquivar, Ataque
+  de oportunidade...) ficam num título que abre e fecha, fechado por padrão, em cartões neutros com o ícone de cada
+  regra. A cor do cartão de cada arma se escolhe nas opções do ataque (aba Combate). Escolher uma opção só marca o turno (não rola dados
+  nem gasta nada) e clicar de novo desmarca. Habilidades e magias com texto têm "descrição" no canto do cartão, que abre a
+  descrição completa sem marcar a opção. O movimento conta os metros (escritos ou de 1 em 1 m) contra o deslocamento (Disparada dobra).
+  "Novo turno" libera tudo.
+- **CA:** o escudo mostra o total. Em cima dele, a **armadura** (as do livro básico: leves somam a Destreza, médias até +2,
+  pesadas nada; e o escudo, +2) e os **efeitos** (magias e outras coisas que somam). Sem armadura, a peça mostra só o desenho da couraça. Para
+  builds sem armadura (Bárbaro, Monge...), a "Defesa sem armadura" no mesmo painel recebe a CA base.
+- **Testes contra a morte:** corações para os sucessos e caveiras para os fracassos, que se enchem de verde e de vermelho.
+- Traços, ideais, ligações e defeitos numa caixa só (aba Personagem): as setas do título alternam entre os quatro, e os pontos
+  mostram quais já têm texto.
+- Cores-guia: cada atributo tem uma cor, no nome da caixa dele (baixa: modificador e valor lado a lado, resistência embaixo),
+  no número da resistência quando ela é marcada e nas perícias dele.
+
+### Identidade visual
+
+- **Tipos:** Grenze Gotisch (nomes e títulos), Alegreya Sans (texto e números, sempre com algarismos alinhados) e Alegreya Sans SC
+  (rótulos da ficha em versaletes, no lugar de maiúsculas espaçadas). Números romanos dos níveis de magia em serifada
+  (`--fonte-numeral`), porque o gótico os deixa ilegíveis.
+- **Cores:** oito temas em `_tema.scss`, todos com as mesmas variáveis (`--mesa`, `--papel`, `--destaque`...). Os de duas
+  cores secundárias usam `--destaque` (botões, acerto, seleção) e `--destaque-2` (ornamentos: traço no alto da ficha, anel
+  do retrato, escudo da CA, aba aberta); nos outros, `--destaque-2` é o próprio destaque. O claro é
+  pergaminho: a superfície mais clara é `#e2dac8` e o fundo da página é `#cbc3b0`; nada na tela passa de ~232 de brilho
+  (nem a caixa do checkbox, a lista do select, a barra de rolagem, o autocompletar, a seleção de texto ou as páginas do
+  PDF, que o navegador pintaria de branco; `_base.scss` cuida disso). Texto sobre cor usa
+  `--sobre-destaque`, nunca `#fff` fixo. Tema novo = um bloco `:root[data-tema=...]` ali, uma entrada em `TEMAS`
+  (`tema.service.ts`, com a guia em `grupo`) e o id na lista do script de `index.html`.
+- **Um só elemento marcante:** o dado do painel de rolagens (o total em cima de um d20 em faces, que gira ao chegar; respeita
+  "reduzir movimento"). Os dados em 2D (d4 a d20) vêm do Overlay Dinâmico de Lives: `componentes/icone-dado.ts`, mesmas faces
+  e viewBox; a cor é `currentColor` e as opacidades por face ficam em `_base.scss`. O resto da interface fica discreto.
+- **Layout:** `_ficha.scss` usa container queries (a largura da própria ficha), porque o painel de rolagens aberto ao lado tira
+  espaço dela: três colunas, depois duas (perícias | abas) e por fim uma.
+
+Sem o Firebase configurado, as fichas e as rolagens ficam **no navegador** de quem usa (localStorage), e Exportar/Importar leva uma
+ficha para outro computador. A visão do mestre só funciona com a mesa online.
+
+## Mesa online (Firebase)
+
+Uma vez, por quem cuida do site (o plano gratuito Spark basta para uma mesa):
+
+1. Em <https://console.firebase.google.com>, crie um projeto (o Google Analytics pode ficar desligado).
+2. **Build → Firestore Database → Criar banco de dados**, no modo de produção, na região mais próxima (ex.: `southamerica-east1`).
+3. Na aba **Regras** do Firestore, apague o que houver, cole o conteúdo de [`firestore.rules`](firestore.rules) e clique em **Publicar**.
+4. Em **Configurações do projeto → Seus apps**, adicione um app **Web** (`</>`). Copie o objeto `firebaseConfig` que aparece e cole
+   em [`src/app/firebase.config.ts`](src/app/firebase.config.ts), no lugar do `null`.
+5. `npm start` para testar; `git push` para publicar.
+
+Como funciona:
+
+- **Sem login.** O link é a chave: os ids são aleatórios e as regras não deixam ninguém listar as fichas ou as mesas. Quem tem o link
+  de uma ficha pode ler e editar aquela ficha, então ele deve ir só para o mestre.
+- **Ao vivo.** A ficha aberta escuta o banco: o que o mestre mudar aparece na tela do jogador, e vice-versa. Se os dois mudam a
+  ficha no mesmo instante, as mudanças se juntam campo a campo; no mesmo campo, vence quem gravou por último.
+- **Rolagens por ficha.** Cada ficha tem o próprio histórico na nuvem. O painel da ficha mostra o dela; a mesa junta o de todas.
+  "Limpar" no painel só esconde as rolagens naquele navegador (a mesa do mestre continua vendo).
+- **Sem internet** a ficha continua abrindo pelo cache do Firestore, e as mudanças sobem quando a conexão voltar.
+- O SDK do Firebase só é baixado quando a mesa online está ligada: sem configuração, o site continua do mesmo tamanho.
+- Fichas criadas antes de ligar o Firebase sobem sozinhas na primeira vez que são abertas (ou ao clicar em "Copiar link").
+
+### Câmeras
+
+Feitas do zero com WebRTC, sem serviço de vídeo: cada par de pessoas tem uma conexão direta entre os navegadores, e o vídeo nunca
+passa pelo Firebase (ele só ajuda os navegadores a se acharem, em `mesas/{id}/camera` e `mesas/{id}/sinais`).
+
+- Só imagem (640×480), sem áudio: a voz fica no programa que a mesa já usa.
+- Malha: cada câmera vai uma vez para cada participante; vai bem até umas 6 pessoas.
+- Precisa de https (o GitHub Pages já é) ou de localhost.
+- A maioria das redes conecta só com o STUN gratuito do Google. Se alguém nunca sair de "conectando…" (alguns 4G e redes de
+  empresa), cadastre um servidor TURN gratuito em [`src/app/camera.config.ts`](src/app/camera.config.ts).
+
+## Comandos
+
+```bash
+npm install      # uma vez
+npm start        # http://localhost:4200
+npm test         # testes das regras (Vitest)
+npm run build    # gera dist/fichas-dinamicas/browser
+```
+
+Precisa do Node 20.19 ou mais novo.
+
+## Publicar no GitHub Pages
+
+1. Crie um repositório no GitHub (público, para o Pages gratuito) e envie o projeto.
+2. No repositório: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+3. Cada `git push` na branch `main` roda `.github/workflows/publicar.yml`, que testa, gera o site e publica em
+   `https://<usuario>.github.io/<repositorio>/`.
+
+O site usa base relativa (`<base href="./">`) e rotas com `#`, então funciona em qualquer nome de repositório sem configuração.
+
+## Como o código está organizado
+
+| Pasta | O que tem |
+|---|---|
+| `src/app/regras/` | Lógica pura e testada: atributos e perícias (`atributos.ts`), cálculos (`calculos.ts`), dados (`dados.ts`). |
+| `src/app/modelos/personagem.ts` | O formato da ficha, a ficha vazia e `normalizarPersonagem`, que completa dados antigos ou importados. |
+| `src/app/regras/links.ts`, `mesclar.ts` | Links de ficha e de mesa; a mescla campo a campo das edições simultâneas. |
+| `src/app/servicos/` | `FichasService` (onde as fichas ficam guardadas), `RolagensService`, `MesasService`, `NuvemService` (o único que fala com o Firestore), `ChamadaService` (as câmeras, WebRTC), `TemaService` e `EstadoFicha` (a ficha aberta, o salvamento automático e a sincronia ao vivo). |
+| `src/app/paginas/` | `inicio` (mestre ou jogador), `lista` (personagens do jogador), `mestre/` (mesas e a mesa aberta) e a ficha: `cabecalho`, `atributos`, `pericias`, `sentidos`, as abas (`aba-*`, `painel-habilidades`) e o painel de rolagens. |
+| `src/app/componentes/` | Barra do site, seletor de tema, modal, editor de texto rico, o item de rolagem (usado no painel e na mesa) e as câmeras. |
+| `src/styles/` | Todo o visual. As cores ficam só em `_tema.scss`, como variáveis; cada tema troca os valores. |
+
+Regras para quem for mexer:
+
+- Campo novo na ficha: acrescente em `Personagem` **e** em `personagemVazio()`. O `normalizarPersonagem` usa a ficha vazia como
+  molde, então fichas antigas ganham o campo novo sozinhas.
+- Cálculo novo: em `regras/calculos.ts`, com teste em `calculos.spec.ts`.
+- O Firestore fica só no `NuvemService`, usado por `FichasService`, `RolagensService` e `MesasService`; as páginas não sabem onde os
+  dados ficam. Formato no banco e regras: comentário do `NuvemService` e `firestore.rules` (mudou um, mude o outro).
+- Rotas: `/` início, `/jogador`, `/mestre`, `/mestre/mesa/:id` e `/ficha/:id` (com `?mesa=<id>` quando aberta pelo mestre).
+- Texto com formatação é HTML gravado pelo `EditorRico` e sempre exibido por `[innerHTML]` (o sanitizador do Angular limpa). As
+  cores são marcas (`<font color="#c0392b">`) que o CSS troca pela cor do tema; cor nova = entrada em `CORES_DO_TEXTO` e no mapa
+  de `_componentes.scss`.
+- Modais (`app-modal`) vão para o fim do `<body>` para não herdar o zoom da ficha, e por isso agendam o salvamento sozinhos.
+- Formato da ficha mudou? Suba `versao` e converta o antigo em `normalizarPersonagem` (veja `migrarDaVersao1`), com teste.
+- O Angular 22 usa OnPush por padrão. Os componentes da ficha usam `ChangeDetectionStrategy.Eager` porque os campos alteram o objeto do
+  personagem direto.
+
+## Créditos
+
+- Símbolos dos tipos de dano: [game-icons.net](https://game-icons.net) (Lorc, Delapouite e outros), licença
+  [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Os desenhos usados estão em `src/app/componentes/icones-dano.ts`.
+- Dados em 2D (d4 a d20): portados do Overlay Dinâmico de Lives.

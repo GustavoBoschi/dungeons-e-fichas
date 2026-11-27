@@ -1,0 +1,347 @@
+import { Injectable, signal } from '@angular/core';
+import type { Firestore } from 'firebase/firestore';
+import { FIREBASE_CONFIG } from '../firebase.config';
+import { normalizarPersonagem, novoId, Personagem } from '../modelos/personagem';
+import type { Rolagem } from './rolagens.service';
+
+export type Cancelar = () => void;
+
+export interface FichaRemota {
+  personagem: Personagem;
+  /** A gravação veio desta própria aba (o Firestore devolve até o que acabamos de gravar). */
+  daSessao: boolean;
+  /** Mesa em que o mestre pôs a ficha (é por ela que o jogador entra nas câmeras). */
+  mesa: string | null;
+}
+
+export interface MesaRemota {
+  id: string;
+  nome: string;
+  fichas: string[];
+}
+
+/** Quem está na chamada de câmeras de uma mesa. */
+export interface PresencaRemota {
+  id: string;
+  nome: string;
+  camera: boolean;
+  /** Relógio de quem gravou, renovado a cada poucos segundos enquanto a aba está aberta. */
+  vivo: number;
+}
+
+export type TipoSinal = 'oferta' | 'resposta' | 'ice';
+
+/** Mensagem de conexão entre dois navegadores (WebRTC): oferta, resposta e caminhos de rede. */
+export interface Sinal {
+  de: string;
+  para: string;
+  tipo: TipoSinal;
+  dados: unknown;
+  quando: number;
+}
+
+interface Conexao {
+  fs: typeof import('firebase/firestore');
+  db: Firestore;
+}
+
+/**
+ * Conversa com o Firestore. Só os serviços de dados usam esta classe; as páginas não sabem que ela existe,
+ * exceto para mostrar se a nuvem está ligada e o último erro.
+ *
+ * Formato no banco:
+ * - `fichas/{id}`: `{ json, nome, sessao, atualizadoEm }` (a ficha vai como texto JSON: o Firestore não guarda
+ *   `undefined` nem listas dentro de listas, e assim o formato da ficha pode mudar sem mexer aqui);
+ * - `fichas/{id}/rolagens/{id}`: `{ json, quando }`;
+ * - `mesas/{id}`: `{ nome, fichas: [ids], criadaEm }`;
+ * - `mesas/{id}/camera/{participante}`: `{ nome, camera, vivo }` (quem está na chamada);
+ * - `mesas/{id}/sinais/{auto}`: `{ de, para, tipo, dados, quando }` (apagados ao serem lidos).
+ *
+ * `fichas/{id}` também guarda `mesa` quando o mestre põe a ficha numa mesa; por isso a ficha é gravada com
+ * `merge` (o jogador salvando não apaga a mesa).
+ *
+ * Os ids são aleatórios e as regras não deixam listar as coleções: quem tem o link lê e edita.
+ */
+@Injectable({ providedIn: 'root' })
+export class NuvemService {
+  readonly ativa = FIREBASE_CONFIG !== null;
+  /** Marca as gravações desta aba, para não reaplicar o que nós mesmos gravamos. */
+  readonly sessao = novoId();
+  readonly erro = signal('');
+  private conexao: Promise<Conexao> | undefined;
+
+  /** O SDK só é baixado quando a nuvem é usada: sem configuração o site continua leve. */
+  private conectar(): Promise<Conexao> {
+    this.conexao ??= (async () => {
+      if (!FIREBASE_CONFIG) throw new Error('Firebase não configurado.');
+      const [{ initializeApp }, fs] = await Promise.all([
+        import('firebase/app'),
+        import('firebase/firestore'),
+      ]);
+      const app = initializeApp(FIREBASE_CONFIG);
+      let db: Firestore;
+      try {
+        // Cache no navegador: a ficha abre na hora e as mudanças feitas sem internet sobem depois.
+        db = fs.initializeFirestore(app, {
+          localCache: fs.persistentLocalCache({ tabManager: fs.persistentMultipleTabManager() }),
+        });
+      } catch {
+        db = fs.getFirestore(app);
+      }
+      return { fs, db };
+    })();
+    return this.conexao;
+  }
+
+  private falhou(e: unknown): void {
+    const codigo = (e as { code?: string })?.code;
+    if (codigo === 'permission-denied') {
+      this.erro.set(
+        'O Firebase recusou o acesso. Confira se as regras de firestore.rules foram publicadas.',
+      );
+    } else if (codigo === 'unavailable') {
+      this.erro.set('Sem conexão com o Firebase. As mudanças sobem quando a internet voltar.');
+    } else {
+      this.erro.set(`Erro no Firebase: ${(e as Error)?.message ?? e}`);
+    }
+    console.error(e);
+  }
+
+  /** Grava sem esperar a confirmação do servidor (sem internet, ela fica na fila do Firestore). */
+  private gravar(acao: (c: Conexao) => Promise<unknown>): Promise<void> {
+    if (!this.ativa) return Promise.resolve();
+    return this.conectar()
+      .then(acao)
+      .then(() => this.erro.set(''))
+      .catch((e) => this.falhou(e));
+  }
+
+  /** Começa a ouvir assim que a conexão abrir; o cancelamento vale mesmo antes disso. */
+  private ouvir(iniciar: (c: Conexao) => Cancelar): Cancelar {
+    if (!this.ativa) return () => {};
+    let cancelar: Cancelar | undefined;
+    let cancelado = false;
+    this.conectar()
+      .then((c) => {
+        if (!cancelado) cancelar = iniciar(c);
+      })
+      .catch((e) => this.falhou(e));
+    return () => {
+      cancelado = true;
+      cancelar?.();
+    };
+  }
+
+  // Fichas --------------------------------------------------------------------------
+
+  gravarFicha(p: Personagem): Promise<void> {
+    return this.gravar(({ fs, db }) =>
+      fs.setDoc(
+        fs.doc(db, 'fichas', p.id),
+        {
+          json: JSON.stringify(p),
+          nome: p.nome,
+          sessao: this.sessao,
+          atualizadoEm: fs.serverTimestamp(),
+        },
+        { merge: true },
+      ),
+    );
+  }
+
+  /** Marca (ou desmarca, com null) a mesa em que a ficha está. */
+  ligarFichaAMesa(fichaId: string, mesaId: string | null): Promise<void> {
+    return this.gravar(({ fs, db }) =>
+      fs.updateDoc(fs.doc(db, 'fichas', fichaId), { mesa: mesaId ?? fs.deleteField() }),
+    );
+  }
+
+  excluirFicha(id: string): Promise<void> {
+    return this.gravar(({ fs, db }) => fs.deleteDoc(fs.doc(db, 'fichas', id)));
+  }
+
+  /** `null` = a ficha não existe no banco (só avisado depois de perguntar ao servidor). */
+  observarFicha(id: string, aoMudar: (ficha: FichaRemota | null) => void): Cancelar {
+    return this.ouvir(({ fs, db }) =>
+      fs.onSnapshot(
+        fs.doc(db, 'fichas', id),
+        (snap) => {
+          if (!snap.exists()) {
+            // "Não existe" vindo só do cache pode ser apenas uma ficha ainda não baixada.
+            if (!snap.metadata.fromCache) aoMudar(null);
+            return;
+          }
+          const dados = snap.data();
+          try {
+            aoMudar({
+              personagem: normalizarPersonagem(JSON.parse(dados['json'])),
+              daSessao: dados['sessao'] === this.sessao,
+              mesa: typeof dados['mesa'] === 'string' ? dados['mesa'] : null,
+            });
+          } catch (e) {
+            this.falhou(e);
+          }
+        },
+        (e) => this.falhou(e),
+      ),
+    );
+  }
+
+  // Rolagens ------------------------------------------------------------------------
+
+  gravarRolagem(fichaId: string, r: Rolagem): Promise<void> {
+    return this.gravar(({ fs, db }) =>
+      fs.setDoc(fs.doc(db, 'fichas', fichaId, 'rolagens', r.id), {
+        json: JSON.stringify(r),
+        quando: r.quando,
+      }),
+    );
+  }
+
+  /** As últimas `limite` rolagens da ficha, da mais antiga para a mais nova. */
+  observarRolagens(fichaId: string, aoMudar: (lista: Rolagem[]) => void, limite = 100): Cancelar {
+    return this.ouvir(({ fs, db }) =>
+      fs.onSnapshot(
+        fs.query(
+          fs.collection(db, 'fichas', fichaId, 'rolagens'),
+          fs.orderBy('quando'),
+          fs.limitToLast(limite),
+        ),
+        (snap) => {
+          const lista: Rolagem[] = [];
+          for (const d of snap.docs) {
+            try {
+              lista.push({ ...(JSON.parse(d.data()['json']) as Rolagem), fichaId });
+            } catch {
+              // Uma rolagem estragada não derruba as outras.
+            }
+          }
+          aoMudar(lista);
+        },
+        (e) => this.falhou(e),
+      ),
+    );
+  }
+
+  // Mesas ---------------------------------------------------------------------------
+
+  criarMesa(nome: string): string {
+    const id = novoId();
+    this.gravar(({ fs, db }) =>
+      fs.setDoc(fs.doc(db, 'mesas', id), { nome, fichas: [], criadaEm: Date.now() }),
+    );
+    return id;
+  }
+
+  observarMesa(id: string, aoMudar: (mesa: MesaRemota | null) => void): Cancelar {
+    return this.ouvir(({ fs, db }) =>
+      fs.onSnapshot(
+        fs.doc(db, 'mesas', id),
+        (snap) => {
+          if (!snap.exists()) {
+            if (!snap.metadata.fromCache) aoMudar(null);
+            return;
+          }
+          const dados = snap.data();
+          const fichas = Array.isArray(dados['fichas'])
+            ? dados['fichas'].filter((f): f is string => typeof f === 'string')
+            : [];
+          aoMudar({ id, nome: typeof dados['nome'] === 'string' ? dados['nome'] : '', fichas });
+        },
+        (e) => this.falhou(e),
+      ),
+    );
+  }
+
+  renomearMesa(id: string, nome: string): Promise<void> {
+    return this.gravar(({ fs, db }) => fs.updateDoc(fs.doc(db, 'mesas', id), { nome }));
+  }
+
+  adicionarFichaNaMesa(mesaId: string, fichaId: string): Promise<void> {
+    return this.gravar(({ fs, db }) =>
+      fs.updateDoc(fs.doc(db, 'mesas', mesaId), { fichas: fs.arrayUnion(fichaId) }),
+    );
+  }
+
+  removerFichaDaMesa(mesaId: string, fichaId: string): Promise<void> {
+    return this.gravar(({ fs, db }) =>
+      fs.updateDoc(fs.doc(db, 'mesas', mesaId), { fichas: fs.arrayRemove(fichaId) }),
+    );
+  }
+
+  // Chamada de câmeras ----------------------------------------------------------------
+  // O vídeo vai direto de navegador para navegador; o banco só serve para eles se acharem.
+
+  /** Entra na chamada ou renova a presença (`vivo`). */
+  marcarPresenca(mesaId: string, id: string, nome: string, camera: boolean): Promise<void> {
+    return this.gravar(({ fs, db }) =>
+      fs.setDoc(fs.doc(db, 'mesas', mesaId, 'camera', id), { nome, camera, vivo: Date.now() }),
+    );
+  }
+
+  removerPresenca(mesaId: string, id: string): Promise<void> {
+    return this.gravar(({ fs, db }) => fs.deleteDoc(fs.doc(db, 'mesas', mesaId, 'camera', id)));
+  }
+
+  observarPresencas(mesaId: string, aoMudar: (lista: PresencaRemota[]) => void): Cancelar {
+    return this.ouvir(({ fs, db }) =>
+      fs.onSnapshot(
+        fs.collection(db, 'mesas', mesaId, 'camera'),
+        (snap) =>
+          aoMudar(
+            snap.docs.map((d) => {
+              const x = d.data();
+              return {
+                id: d.id,
+                nome: typeof x['nome'] === 'string' ? x['nome'] : '',
+                camera: x['camera'] === true,
+                vivo: typeof x['vivo'] === 'number' ? x['vivo'] : 0,
+              };
+            }),
+          ),
+        (e) => this.falhou(e),
+      ),
+    );
+  }
+
+  enviarSinal(mesaId: string, sinal: Omit<Sinal, 'quando'>): Promise<void> {
+    return this.gravar(({ fs, db }) =>
+      fs.addDoc(fs.collection(db, 'mesas', mesaId, 'sinais'), {
+        ...sinal,
+        dados: JSON.stringify(sinal.dados),
+        quando: Date.now(),
+      }),
+    );
+  }
+
+  /** Entrega cada sinal endereçado a `para` uma vez, na ordem em que foram enviados, e o apaga do banco. */
+  observarSinais(mesaId: string, para: string, aoReceber: (sinal: Sinal) => void): Cancelar {
+    return this.ouvir(({ fs, db }) =>
+      fs.onSnapshot(
+        fs.query(fs.collection(db, 'mesas', mesaId, 'sinais'), fs.where('para', '==', para)),
+        (snap) => {
+          const novos = snap
+            .docChanges()
+            .filter((m) => m.type === 'added')
+            .map((m) => ({ ref: m.doc.ref, x: m.doc.data() }))
+            .sort((a, b) => a.x['quando'] - b.x['quando']);
+          for (const { ref, x } of novos) {
+            fs.deleteDoc(ref).catch(() => {});
+            try {
+              aoReceber({
+                de: x['de'],
+                para: x['para'],
+                tipo: x['tipo'],
+                dados: JSON.parse(x['dados']),
+                quando: x['quando'],
+              });
+            } catch {
+              // Sinal estragado: a conexão tenta de novo sozinha.
+            }
+          }
+        },
+        (e) => this.falhou(e),
+      ),
+    );
+  }
+}

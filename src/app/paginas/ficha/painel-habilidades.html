@@ -1,0 +1,248 @@
+<!-- Cartas com selo: o símbolo (e a cor) de cada habilidade num selo no alto, a origem escrita ao lado. -->
+<div class="aba-conteudo habilidades">
+  <div class="cartas-hab">
+    @for (h of ordenadas(); track h.id) {
+      <div
+        class="carta-hab"
+        role="button"
+        tabindex="0"
+        [attr.data-origem]="h.origem"
+        [style.--cor-hab]="corDaHabilidade(h.origem, h.cor)"
+        (click)="abrir(h)"
+        (keydown.enter)="abrir(h)"
+      >
+        <span class="carta-selo" aria-hidden="true">
+          <svg viewBox="0 0 512 512"><path [attr.d]="icone(h).d" /></svg>
+        </span>
+        <span class="carta-origem">{{ origemCurta(h.origem) }}</span>
+        <span class="carta-nome">{{ h.nome || 'Sem nome' }}</span>
+        @if (resumo(h)) {
+          <span class="carta-resumo">{{ resumo(h) }}</span>
+        }
+        @if (usos(h).length) {
+          <span class="carta-rodape">
+            <span class="hab-gemas" [title]="disponiveis(h) + ' de ' + usos(h).length + ' usos'">
+              @for (i of usos(h); track i) {
+                <button
+                  type="button"
+                  class="hab-gema"
+                  [class.cheia]="i < disponiveis(h)"
+                  (click)="marcarUso(h, i, $event)"
+                  [attr.aria-label]="'Uso ' + (i + 1)"
+                ></button>
+              }
+            </span>
+            @if (h.recarga) {
+              <span class="carta-recarga" [title]="RECARGAS[h.recarga]">
+                <svg viewBox="0 0 512 512" aria-hidden="true">
+                  <path [attr.d]="ICONES_DE_RECARGA[h.recarga]" />
+                </svg>
+                {{ h.recarga }}
+              </span>
+            }
+          </span>
+        }
+      </div>
+    }
+    <button type="button" class="carta-nova" (click)="nova('classe')">+ Nova habilidade</button>
+  </div>
+</div>
+
+@if (aberta(); as h) {
+  <app-modal [titulo]="h.nome || 'Nova habilidade'" [largo]="true" (fechar)="fechar()">
+    @if (editando()) {
+      <div class="formulario">
+        <label class="campo campo-largo">
+          <span>Nome</span>
+          <input [(ngModel)]="h.nome" placeholder="Ex.: Fúria" />
+        </label>
+        <label class="campo">
+          <span>Origem</span>
+          <select [(ngModel)]="h.origem">
+            @for (o of ORIGENS; track o.id) {
+              <option [ngValue]="o.id">{{ o.singular }}</option>
+            }
+          </select>
+        </label>
+
+        <!-- Ícone e cor da carta (e do cartão no turno); sem escolha, valem os da origem. -->
+        <div class="campo campo-icone">
+          <span>Ícone</span>
+          <button
+            type="button"
+            class="icone-atual"
+            [attr.data-origem]="h.origem"
+            [style.--cor-hab]="corDaHabilidade(h.origem, h.cor)"
+            [attr.aria-expanded]="escolhendoIcone()"
+            (click)="escolhendoIcone.set(!escolhendoIcone())"
+          >
+            <svg viewBox="0 0 512 512" aria-hidden="true"><path [attr.d]="icone(h).d" /></svg>
+            {{ h.icone ? icone(h).nome : 'Padrão da origem' }}
+          </button>
+        </div>
+        <div class="campo campo-cor">
+          <span>Cor</span>
+          <div class="cores-hab" role="radiogroup" aria-label="Cor da habilidade">
+            <button
+              type="button"
+              role="radio"
+              class="cor-hab cor-da-origem"
+              [style.--cor-hab]="corDaHabilidade(h.origem, '')"
+              [attr.aria-checked]="!h.cor"
+              (click)="h.cor = ''"
+              title="A cor da origem"
+              aria-label="A cor da origem"
+            ></button>
+            @for (c of CORES; track c.id) {
+              <button
+                type="button"
+                role="radio"
+                class="cor-hab"
+                [style.--cor-hab]="corDaHabilidade(h.origem, c.id)"
+                [attr.aria-checked]="h.cor === c.id"
+                (click)="h.cor = c.id"
+                [title]="c.nome"
+                [attr.aria-label]="c.nome"
+              ></button>
+            }
+          </div>
+        </div>
+        @if (escolhendoIcone()) {
+          <div class="campo campo-largo">
+            <div class="galeria-icones" role="listbox" aria-label="Ícones">
+              <button
+                type="button"
+                role="option"
+                class="icone-opcao"
+                [attr.aria-selected]="!h.icone"
+                (click)="escolherIcone(h, '')"
+              >
+                <svg viewBox="0 0 512 512" aria-hidden="true">
+                  <path [attr.d]="iconeDaOrigem(h.origem).d" />
+                </svg>
+                <small>Padrão</small>
+              </button>
+              @for (i of ICONES; track i.id) {
+                <button
+                  type="button"
+                  role="option"
+                  class="icone-opcao"
+                  [attr.aria-selected]="h.icone === i.id"
+                  (click)="escolherIcone(h, i.id)"
+                  [title]="i.nome"
+                >
+                  <svg viewBox="0 0 512 512" aria-hidden="true"><path [attr.d]="i.d" /></svg>
+                  <small>{{ i.nome }}</small>
+                </button>
+              }
+            </div>
+          </div>
+        }
+
+        <label class="campo">
+          <span>Usos</span>
+          <select
+            [(ngModel)]="h.usosRegra"
+            title="Escreva o número ou use uma regra (ela acompanha a ficha)"
+          >
+            @for (r of REGRAS_DE_USOS; track r.id) {
+              <option [ngValue]="r.id">{{ r.nome }}</option>
+            }
+          </select>
+        </label>
+        @if (!h.usosRegra) {
+          <label class="campo">
+            <span>Quantos usos</span>
+            <input
+              type="number"
+              min="0"
+              max="20"
+              [(ngModel)]="h.usosMax"
+              placeholder="Sem limite"
+            />
+          </label>
+        } @else {
+          <div class="campo">
+            <span>Quantos usos <small>(pela ficha)</small></span>
+            <output class="usos-calculados">{{ usosMaximos(p, h) }}</output>
+          </div>
+        }
+        <label class="campo">
+          <span>Recupera em</span>
+          <select [(ngModel)]="h.recarga" [disabled]="!usosMaximos(p, h)">
+            <option ngValue="">Não recupera sozinha</option>
+            <option ngValue="curto">Descanso curto</option>
+            <option ngValue="longo">Descanso longo</option>
+          </select>
+        </label>
+        <label class="campo campo-largo">
+          <span
+            >Descrição breve
+            <small>(aparece no cartão; vazia, usa o começo da descrição)</small></span
+          >
+          <input [(ngModel)]="h.resumo" placeholder="Ex.: +2 de dano e resistência a dano físico" />
+        </label>
+        <div class="campo campo-largo">
+          <span>Descrição completa</span>
+          <app-editor-rico
+            [(valor)]="h.descricao"
+            placeholder="Cole ou escreva o texto da habilidade"
+          />
+        </div>
+      </div>
+    } @else {
+      <div class="detalhe">
+        <div
+          class="detalhe-topo"
+          [attr.data-origem]="h.origem"
+          [style.--cor-hab]="corDaHabilidade(h.origem, h.cor)"
+        >
+          <span class="detalhe-selo" aria-hidden="true">
+            <svg viewBox="0 0 512 512"><path [attr.d]="icone(h).d" /></svg>
+          </span>
+          <span class="etiqueta">{{ nomeDaOrigem(h.origem) }}</span>
+          @if (usos(h).length) {
+            <span class="hab-gemas hab-gemas-grandes">
+              @for (i of usos(h); track i) {
+                <button
+                  type="button"
+                  class="hab-gema"
+                  [class.cheia]="i < disponiveis(h)"
+                  (click)="marcarUso(h, i, $event)"
+                  [attr.aria-label]="'Uso ' + (i + 1)"
+                ></button>
+              }
+            </span>
+            <span class="detalhe-nota"
+              >{{ disponiveis(h) }} de {{ usos(h).length }} usos.
+              {{ RECARGAS[h.recarga] ?? 'Não recupera sozinha.' }}</span
+            >
+          }
+        </div>
+        @if (h.descricao) {
+          <div class="texto-rico texto-rico-leitura" [innerHTML]="h.descricao"></div>
+        } @else {
+          <p class="previa-vazia">Sem descrição. Use Editar para escrever.</p>
+        }
+      </div>
+    }
+    <div modal-rodape class="rodape-acoes">
+      @if (!editando()) {
+        <button type="button" class="botao principal" (click)="editando.set(true)">Editar</button>
+      } @else if (confirmandoExclusao()) {
+        <span class="aviso-excluir">Excluir esta habilidade?</span>
+        <button type="button" class="botao perigo" (click)="excluir()">Excluir</button>
+        <button type="button" class="botao" (click)="confirmandoExclusao.set(false)">
+          Cancelar
+        </button>
+      } @else {
+        <button type="button" class="botao perigo" (click)="confirmandoExclusao.set(true)">
+          Excluir
+        </button>
+        <button type="button" class="botao principal" (click)="editando.set(false)">
+          Concluir
+        </button>
+      }
+    </div>
+  </app-modal>
+}

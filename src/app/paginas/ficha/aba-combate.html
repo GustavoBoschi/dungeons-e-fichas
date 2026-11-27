@@ -1,0 +1,219 @@
+<div class="aba-conteudo">
+  <app-turno />
+  <section class="secao">
+    <div class="secao-topo">
+      <h3>Ataques</h3>
+      <button type="button" class="botao" (click)="adicionarAtaque()">Adicionar ataque</button>
+    </div>
+    <div class="tabela-ataques" role="table" aria-label="Ataques">
+      <div class="ataque-linha ataque-cabecalho" role="row">
+        <span role="columnheader">Nome</span>
+        <span role="columnheader">Acerto</span>
+        <span role="columnheader">Dano</span>
+        <span role="columnheader">Tipo</span>
+        <span role="columnheader"><span class="sr">Opções</span></span>
+      </div>
+      @for (at of p.ataques; track at.id) {
+        <div class="ataque-linha" role="row">
+          <input
+            class="entrada"
+            [(ngModel)]="at.nome"
+            placeholder="Nome do ataque"
+            aria-label="Nome do ataque"
+          />
+          <button
+            type="button"
+            class="acerto rolavel"
+            (click)="rolarAtaque(at, $event)"
+            [title]="tituloDoAtaque(at)"
+          >
+            {{ fmt(bonusDeAtaque(p, at)) }}
+          </button>
+          <span class="entrada dano">
+            <app-seletor-dano
+              [(valor)]="at.dano"
+              [nomeDoAtaque]="at.nome"
+              [bonus]="at.danoComMod && modDoAtaque(p, at) !== 0 ? fmt(modDoAtaque(p, at)) : ''"
+            />
+            <button
+              type="button"
+              class="rolar-dano rolavel"
+              (click)="rolarDano(at)"
+              [disabled]="!at.dano || danoInvalido(at)"
+              [title]="tituloDoDano(at)"
+              [attr.aria-label]="'Rolar o dano de ' + (at.nome || 'ataque')"
+            >
+              <svg [appIconeDado]="iconeDoDano(at)"></svg>
+            </button>
+          </span>
+          <span class="entrada tipo-dano">
+            <app-seletor-tipo-dano [(valor)]="at.tipo" [nomeDoAtaque]="at.nome" />
+          </span>
+          <button
+            type="button"
+            class="botao-icone"
+            (click)="alternarAtaque(at.id)"
+            [attr.aria-expanded]="ataqueAberto() === at.id"
+            aria-label="Opções do ataque"
+            title="Atributo, proficiência e bônus do ataque"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 7h10M18 7h2M4 17h4M12 17h8" />
+              <circle cx="16" cy="7" r="2" />
+              <circle cx="10" cy="17" r="2" />
+            </svg>
+          </button>
+        </div>
+        @if (ataqueAberto() === at.id) {
+          <div class="ataque-opcoes">
+            <label>
+              Atributo
+              <select [(ngModel)]="at.atributo">
+                @for (a of ATRIBUTOS; track a.id) {
+                  <option [ngValue]="a.id">{{ a.nome }}</option>
+                }
+                <option ngValue="nenhum">Nenhum</option>
+              </select>
+            </label>
+            <label><input type="checkbox" [(ngModel)]="at.proficiente" /> Proficiente</label>
+            <label
+              >Bônus extra <input class="ajuste" type="number" [(ngModel)]="at.bonusAjuste"
+            /></label>
+            <label
+              ><input type="checkbox" [(ngModel)]="at.danoComMod" /> Somar o atributo ao dano</label
+            >
+            <!-- A cor do cartão deste ataque em "Seu turno". -->
+            <div class="ataque-cor">
+              <span>Cor do cartão</span>
+              <div class="cores-hab" role="radiogroup" aria-label="Cor do cartão no turno">
+                <button
+                  type="button"
+                  role="radio"
+                  class="cor-hab cor-da-origem"
+                  [style.--cor-hab]="corEscolhida('', '--destaque')"
+                  [attr.aria-checked]="!at.cor"
+                  (click)="at.cor = ''"
+                  title="Padrão"
+                  aria-label="Padrão"
+                ></button>
+                @for (c of CORES; track c.id) {
+                  <button
+                    type="button"
+                    role="radio"
+                    class="cor-hab"
+                    [style.--cor-hab]="corEscolhida(c.id, '--destaque')"
+                    [attr.aria-checked]="at.cor === c.id"
+                    (click)="at.cor = c.id"
+                    [title]="c.nome"
+                    [attr.aria-label]="c.nome"
+                  ></button>
+                }
+              </div>
+            </div>
+            <button type="button" class="botao-texto perigo-texto" (click)="removerAtaque(at.id)">
+              Remover ataque
+            </button>
+          </div>
+        }
+      } @empty {
+        <p class="vazio">
+          Nenhum ataque. Use Adicionar ataque para incluir armas e magias de ataque.
+        </p>
+      }
+    </div>
+    <label class="campo-bloco">
+      <span>Anotações de combate</span>
+      <textarea
+        [(ngModel)]="p.ataquesNotas"
+        placeholder="Munição, condições, ações bônus, reações…"
+      ></textarea>
+    </label>
+  </section>
+
+  <div class="secoes-lado">
+    <section class="secao morte">
+      <div class="secao-topo">
+        <h3>Testes contra a morte</h3>
+        <button type="button" class="botao rolavel" (click)="rolarMorte($event)">Rolar</button>
+      </div>
+      <div class="morte-linha sucessos">
+        <span>Sucessos</span>
+        @for (i of TRES; track i) {
+          <button
+            type="button"
+            class="marca-morte"
+            [class.marcada]="i < p.morte.sucessos"
+            [attr.aria-pressed]="i < p.morte.sucessos"
+            (click)="marcarMorte('sucessos', i)"
+            [attr.aria-label]="'Sucesso ' + (i + 1)"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                class="forma"
+                d="M12 20.3s-7.8-4.6-7.8-10.3C4.2 7.2 6.3 5 8.8 5c1.4 0 2.5.7 3.2 1.9C12.7 5.7 13.8 5 15.2 5c2.5 0 4.6 2.2 4.6 5 0 5.7-7.8 10.3-7.8 10.3z"
+              />
+            </svg>
+          </button>
+        }
+      </div>
+      <div class="morte-linha fracassos">
+        <span>Fracassos</span>
+        @for (i of TRES; track i) {
+          <button
+            type="button"
+            class="marca-morte"
+            [class.marcada]="i < p.morte.fracassos"
+            [attr.aria-pressed]="i < p.morte.fracassos"
+            (click)="marcarMorte('fracassos', i)"
+            [attr.aria-label]="'Fracasso ' + (i + 1)"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                class="forma"
+                d="M12 2.8c-4.6 0-8.2 3.3-8.2 7.6 0 2.5 1.2 4.5 3.1 5.8v2.4c0 .9.7 1.6 1.6 1.6h7c.9 0 1.6-.7 1.6-1.6v-2.4c1.9-1.3 3.1-3.3 3.1-5.8 0-4.3-3.6-7.6-8.2-7.6z"
+              />
+              <circle class="detalhe-caveira" cx="8.9" cy="11" r="1.9" />
+              <circle class="detalhe-caveira" cx="15.1" cy="11" r="1.9" />
+              <path class="detalhe-caveira" d="M12 13.4l1.1 2.1h-2.2z" />
+              <path class="dentes" d="M10.4 18v2.2M13.6 18v2.2" />
+            </svg>
+          </button>
+        }
+      </div>
+    </section>
+
+    <section class="secao">
+      <div class="secao-topo"><h3>Dados de vida</h3></div>
+      <div class="dados-vida">
+        <label class="campo-bloco">
+          <span>Disponíveis</span>
+          <input class="entrada valor-medio" [(ngModel)]="p.dadosVidaAtual" placeholder="2d12" />
+        </label>
+        <label class="campo-bloco">
+          <span>Total</span>
+          <input class="entrada valor-medio" [(ngModel)]="p.dadosVidaTotal" placeholder="2d12" />
+        </label>
+      </div>
+    </section>
+
+    <section class="secao descansos">
+      <div class="secao-topo"><h3>Descanso</h3></div>
+      <button
+        type="button"
+        class="botao"
+        (click)="estado.descansar('curto')"
+        title="Recupera as habilidades de descanso curto"
+      >
+        Descanso curto
+      </button>
+      <button
+        type="button"
+        class="botao"
+        (click)="estado.descansar('longo')"
+        title="PV ao máximo, espaços de magia e usos de habilidades de volta"
+      >
+        Descanso longo
+      </button>
+    </section>
+  </div>
+</div>

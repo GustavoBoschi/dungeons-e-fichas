@@ -1,0 +1,302 @@
+// Temas do site. Todo o resto usa só estas variáveis; trocar de tema é trocar os valores.
+// O padrão (sem data-tema ou com data-tema="escuro") é o preto e vermelho do D&D.
+// Os temas ficam listados em TEMAS (tema.service.ts) e no script de index.html.
+
+// Cores que mudam só entre fundo claro e fundo escuro.
+@mixin cores-para-fundo-escuro {
+  // Seis matizes bem separados (vermelho, verde, laranja, azul, violeta, rosa), vivos o bastante para o fundo escuro.
+  --cor-for: #ff5c5c;
+  --cor-des: #3fd47a;
+  --cor-con: #ff9a3d;
+  --cor-int: #4fa3ff;
+  --cor-sab: #b77cff;
+  --cor-car: #ff5cc0;
+
+  --cor-raca: #3fd47a;
+  --cor-classe: #ff5c5c;
+  --cor-talento: #4fa3ff;
+  --cor-outra: #a8a8ae;
+  --cor-magia: #9d8cff;
+
+  --vida-cheia: #4cc164;
+  // Ferido em laranja: o amarelo é dos PV temporários.
+  --vida-ferida: #f0913a;
+  --vida-critica: #ff5a5f;
+  --vida-temp: #f4d63a;
+
+  // Um pouco mais saturadas que um pastel, mas ainda claras para ler no fundo escuro.
+  --rt-vermelho: #f0434b;
+  --rt-laranja: #f5a661;
+  --rt-dourado: #ecc43f;
+  --rt-verde: #5ed491;
+  --rt-azul: #74a6f1;
+  --rt-roxo: #be83d8;
+
+  --sombra: 0 1px 2px rgba(0, 0, 0, 0.5), 0 16px 40px -16px rgba(0, 0, 0, 0.8);
+  color-scheme: dark;
+}
+
+:root {
+  --fonte-titulo: 'Grenze Gotisch', Georgia, serif;
+  --fonte-texto: 'Alegreya Sans', 'Segoe UI', sans-serif;
+  // Rótulos em versaletes (as minúsculas viram maiúsculas pequenas) em vez de caixa-alta espaçada.
+  --fonte-versalete: 'Alegreya Sans SC', 'Alegreya Sans', sans-serif;
+  // Números romanos dos níveis de magia: o gótico os deixa ilegíveis.
+  --fonte-numeral: Georgia, 'Times New Roman', serif;
+
+  // Preto e vermelho (padrão). Cinzas neutros, sem tom quente.
+  --mesa: #0e0e10;
+  --barra: #141417;
+  --papel: #18181c;
+  --painel: #1f1f24;
+  --campo: #25252b;
+  --linha: #44444c;
+  --linha-fina: #2c2c33;
+  --tinta: #ededf0;
+  --tinta-suave: #9d9da6;
+  --destaque: #e0242e;
+  --destaque-texto: #ff5c63;
+  --destaque-fundo: rgba(224, 36, 46, 0.14);
+  --sobre-destaque: #ffffff;
+  --perigo: #ff5a5f;
+  --ouro: #e2b33c;
+  --verde: #4cc164;
+  // Segundo destaque (ornamentos: o traço no alto da ficha, o anel do retrato, o escudo da CA, a aba aberta).
+  // Nos temas de duas cores secundárias é a segunda; nos outros, o mesmo destaque.
+  --destaque-2: var(--destaque);
+  --destaque-2-texto: var(--destaque-texto);
+
+  @include cores-para-fundo-escuro;
+}
+
+// Claro: off-white de verdade (nenhum branco puro em lugar nenhum), num tom de marfim, com dourado.
+// Tons de pergaminho, sem nada perto do branco: o papel mais claro é #e2dac8 (nenhuma superfície passa de ~87% de
+// luminosidade) e o fundo da página é mais escuro para as folhas se destacarem.
+:root[data-tema='claro'] {
+  --mesa: #cbc3b0;
+  --barra: #dbd3c0;
+  --papel: #e2dac8;
+  --painel: #d9d0bc;
+  --campo: #d2c9b4;
+  --linha: #a69d87;
+  --linha-fina: #c3baa5;
+  --tinta: #1d1d20;
+  --tinta-suave: #5c574d;
+  --destaque: #9a7518;
+  --destaque-texto: #86650f;
+  --destaque-fundo: rgba(154, 117, 24, 0.12);
+  --sobre-destaque: #e2dac8;
+  --perigo: #b3261e;
+  --ouro: #b8902a;
+  --verde: #2e7d32;
+
+  --cor-for: #b03a2e;
+  --cor-des: #1e8449;
+  --cor-con: #c0631a;
+  --cor-int: #2e5fa8;
+  --cor-sab: #7d3c98;
+  --cor-car: #b8336a;
+
+  --cor-raca: #1e8449;
+  --cor-classe: #b03a2e;
+  --cor-talento: #2e5fa8;
+  --cor-outra: #6a6a71;
+  --cor-magia: #5b4bb7;
+
+  --vida-cheia: #2f9a48;
+  --vida-ferida: #d0701c;
+  --vida-critica: #c62828;
+  --vida-temp: #a88a00;
+
+  --rt-vermelho: #b03a2e;
+  --rt-laranja: #c0631a;
+  --rt-dourado: #8a6a00;
+  --rt-verde: #1e8449;
+  --rt-azul: #2e5fa8;
+  --rt-roxo: #7d3c98;
+
+  --sombra: 0 1px 2px rgba(20, 20, 30, 0.06), 0 12px 30px -14px rgba(20, 20, 30, 0.22);
+  color-scheme: light;
+}
+
+// Preto e branco: interface monocromática; só as cores de atributo e de origem ficam coloridas.
+:root[data-tema='preto-branco'] {
+  --mesa: #0a0a0a;
+  --barra: #101010;
+  --papel: #141414;
+  --painel: #1b1b1b;
+  --campo: #212121;
+  --linha: #525252;
+  --linha-fina: #2c2c2c;
+  --tinta: #f5f5f5;
+  --tinta-suave: #a3a3a3;
+  --destaque: #f5f5f5;
+  --destaque-texto: #ffffff;
+  --destaque-fundo: rgba(255, 255, 255, 0.1);
+  --sobre-destaque: #0a0a0a;
+  --perigo: #ff6b6b;
+  --ouro: #f5f5f5;
+  --verde: #d4d4d4;
+
+  // As cores de atributo e de origem continuam: são o que diferencia os blocos da ficha.
+  @include cores-para-fundo-escuro;
+}
+
+// Baldur's Gate: quase preto com fundo marrom quente e acabamento em ouro velho, como as fichas do BG3.
+:root[data-tema='baldurs-gate'] {
+  --mesa: #100d0a;
+  --barra: #17130f;
+  --papel: #1c1713;
+  --painel: #241e18;
+  --campo: #2b241d;
+  --linha: #5a4a34;
+  --linha-fina: #332a20;
+  --tinta: #ece0c6;
+  --tinta-suave: #ab9c7f;
+  --destaque: #c9a45a;
+  --destaque-texto: #e0bf78;
+  --destaque-fundo: rgba(201, 164, 90, 0.14);
+  --sobre-destaque: #17130f;
+  --perigo: #e0564c;
+  --ouro: #d8b46a;
+  --verde: #6fbf73;
+  --destaque-2: #8e6d3a;
+  --destaque-2-texto: #c09a5c;
+
+  @include cores-para-fundo-escuro;
+}
+
+// Paladino Infernal: cinza prateado (mais claro que os outros temas escuros), com vermelho infernal e dourado.
+:root[data-tema='paladino-infernal'] {
+  --mesa: #26282d;
+  --barra: #2e3036;
+  --papel: #363940;
+  --painel: #3f424a;
+  --campo: #484c54;
+  --linha: #777c87;
+  --linha-fina: #4f535c;
+  --tinta: #f2f4f7;
+  --tinta-suave: #bfc4cd;
+  --destaque: #cc2630;
+  --destaque-texto: #ff6c73;
+  --destaque-fundo: rgba(204, 38, 48, 0.16);
+  --sobre-destaque: #f4f4f6;
+  --perigo: #ff5f66;
+  --ouro: #d9b23c;
+  --verde: #5cc277;
+  --destaque-2: #d4a933;
+  --destaque-2-texto: #e8c45a;
+
+  @include cores-para-fundo-escuro;
+}
+
+// Prodígio Mágico: marrom escuro, com dois azuis (um royal e um celeste).
+:root[data-tema='prodigio-magico'] {
+  --mesa: #170f0a;
+  --barra: #1f150e;
+  --papel: #261a12;
+  --painel: #2f2117;
+  --campo: #38281c;
+  --linha: #6c5039;
+  --linha-fina: #432f20;
+  --tinta: #f1e6d6;
+  --tinta-suave: #c0aa8f;
+  --destaque: #2f6fd6;
+  --destaque-texto: #6aa6ff;
+  --destaque-fundo: rgba(47, 111, 214, 0.18);
+  --sobre-destaque: #f1e6d6;
+  --perigo: #ff6b5e;
+  --ouro: #e0b552;
+  --verde: #62c47a;
+  --destaque-2: #7cc8f2;
+  --destaque-2-texto: #a2dbff;
+
+  @include cores-para-fundo-escuro;
+}
+
+// Lagarto Curioso: preto de tema escuro com um fundo levemente avermelhado, com vermelho vivo e amarelo.
+:root[data-tema='lagarto-curioso'] {
+  --mesa: #0e0b0b;
+  --barra: #141010;
+  --papel: #191414;
+  --painel: #201a1a;
+  --campo: #272020;
+  --linha: #4d3a3b;
+  --linha-fina: #2e2526;
+  --tinta: #f3ebe9;
+  --tinta-suave: #b8a6a4;
+  --destaque: #e2384a;
+  --destaque-texto: #ff6b77;
+  --destaque-fundo: rgba(226, 56, 74, 0.16);
+  --sobre-destaque: #fff1ee;
+  --perigo: #ff6b6b;
+  --ouro: #f2c230;
+  --verde: #68c97c;
+  --destaque-2: #f0c02c;
+  --destaque-2-texto: #ffd65a;
+
+  @include cores-para-fundo-escuro;
+}
+
+// Inseto Oculto: bege bem escuro e apagado, com roxo e verde.
+:root[data-tema='inseto-oculto'] {
+  --mesa: #191712;
+  --barra: #211e18;
+  --papel: #28251e;
+  --painel: #312d25;
+  --campo: #39352c;
+  --linha: #6b6452;
+  --linha-fina: #443f34;
+  --tinta: #ece6d6;
+  --tinta-suave: #b4ab95;
+  --destaque: #8d5bd8;
+  --destaque-texto: #b48dff;
+  --destaque-fundo: rgba(141, 91, 216, 0.17);
+  --sobre-destaque: #f3eefc;
+  --perigo: #ff6b5e;
+  --ouro: #d8b452;
+  --verde: #5fbf6a;
+  --destaque-2: #5cb868;
+  --destaque-2-texto: #7fd88a;
+
+  @include cores-para-fundo-escuro;
+}
+
+// Gemas dos espaços de magia (estilo BG3): azuis em todos os temas.
+:root {
+  --gema-luz: #c4e6ff;
+  --gema-meio: #5b8def;
+  --gema-fundo: #25398a;
+}
+
+[data-atributo='for'] {
+  --cor: var(--cor-for);
+}
+[data-atributo='des'] {
+  --cor: var(--cor-des);
+}
+[data-atributo='con'] {
+  --cor: var(--cor-con);
+}
+[data-atributo='int'] {
+  --cor: var(--cor-int);
+}
+[data-atributo='sab'] {
+  --cor: var(--cor-sab);
+}
+[data-atributo='car'] {
+  --cor: var(--cor-car);
+}
+
+[data-origem='raca'] {
+  --cor-grupo: var(--cor-raca);
+}
+[data-origem='classe'] {
+  --cor-grupo: var(--cor-classe);
+}
+[data-origem='talento'] {
+  --cor-grupo: var(--cor-talento);
+}
+[data-origem='outra'] {
+  --cor-grupo: var(--cor-outra);
+}

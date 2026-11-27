@@ -1,0 +1,266 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  background: var(--mesa);
+  color: var(--tinta);
+  font-family: var(--fonte-texto);
+  font-size: 15px;
+  line-height: 1.4;
+  // Alegreya usa algarismos antigos por padrão; numa ficha os números precisam alinhar.
+  font-variant-numeric: lining-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+// Campos e botões da ficha começam sem estilo; cada parte da ficha define o seu.
+// :where() zera a especificidade: qualquer classe de componente vence este reset.
+:where(.ficha, .painel-rolagens) :where(input, textarea, select) {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  outline: none;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+}
+
+:where(.ficha) :where(input, textarea, select):focus {
+  background: var(--destaque-fundo);
+  border-radius: 3px;
+}
+
+:where(.ficha) :where(button) {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+// Dados em 2D (IconeDado, portado do Overlay Dinâmico de Lives): faces na cor do texto, cada uma com uma
+// opacidade para dar volume. Os estados (crítico, falha) só mudam `color` e as opacidades.
+.dado-icone {
+  overflow: visible;
+  --face: 0.3;
+  --face-frente: 0.5;
+  --face-sombra: 0.18;
+  --aresta: 4.6;
+}
+.dado-icone-face {
+  fill: currentColor;
+  fill-opacity: var(--face);
+  stroke: currentColor;
+  stroke-width: var(--aresta);
+  stroke-linejoin: round;
+}
+// Mesmas regras do overlay para todos os dados (d10 e d12 trazem o próprio brilho por face, inline).
+.dado-icone-face:nth-child(1) {
+  fill-opacity: var(--face-frente);
+}
+.dado-icone-face:is(:nth-child(3), :nth-child(5), :nth-child(8)) {
+  fill-opacity: var(--face-sombra);
+}
+
+// A lista aberta do select é desenhada pelo navegador: sem isto ela sai branca no tema claro.
+select option {
+  background: var(--papel);
+  color: var(--tinta);
+}
+
+// Tema claro: o navegador pinta de branco a caixa vazia do checkbox, a trilha da barra de rolagem, o campo preenchido
+// pelo autocompletar e a seleção de texto. Aqui tudo isso ganha as cores do pergaminho.
+:root[data-tema='claro'] {
+  scrollbar-color: var(--linha) var(--mesa);
+
+  ::selection {
+    background: color-mix(in srgb, var(--destaque) 30%, var(--papel));
+    color: var(--tinta);
+  }
+
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--tinta);
+    box-shadow: 0 0 0 40px var(--campo) inset;
+    caret-color: var(--tinta);
+  }
+
+  // O leitor de PDF do navegador desenha as páginas em branco puro: um véu sépia e um pouco menos de brilho.
+  .livro-pdf {
+    filter: sepia(0.25) brightness(0.88);
+  }
+
+  input[type='checkbox'] {
+    appearance: none;
+    flex: none;
+    // Sem a aparência nativa a caixa não tem tamanho próprio.
+    width: 15px;
+    height: 15px;
+    display: inline-grid;
+    place-content: center;
+    margin: 0;
+    border: 1.5px solid var(--linha);
+    border-radius: 3px;
+    background: var(--campo);
+    cursor: pointer;
+    &::before {
+      content: '';
+      width: 60%;
+      height: 60%;
+      clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+      background: var(--sobre-destaque);
+      transform: scale(0);
+      transition: transform 0.1s;
+    }
+    &:checked {
+      border-color: var(--destaque);
+      background: var(--destaque);
+      &::before {
+        transform: scale(1);
+      }
+    }
+  }
+}
+
+input[type='number'] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+input[type='number']::-webkit-outer-spin-button,
+input[type='number']::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--destaque);
+  outline-offset: 2px;
+}
+
+// Valores que rolam dados ao clicar.
+.rolavel {
+  cursor: pointer;
+  transition: color 0.12s;
+}
+.rolavel:hover:not(:disabled) {
+  color: var(--destaque);
+}
+.rolavel:disabled {
+  cursor: default;
+}
+// Painel de Rolagens fechado: os dados não rolam, então nada tem cara de clicável para rolar.
+.sem-rolagens .rolavel {
+  cursor: default;
+  &:hover:not(:disabled) {
+    color: inherit;
+  }
+}
+
+// Botões: retângulos de tinta, cantos quase retos, como carimbos na margem da ficha.
+.botao {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border: 1.5px solid var(--linha);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--tinta);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.botao:hover:not(:disabled) {
+  background: var(--destaque-fundo);
+}
+.botao:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.botao.principal {
+  background: var(--destaque);
+  border-color: var(--destaque);
+  color: var(--sobre-destaque);
+}
+.botao.principal:hover:not(:disabled) {
+  filter: brightness(1.12);
+}
+.botao.perigo {
+  border-color: var(--perigo);
+  color: var(--perigo);
+}
+
+// Ação secundária: só o texto, sublinhado ao passar.
+.botao-texto {
+  padding: 6px 4px;
+  border: 0;
+  background: none;
+  color: var(--tinta-suave);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  text-underline-offset: 3px;
+}
+.botao-texto:hover:not(:disabled) {
+  color: var(--tinta);
+  text-decoration: underline;
+}
+.botao-texto:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.botao-icone {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: var(--tinta-suave);
+  cursor: pointer;
+}
+.botao-icone:hover:not(:disabled) {
+  color: var(--tinta);
+  background: var(--destaque-fundo);
+}
+.botao-icone svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

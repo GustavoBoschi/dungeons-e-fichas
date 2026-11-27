@@ -1,0 +1,326 @@
+<section class="cabecalho">
+  <button
+    type="button"
+    class="retrato"
+    (click)="abrirPersonagem.emit()"
+    title="A imagem do personagem fica na aba Personagem"
+  >
+    @if (p.detalhes.aparenciaImagem) {
+      <img [src]="p.detalhes.aparenciaImagem" alt="" />
+    } @else {
+      <span class="retrato-inicial">{{ inicial() }}</span>
+    }
+  </button>
+
+  <div class="identidade">
+    <input
+      class="nome"
+      [(ngModel)]="p.nome"
+      placeholder="Nome do personagem"
+      aria-label="Nome do personagem"
+    />
+    <div class="identidade-campos">
+      <label class="campo-id">
+        <span>Raça</span>
+        <input [(ngModel)]="p.raca" placeholder="—" />
+      </label>
+      <label class="campo-id campo-id-largo">
+        <span>Classe e subclasse</span>
+        <input [(ngModel)]="p.classe" placeholder="—" />
+      </label>
+      <label
+        class="campo-id campo-id-curto"
+        title="Nível total do personagem (define o bônus de proficiência)"
+      >
+        <span>Nível</span>
+        <input type="number" min="1" max="20" [(ngModel)]="p.nivel" />
+      </label>
+      <label class="campo-id">
+        <span>Antecedente</span>
+        <input [(ngModel)]="p.antecedente" placeholder="—" />
+      </label>
+      <label class="campo-id">
+        <span>Tendência</span>
+        <input [(ngModel)]="p.tendencia" placeholder="—" />
+      </label>
+      <label class="campo-id">
+        <span>Jogador</span>
+        <input [(ngModel)]="p.jogador" placeholder="—" />
+      </label>
+      <label class="campo-id campo-id-curto">
+        <span>XP</span>
+        <input [(ngModel)]="p.xp" placeholder="—" />
+      </label>
+    </div>
+  </div>
+
+  <div class="numeros">
+    <!-- CA e vida no meio: são os números principais do bloco. -->
+    <div class="numeros-lado esquerda">
+      <div class="numero">
+        <button
+          type="button"
+          class="numero-valor rolavel"
+          (click)="rolarIniciativa($event)"
+          title="Rolar iniciativa"
+        >
+          {{ fmt(iniciativa(p)) }}
+        </button>
+        <span class="numero-nome">Iniciativa</span>
+        @if (estado.modoAjustes()) {
+          <input
+            class="ajuste"
+            type="number"
+            [(ngModel)]="p.ajusteIniciativa"
+            title="Ajuste manual da iniciativa"
+          />
+        }
+      </div>
+      <label class="numero">
+        <input class="numero-valor" [(ngModel)]="p.deslocamento" placeholder="–" />
+        <span class="numero-nome">Deslocamento</span>
+      </label>
+    </div>
+    <div class="nucleo">
+      <!-- CA: o total no escudo; em cima, a armadura vestida e os efeitos que somam. -->
+      <div class="ca-bloco" #caBloco>
+        <div class="ca-extras">
+          <button
+            type="button"
+            class="ca-chip"
+            [attr.aria-expanded]="armaduraAberta()"
+            (click)="armaduraAberta.set(!armaduraAberta())"
+            [title]="'Armadura: ' + (nomeDaArmadura() || 'sem armadura')"
+            [attr.aria-label]="'Armadura: ' + (nomeDaArmadura() || 'sem armadura')"
+          >
+            <!-- Uma couraça: ombreiras, peitoral e as placas da barriga. -->
+            <svg class="ca-couraca" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M8 3.2 4 5.4l.9 4.4 1.3.6v9.3c1.8 1.2 3.8 1.8 5.8 1.8s4-.6 5.8-1.8v-9.3l1.3-.6.9-4.4L16 3.2c-.9 1.6-2.3 2.5-4 2.5S8.9 4.8 8 3.2z"
+              />
+              <path
+                d="M12 5.7v15.4M6.2 14.4c1.9.8 3.8 1.2 5.8 1.2s3.9-.4 5.8-1.2M6.2 10.4c1.9.7 3.8 1 5.8 1s3.9-.3 5.8-1"
+              />
+            </svg>
+            @if (nomeDaArmadura()) {
+              <span>{{ nomeDaArmadura() }}</span>
+            }
+            @if (p.escudo) {
+              <svg class="ca-com-escudo" viewBox="0 0 24 24" aria-label="com escudo">
+                <path d="M12 2.5l8 3v6c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10v-6z" />
+              </svg>
+            }
+          </button>
+          <label class="ca-chip ca-efeitos" title="Magias e outros efeitos que somam na CA">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 2.5l2.4 6.6 6.6 2.4-6.6 2.4-2.4 6.6-2.4-6.6L3 11.5l6.6-2.4z" />
+            </svg>
+            <input
+              type="number"
+              [(ngModel)]="p.caEfeitos"
+              placeholder="0"
+              aria-label="Efeitos que somam na CA"
+            />
+          </label>
+        </div>
+
+        @if (armaduraAberta()) {
+          <div class="ca-painel" role="dialog" aria-label="Armadura">
+            <label>
+              <span>Armadura</span>
+              <select [(ngModel)]="p.armadura" (ngModelChange)="p.ca = null">
+                <option value="">Sem armadura (10 + Destreza)</option>
+                @for (tipo of TIPOS_DE_ARMADURA; track tipo) {
+                  <optgroup [label]="NOMES_DOS_TIPOS[tipo]">
+                    @for (a of armadurasDoTipo(tipo); track a.id) {
+                      <option [value]="a.id">{{ a.nome }} ({{ a.base }})</option>
+                    }
+                  </optgroup>
+                }
+              </select>
+            </label>
+            <label class="ca-escudo">
+              <input type="checkbox" [(ngModel)]="p.escudo" />
+              Escudo (+2)
+            </label>
+            <label>
+              <span>Defesa sem armadura</span>
+              <input
+                type="number"
+                [(ngModel)]="p.ca"
+                [placeholder]="caPadrao(p)"
+                aria-label="CA base da defesa sem armadura"
+              />
+              <small
+                >Para regras de classe, como a Defesa sem Armadura. Vazio: usa a armadura.</small
+              >
+            </label>
+          </div>
+        }
+
+        <div class="numero numero-ca" [title]="contaDaCa()">
+          <svg
+            class="numero-escudo"
+            viewBox="0 0 80 92"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M40 3 C54 10 66 10 76 7 C78 42 68 70 40 89 C12 70 2 42 4 7 C14 10 26 10 40 3 Z"
+            />
+          </svg>
+          <span class="ca-total" aria-label="Classe de armadura">{{ caDoPersonagem(p) }}</span>
+          <span class="numero-nome">CA</span>
+        </div>
+      </div>
+      <div class="vida" [attr.data-vida]="estadoDaVida(p)">
+        <span class="vida-titulo">Pontos de vida</span>
+
+        <div class="vida-numeros">
+          @if (p.pvTemp && !editandoAtual()) {
+            <!-- Com temporários, o número mostra a vida mais eles, em amarelo; clicar edita a vida. -->
+            <button
+              type="button"
+              class="vida-atual vida-com-temp"
+              (click)="editarAtual()"
+              [title]="
+                vidaComTemp(p) -
+                p.pvTemp +
+                ' de vida + ' +
+                p.pvTemp +
+                ' temporários (clique para editar a vida)'
+              "
+            >
+              {{ vidaComTemp(p) }}
+            </button>
+          } @else {
+            <input
+              #campoAtual
+              class="vida-atual"
+              type="number"
+              [(ngModel)]="p.pvAtual"
+              [placeholder]="p.pvMax ?? '–'"
+              aria-label="Pontos de vida atuais"
+              (blur)="editandoAtual.set(false)"
+            />
+          }
+          <span class="vida-divisao">/</span>
+          <input
+            class="vida-max"
+            type="number"
+            min="1"
+            [(ngModel)]="p.pvMax"
+            placeholder="–"
+            aria-label="Pontos de vida máximos"
+          />
+          <!-- Os temporários, anotados meio de lado junto do número, como numa ficha de papel. -->
+          <label
+            class="vida-temp"
+            [class.sem-temp]="!p.pvTemp"
+            title="PV temporários: o dano sai deles primeiro"
+          >
+            <svg class="vida-coracao" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M12 20.3s-7.8-4.6-7.8-10.3C4.2 7.2 6.3 5 8.8 5c1.4 0 2.5.7 3.2 1.9C12.7 5.7 13.8 5 15.2 5c2.5 0 4.6 2.2 4.6 5 0 5.7-7.8 10.3-7.8 10.3z"
+              />
+            </svg>
+            <input
+              type="number"
+              min="0"
+              [(ngModel)]="p.pvTemp"
+              placeholder="0"
+              aria-label="Pontos de vida temporários"
+            />
+            <span class="vida-temp-rotulo">temp</span>
+          </label>
+        </div>
+
+        <!-- O medidor: a vida em cor sólida e, depois dela, a camada listrada dos temporários. -->
+        <div class="vida-medidor" aria-hidden="true">
+          @let medidor = medidorDaVida(p);
+          <span class="vida-nivel" [style.width.%]="medidor.vida"></span>
+          <span
+            class="vida-nivel-temp"
+            [style.left.%]="medidor.vida"
+            [style.width.%]="medidor.temporarios"
+          ></span>
+        </div>
+        @switch (estadoDaVida(p)) {
+          @case ('caido') {
+            <span class="vida-estado">caído: testes contra a morte</span>
+          }
+        }
+
+        <div class="vida-rapida">
+          <button
+            type="button"
+            class="botao-vida dano"
+            (click)="mudarVida('dano', quantidade)"
+            title="Tira dos PV temporários primeiro (Enter no campo também aplica o dano)"
+          >
+            Dano
+          </button>
+          <input
+            #quantidade
+            type="number"
+            min="1"
+            placeholder="qtd."
+            aria-label="Quantidade de dano ou cura"
+            (keydown.enter)="mudarVida('dano', quantidade)"
+          />
+          <button type="button" class="botao-vida cura" (click)="mudarVida('cura', quantidade)">
+            Cura
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="numeros-lado direita">
+      <div class="numero">
+        <span class="numero-valor">{{ fmt(bonusProficiencia(p)) }}</span>
+        <span class="numero-nome">Proficiência</span>
+        @if (estado.modoAjustes()) {
+          <input
+            class="ajuste"
+            type="number"
+            [(ngModel)]="p.ajusteProficiencia"
+            title="Ajuste manual do bônus de proficiência"
+          />
+        }
+      </div>
+      <button
+        type="button"
+        class="numero inspiracao"
+        [class.ativa]="p.inspiracao"
+        [attr.aria-pressed]="p.inspiracao"
+        (click)="p.inspiracao = !p.inspiracao"
+        title="Inspiração"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" />
+        </svg>
+        <span class="numero-nome">Inspiração</span>
+      </button>
+      <!-- A próxima rolagem de d20: com vantagem ou desvantagem (uma de cada vez; volta ao normal depois). -->
+      <div class="modos-rolagem" role="group" aria-label="Próxima rolagem de d20">
+        <button
+          type="button"
+          class="modo-rolagem vantagem"
+          [attr.aria-pressed]="rolagens.modo() === 'vantagem'"
+          (click)="alternarModo('vantagem')"
+          title="A próxima rolagem de d20 sai com vantagem"
+        >
+          Vantagem
+        </button>
+        <button
+          type="button"
+          class="modo-rolagem desvantagem"
+          [attr.aria-pressed]="rolagens.modo() === 'desvantagem'"
+          (click)="alternarModo('desvantagem')"
+          title="A próxima rolagem de d20 sai com desvantagem"
+        >
+          Desvantagem
+        </button>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,117 @@
+<div class="aba-conteudo">
+  <div class="secoes-lado secoes-lado-2">
+    <!-- Personalidade: uma caixa só; o título alterna entre os quatro campos. -->
+    <section class="secao personalidade">
+      <div class="alternador">
+        <button
+          type="button"
+          class="botao-icone seta"
+          (click)="mudarPersona(-1)"
+          aria-label="Campo anterior"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+        </button>
+        <h3 class="alternador-titulo" aria-live="polite">{{ PERSONALIDADE[persona()].nome }}</h3>
+        <button
+          type="button"
+          class="botao-icone seta"
+          (click)="mudarPersona(1)"
+          aria-label="Próximo campo"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+        </button>
+        <div class="alternador-pontos" role="tablist" aria-label="Personalidade">
+          @for (campo of PERSONALIDADE; track campo.id; let i = $index) {
+            <button
+              type="button"
+              role="tab"
+              class="ponto"
+              [class.escrito]="p[campo.id].trim() !== ''"
+              [attr.aria-selected]="i === persona()"
+              [attr.aria-label]="campo.nome"
+              [title]="campo.nome"
+              (click)="escolherPersona(i)"
+            ></button>
+          }
+        </div>
+      </div>
+      <textarea
+        [(ngModel)]="p[PERSONALIDADE[persona()].id]"
+        [attr.aria-label]="PERSONALIDADE[persona()].nome"
+      ></textarea>
+    </section>
+
+    <section class="secao">
+      <div class="secao-topo"><h3>Aparência física</h3></div>
+      <div class="fisico">
+        @for (campo of FISICO; track campo.id) {
+          <label class="campo-bloco">
+            <span>{{ campo.nome }}</span>
+            <input class="entrada" [(ngModel)]="d[campo.id]" placeholder="—" />
+          </label>
+        }
+      </div>
+      <label class="campo-bloco">
+        <span>Link da imagem do personagem</span>
+        <input class="entrada" [(ngModel)]="d.aparenciaImagem" placeholder="https://…" />
+      </label>
+    </section>
+  </div>
+
+  <div class="secoes-lado secoes-lado-2">
+    <app-texto-rico-caixa
+      class="texto-rico-alto"
+      titulo="Aparência"
+      vazio="Clique para descrever a aparência"
+      [(valor)]="d.aparencia"
+    />
+    <app-texto-rico-caixa
+      class="texto-rico-alto"
+      titulo="História"
+      vazio="Clique para escrever a história"
+      [(valor)]="d.historia"
+    />
+  </div>
+
+  <div class="secoes-lado secoes-lado-2">
+    <section class="secao">
+      <div class="secao-topo"><h3>Aliados e organizações</h3></div>
+      <div class="aliados">
+        <textarea
+          [(ngModel)]="d.aliados"
+          aria-label="Aliados e organizações"
+          placeholder="Pessoas, guildas e facções"
+        ></textarea>
+        <div class="simbolo">
+          <div class="simbolo-imagem">
+            @if (d.simboloImagem) {
+              <img [src]="d.simboloImagem" alt="Símbolo" />
+            } @else {
+              <span>Símbolo</span>
+            }
+          </div>
+          <input
+            class="entrada"
+            [(ngModel)]="d.simboloNome"
+            placeholder="Nome"
+            aria-label="Nome do símbolo"
+          />
+          <input
+            class="entrada"
+            [(ngModel)]="d.simboloImagem"
+            placeholder="Link da imagem"
+            aria-label="Link da imagem do símbolo"
+          />
+        </div>
+      </div>
+    </section>
+    <label class="secao campo-bloco">
+      <span class="secao-titulo">Outras características</span>
+      <textarea
+        class="texto-alto"
+        [(ngModel)]="d.outrasCaracteristicas"
+        placeholder="Visão no escuro, idiomas raros, marcas…"
+      ></textarea>
+    </label>
+  </div>
+</div>

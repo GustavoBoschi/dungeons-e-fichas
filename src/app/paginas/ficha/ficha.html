@@ -1,0 +1,248 @@
+<div
+  class="ficha-pagina"
+  [class.com-painel]="painelAberto()"
+  [class.sem-rolagens]="!rolagens.podeRolar()"
+>
+  <div class="ficha-conteudo">
+    <app-barra>
+      @if (mesa(); as mesaId) {
+        <a class="botao-barra" [routerLink]="['/mestre/mesa', mesaId]" title="Voltar à mesa">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+          Mesa
+        </a>
+      } @else if (estado.nuvem.ativa && estado.personagem()) {
+        <button
+          type="button"
+          class="botao-barra"
+          (click)="copiarLink()"
+          title="Copia o link desta ficha para mandar ao mestre"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" />
+            <path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
+          </svg>
+          {{ linkCopiado() ? 'Link copiado' : 'Copiar link' }}
+        </button>
+      }
+      <a
+        class="botao-barra"
+        routerLink="/livro"
+        target="_blank"
+        title="Abre o livro de regras numa aba nova, sem sair da ficha"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M3.5 5.5c0-.8.7-1.5 1.5-1.5h5.5c.8 0 1.5.7 1.5 1.5V20c0-.8-.7-1.5-1.5-1.5H3.5z"
+          />
+          <path
+            d="M20.5 5.5c0-.8-.7-1.5-1.5-1.5h-5.5c-.8 0-1.5.7-1.5 1.5V20c0-.8.7-1.5 1.5-1.5h7z"
+          />
+        </svg>
+        Livro
+      </a>
+      <a
+        class="botao-barra"
+        href="https://5e.tools"
+        target="_blank"
+        rel="noopener"
+        title="Abre o 5e.tools (regras, magias, monstros) numa aba nova"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
+        </svg>
+        5e.tools
+      </a>
+      @if (mesaDasCameras()) {
+        <button
+          type="button"
+          class="botao-barra"
+          [attr.aria-pressed]="camerasVisiveis()"
+          (click)="camerasAbertas.set(!camerasAbertas())"
+          title="Câmeras da mesa"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2.5" y="6" width="13" height="12" rx="2" />
+            <path d="M15.5 10.5l6-3.5v10l-6-3.5z" />
+          </svg>
+          Câmeras
+        </button>
+      }
+      <button
+        type="button"
+        class="botao-barra"
+        [attr.aria-pressed]="estado.modoAjustes()"
+        (click)="estado.modoAjustes.set(!estado.modoAjustes())"
+        title="Mostra campos para somar bônus de itens, talentos e regras de outros livros aos valores calculados"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 7h10M18 7h2M4 17h4M12 17h8" />
+          <circle cx="16" cy="7" r="2" />
+          <circle cx="10" cy="17" r="2" />
+        </svg>
+        Ajustes
+      </button>
+
+      <button
+        type="button"
+        class="botao-barra"
+        [class.chamando]="chamandoRolagens()"
+        [attr.aria-pressed]="painelAberto()"
+        (click)="alternarPainel()"
+      >
+        <svg appIconeDado></svg>
+        Rolagens
+      </button>
+    </app-barra>
+
+    @if (estado.personagem()) {
+      <!-- Os eventos dos campos sobem até aqui: qualquer mudança agenda o salvamento. -->
+      <main
+        class="ficha"
+        (input)="estado.salvarDepois()"
+        (change)="estado.salvarDepois()"
+        (click)="estado.salvarDepois(); lembrarRolagens($event)"
+      >
+        <app-cabecalho (abrirPersonagem)="escolherAba('personagem')" />
+        <app-atributos />
+
+        <div class="ficha-grade" [class.com-divisao]="paineis()[1] !== null">
+          <app-sentidos />
+          <app-pericias />
+
+          <!-- Uma aba ou duas lado a lado: arraste uma aba para a direita (ou use o botão de dividir). -->
+          <section
+            class="painel-abas"
+            [class.dividido]="paineis()[1] !== null"
+            [class.arrastando]="arrastando() !== null"
+            (dragend)="fimDoArrasto()"
+          >
+            @for (lado of LADOS; track lado) {
+              @if (lado === 0 || paineis()[1] !== null) {
+                @let atual = paineis()[lado]!;
+                <div
+                  class="painel-aba"
+                  [attr.data-lado]="lado"
+                  (dragover)="permitirSoltar($event)"
+                  (drop)="soltar(lado, $event)"
+                >
+                  <nav
+                    class="abas"
+                    role="tablist"
+                    [attr.aria-label]="
+                      lado === 0 ? 'Seções da ficha' : 'Seções da ficha, à direita'
+                    "
+                  >
+                    @for (a of ABAS; track a.id) {
+                      <button
+                        type="button"
+                        role="tab"
+                        class="aba"
+                        draggable="true"
+                        [attr.aria-selected]="atual === a.id"
+                        (click)="escolherAba(a.id, lado)"
+                        (dragstart)="arrastar(a.id, $event)"
+                      >
+                        {{ a.nome }}
+                      </button>
+                    }
+                    <span class="abas-espaco"></span>
+                    <!-- Sempre na ponta direita: na barra da direita quando há duas abas. -->
+                    @if (lado === (paineis()[1] !== null ? 1 : 0)) {
+                      <button
+                        type="button"
+                        class="botao-icone abas-acao"
+                        [attr.aria-pressed]="paineis()[1] !== null"
+                        (click)="paineis()[1] === null ? dividir() : fecharLado()"
+                        [title]="
+                          paineis()[1] === null
+                            ? 'Ver duas abas lado a lado (ou arraste uma aba para a direita)'
+                            : 'Voltar a uma aba só'
+                        "
+                        [attr.aria-label]="
+                          paineis()[1] === null
+                            ? 'Ver duas abas lado a lado'
+                            : 'Voltar a uma aba só'
+                        "
+                      >
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <rect x="3" y="4.5" width="18" height="15" rx="2" />
+                          <path d="M12 4.5v15" />
+                        </svg>
+                      </button>
+                    }
+                  </nav>
+
+                  <div role="tabpanel">
+                    @switch (atual) {
+                      @case ('combate') {
+                        <app-aba-combate />
+                      }
+                      @case ('habilidades') {
+                        <app-painel-habilidades />
+                      }
+                      @case ('magias') {
+                        <app-aba-magias />
+                      }
+                      @case ('inventario') {
+                        <app-aba-inventario />
+                      }
+                      @case ('personagem') {
+                        <app-aba-personagem />
+                      }
+                    }
+                  </div>
+                </div>
+              }
+            }
+            @if (arrastando() !== null && paineis()[1] === null) {
+              <div
+                class="zona-soltar"
+                (dragover)="permitirSoltar($event)"
+                (drop)="soltar(1, $event)"
+              >
+                Solte aqui para ver lado a lado
+              </div>
+            }
+          </section>
+        </div>
+      </main>
+    } @else if (estado.situacao() === 'carregando') {
+      <main class="ficha nao-encontrada">
+        <p>Buscando a ficha…</p>
+        @if (estado.nuvem.erro()) {
+          <p class="lista-erro" role="alert">{{ estado.nuvem.erro() }}</p>
+        }
+      </main>
+    } @else {
+      <main class="ficha nao-encontrada">
+        @if (estado.nuvem.ativa) {
+          <p>Esta ficha não existe: foi excluída ou o link está incompleto.</p>
+        } @else {
+          <p>Esta ficha não está guardada neste navegador.</p>
+        }
+        @if (mesa(); as mesaId) {
+          <a [routerLink]="['/mestre/mesa', mesaId]" class="botao">Voltar à mesa</a>
+        } @else {
+          <a routerLink="/jogador" class="botao">Ver os personagens</a>
+        }
+      </main>
+    }
+  </div>
+
+  @if (camerasVisiveis() && mesaDasCameras(); as mesaId) {
+    <app-cameras
+      [mesa]="mesaId"
+      [nome]="nomeNasCameras()"
+      [flutuante]="true"
+      (fechar)="camerasAbertas.set(false)"
+    />
+  }
+
+  @if (painelAberto()) {
+    <app-painel-rolagens
+      [podeLimpar]="!!mesa()"
+      [personagem]="estado.personagem()?.nome ?? ''"
+      (fechar)="alternarPainel()"
+    />
+  }
+</div>

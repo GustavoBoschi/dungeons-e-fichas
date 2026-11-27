@@ -1,0 +1,792 @@
+// Modal, editor de texto rico, caixas de texto rico e painel de habilidades.
+
+// Texto rico ----------------------------------------------------------------------
+
+// Marca gravada pelo editor → cor do tema (as marcas vêm de CORES_DO_TEXTO em editor-rico.ts).
+$cores-do-texto: (
+  '#c0392b': --rt-vermelho,
+  '#d35400': --rt-laranja,
+  '#b7950b': --rt-dourado,
+  '#27ae60': --rt-verde,
+  '#2471a3': --rt-azul,
+  '#8e44ad': --rt-roxo,
+);
+
+@each $marca, $variavel in $cores-do-texto {
+  .texto-rico font[color='#{$marca}' i] {
+    color: var(#{$variavel});
+  }
+  .editor-cor[data-cor='#{$marca}'] {
+    background: var(#{$variavel}) !important;
+  }
+}
+
+// Texto formatado (descrições de habilidades e magias, história...). O editor usa as mesmas regras, então o que se
+// vê ao escrever é o que se lê depois.
+.texto-rico {
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  // Negrito bem marcado: o mais pesado da fonte, na cor cheia do texto.
+  b,
+  strong {
+    font-weight: 800;
+    color: var(--tinta);
+  }
+  u {
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 2px;
+  }
+  s,
+  strike {
+    text-decoration-thickness: 1.5px;
+    opacity: 0.75;
+  }
+  h3 {
+    margin: 0.8em 0 0.25em;
+    font-family: var(--fonte-titulo);
+    font-size: 1.35em;
+    font-weight: 600;
+    line-height: 1.1;
+    color: var(--destaque-texto);
+  }
+  // Destaque: bloco com borda, para regras ("No 5º nível...") e observações.
+  blockquote {
+    margin: 0.5em 0;
+    padding: 0.45em 0.8em;
+    border-left: 3px solid var(--destaque);
+    border-radius: 0 4px 4px 0;
+    background: color-mix(in srgb, var(--destaque) 8%, transparent);
+  }
+  ul,
+  ol {
+    margin: 0.35em 0;
+    padding-left: 1.4em;
+  }
+  li {
+    margin: 0.12em 0;
+    &::marker {
+      color: var(--destaque-texto);
+      font-weight: 700;
+    }
+  }
+  p {
+    margin: 0.3em 0;
+  }
+  img {
+    max-width: 100%;
+  }
+  > :first-child {
+    margin-top: 0;
+  }
+}
+
+.texto-rico-leitura {
+  font-size: 15px;
+}
+
+.previa-vazia {
+  color: var(--tinta-suave);
+  font-style: italic;
+  font-weight: 400;
+}
+
+// Seção da ficha com texto rico: mostra o começo e abre o editor no clique.
+.texto-rico-host {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  > .caixa {
+    flex: 1;
+  }
+}
+
+.previa-rica {
+  position: relative;
+  flex: 1;
+  min-height: 60px;
+  overflow: hidden;
+  padding: 2px 4px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 15px;
+  &:hover {
+    background: var(--destaque-fundo);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--destaque);
+  }
+  // Esmaece o fim do texto cortado.
+  &::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 28px;
+    background: linear-gradient(transparent, var(--fundo-secao, var(--papel)));
+    pointer-events: none;
+  }
+}
+
+// Modal ---------------------------------------------------------------------------
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.modal-fundo {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 10, 5, 0.55);
+  backdrop-filter: blur(2px);
+}
+
+.modal-janela {
+  position: relative;
+  width: min(520px, 100%);
+  max-height: min(90vh, 900px);
+  display: flex;
+  flex-direction: column;
+  background: var(--papel);
+  color: var(--tinta);
+  border: 2px solid var(--linha);
+  border-radius: 6px;
+  box-shadow: var(--sombra);
+  outline: none;
+  font-size: 14px;
+}
+
+.modal-largo {
+  width: min(780px, 100%);
+}
+
+.modal-topo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--linha-fina);
+  h2 {
+    flex: 1;
+    margin: 0;
+    font-family: var(--fonte-titulo);
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1.1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.modal-corpo {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 16px;
+}
+
+.modal-rodape {
+  display: flex;
+  justify-content: flex-end;
+  padding: 10px 16px;
+  border-top: 1px solid var(--linha-fina);
+  &:empty {
+    display: none;
+  }
+}
+
+.rodape-acoes {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+}
+
+.aviso-excluir {
+  margin-right: auto;
+  color: var(--perigo);
+  font-weight: 700;
+}
+
+// Formulário dos modais ------------------------------------------------------------
+
+.formulario {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px 12px;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  > span {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--tinta-suave);
+    small {
+      text-transform: none;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+  }
+  input:not([type='checkbox']),
+  select {
+    width: 100%;
+    padding: 7px 9px;
+    border: 1px solid var(--linha-fina);
+    border-radius: 7px;
+    background: var(--campo);
+    color: var(--tinta);
+    font: inherit;
+    &:focus {
+      outline: none;
+      border-color: var(--destaque);
+    }
+    &:disabled {
+      opacity: 0.5;
+    }
+  }
+}
+
+.campo-largo {
+  grid-column: 1 / -1;
+}
+
+.campo-checks {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 18px;
+  label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+  input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--destaque);
+  }
+}
+
+@media (max-width: 600px) {
+  .formulario {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+// Editor de texto rico ---------------------------------------------------------------
+
+.editor-rico {
+  overflow: hidden;
+  border: 1px solid var(--linha-fina);
+  border-radius: 8px;
+  background: var(--campo);
+  &:focus-within {
+    border-color: var(--destaque);
+  }
+}
+
+.editor-barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 0;
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--linha-fina);
+  background: var(--painel);
+  button {
+    min-width: 30px;
+    height: 30px;
+    padding: 0 6px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 5px;
+    background: none;
+    color: var(--tinta);
+    font: inherit;
+    font-size: 15px;
+    cursor: pointer;
+    &:hover {
+      background: var(--papel);
+    }
+    // Ligado onde está o cursor (negrito, lista, título...).
+    &[aria-pressed='true'] {
+      background: var(--destaque-fundo);
+      color: var(--destaque-texto);
+      box-shadow: inset 0 -2px 0 var(--destaque);
+    }
+  }
+  b {
+    font-weight: 800;
+  }
+  svg {
+    width: 17px;
+    height: 17px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    circle {
+      fill: currentColor;
+      stroke: none;
+    }
+  }
+}
+
+// Os botões em grupos (estilo, cor, blocos, limpar), separados por uma linha fina.
+.editor-grupo {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 6px;
+  border-right: 1px solid var(--linha-fina);
+  &:first-child {
+    padding-left: 0;
+  }
+  &:last-child {
+    border-right: 0;
+  }
+}
+
+.editor-t {
+  font-family: var(--fonte-titulo);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.editor-123 {
+  font-weight: 800;
+  font-size: 13.5px;
+}
+
+.editor-cor {
+  width: 20px;
+  min-width: 20px !important;
+  height: 20px !important;
+  margin: 0 2px;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25);
+  &:hover {
+    transform: scale(1.15);
+  }
+}
+
+// "Cor original": um A riscado, ao lado das cores.
+.editor-sem-cor .risco {
+  stroke: var(--perigo);
+}
+
+.editor-area {
+  min-height: 220px;
+  max-height: 50vh;
+  overflow-y: auto;
+  padding: 10px 12px;
+  outline: none;
+  font-size: 15px;
+  &:empty::before {
+    content: attr(data-placeholder);
+    color: var(--tinta-suave);
+  }
+}
+
+// Habilidades ---------------------------------------------------------------------------
+
+.grupo-topo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+  padding-bottom: 2px;
+  border-bottom: 2px solid var(--cor-grupo);
+  h3 {
+    flex: 1;
+    margin: 0;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: var(--fonte-versalete);
+    text-transform: lowercase;
+    letter-spacing: 0.06em;
+    color: var(--cor-grupo);
+  }
+}
+
+.adicionar-mini {
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid var(--cor-grupo) !important;
+  border-radius: 50%;
+  color: var(--cor-grupo) !important;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  &:hover {
+    background: var(--cor-grupo) !important;
+    color: var(--papel) !important;
+  }
+}
+
+.cartao-habilidade {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 4px;
+  padding: 5px 8px;
+  border-left: 3px solid var(--cor-grupo);
+  border-radius: 6px;
+  background: var(--campo);
+  cursor: pointer;
+  &:hover {
+    background: color-mix(in srgb, var(--cor-grupo) 12%, var(--campo));
+  }
+  &:focus-visible {
+    outline: 2px solid var(--cor-grupo);
+  }
+}
+
+.cartao-habilidade-topo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hab-nome {
+  flex: 1;
+  min-width: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.hab-resumo {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--tinta-suave);
+}
+
+.usos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+.uso {
+  width: 11px;
+  height: 11px;
+  padding: 0;
+  border: 1.5px solid var(--cor-grupo, var(--destaque)) !important;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  &.disponivel {
+    background: var(--cor-grupo, var(--destaque)) !important;
+  }
+}
+
+.usos-grandes .uso {
+  width: 18px;
+  height: 18px;
+}
+
+.detalhe-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.detalhe-magia {
+  --cor-grupo: var(--cor-magia);
+}
+
+.etiqueta {
+  padding: 2px 10px;
+  border-radius: 12px;
+  background: var(--cor-grupo, var(--destaque));
+  color: var(--papel);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.etiqueta-suave {
+  background: var(--campo);
+  color: var(--tinta);
+}
+
+.detalhe-nota {
+  font-size: 12px;
+  color: var(--tinta-suave);
+}
+
+// Usos calculados pela ficha (regra escolhida): parece um campo, mas só mostra o número.
+.campo .usos-calculados {
+  padding: 7px 9px;
+  border: 1px dashed var(--linha);
+  border-radius: 7px;
+  font-weight: 800;
+}
+
+// Aba Habilidades: cartas com selo ------------------------------------------------------------
+// Cada carta tem a cor da habilidade (--cor-hab: a escolhida ou a da origem), um selo redondo com o ícone preso no
+// alto, a origem escrita ao lado, o nome gótico, o resumo e, no rodapé, os usos em gemas e a recarga.
+
+.cartas-hab {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 18px 10px;
+  padding-top: 12px;
+}
+
+.carta-hab {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-height: 112px;
+  padding: 18px 11px 9px;
+  border: 1px solid var(--linha);
+  border-top: 2px solid var(--cor-hab);
+  border-radius: 4px;
+  background: var(--papel);
+  cursor: pointer;
+  &:hover,
+  &:focus-visible {
+    border-color: var(--cor-hab);
+  }
+}
+
+.carta-selo {
+  position: absolute;
+  top: -14px;
+  left: 10px;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--cor-hab);
+  border-radius: 50%;
+  background: var(--papel);
+  color: var(--cor-hab);
+  svg {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+  }
+}
+
+// A origem por escrito, no alto à direita (além do selo).
+.carta-origem {
+  position: absolute;
+  top: 4px;
+  right: 9px;
+  font-family: var(--fonte-versalete);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: lowercase;
+  color: var(--cor-hab);
+}
+
+.carta-nome {
+  font-family: var(--fonte-titulo);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.05;
+}
+
+.carta-resumo {
+  flex: 1;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--tinta-suave);
+}
+
+.carta-rodape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--linha-fina);
+}
+
+// Usos em gemas (losangos): cheias = disponíveis. Clicar gasta ou recupera.
+.hab-gemas {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.hab-gema {
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border: 1.5px solid var(--cor-hab, var(--destaque));
+  background: none;
+  transform: rotate(45deg);
+  cursor: pointer;
+  &.cheia {
+    background: var(--cor-hab, var(--destaque));
+  }
+  .hab-gemas-grandes & {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.carta-recarga {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--tinta-suave);
+  svg {
+    width: 14px;
+    height: 14px;
+    fill: currentColor;
+  }
+}
+
+.carta-nova {
+  min-height: 112px;
+  border: 1px dashed var(--linha);
+  border-radius: 4px;
+  background: none;
+  color: var(--tinta-suave);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  &:hover {
+    border-color: var(--destaque);
+    color: var(--destaque-texto);
+  }
+}
+
+// Detalhe da habilidade (leitura): o selo também aparece no topo.
+.detalhe-selo {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--cor-hab);
+  border-radius: 50%;
+  color: var(--cor-hab);
+  svg {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+  }
+}
+
+// Editor: escolher ícone e cor.
+.icone-atual {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--linha-fina);
+  border-radius: 7px;
+  background: var(--campo);
+  color: var(--tinta);
+  font: inherit;
+  cursor: pointer;
+  svg {
+    width: 20px;
+    height: 20px;
+    fill: var(--cor-hab);
+  }
+  &[aria-expanded='true'] {
+    border-color: var(--destaque);
+  }
+}
+
+.cores-hab {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-height: 34px;
+}
+
+.cor-hab {
+  width: 21px;
+  height: 21px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--cor-hab);
+  cursor: pointer;
+  &[aria-checked='true'] {
+    box-shadow:
+      0 0 0 2px var(--papel),
+      0 0 0 3.5px var(--tinta);
+  }
+  // "A cor da origem": a bolinha com um anel, para diferenciar das cores escolhidas.
+  &.cor-da-origem {
+    background: none;
+    border: 4px solid var(--cor-hab);
+  }
+}
+
+.galeria-icones {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
+  gap: 4px;
+  max-height: 260px;
+  overflow-y: auto;
+  padding: 6px;
+  border: 1px solid var(--linha-fina);
+  border-radius: 8px;
+  background: var(--campo);
+}
+
+.icone-opcao {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 2px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  color: var(--tinta);
+  font: inherit;
+  cursor: pointer;
+  svg {
+    width: 26px;
+    height: 26px;
+    fill: currentColor;
+  }
+  small {
+    font-size: 11.5px;
+    color: var(--tinta-suave);
+    text-align: center;
+    line-height: 1.1;
+  }
+  &:hover {
+    background: var(--papel);
+  }
+  &[aria-selected='true'] {
+    border-color: var(--destaque);
+    background: var(--destaque-fundo);
+  }
+}

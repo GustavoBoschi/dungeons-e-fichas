@@ -1,0 +1,207 @@
+<app-barra>
+  @if (mesa()) {
+    <button
+      type="button"
+      class="botao-barra"
+      (click)="copiarLink()"
+      title="Para abrir esta mesa em outro computador"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" />
+        <path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
+      </svg>
+      {{ copiado() ? 'Link copiado' : 'Link da mesa' }}
+    </button>
+  }
+  <a
+    class="botao-barra"
+    routerLink="/livro"
+    target="_blank"
+    title="Abre o livro de regras numa aba nova"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M3.5 5.5c0-.8.7-1.5 1.5-1.5h5.5c.8 0 1.5.7 1.5 1.5V20c0-.8-.7-1.5-1.5-1.5H3.5z" />
+      <path d="M20.5 5.5c0-.8-.7-1.5-1.5-1.5h-5.5c-.8 0-1.5.7-1.5 1.5V20c0-.8.7-1.5 1.5-1.5h7z" />
+    </svg>
+    Livro
+  </a>
+  <a
+    class="botao-barra"
+    href="https://5e.tools"
+    target="_blank"
+    rel="noopener"
+    title="Abre o 5e.tools (regras, magias, monstros) numa aba nova"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
+    </svg>
+    5e.tools
+  </a>
+  <a routerLink="/mestre" class="botao-barra">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+    Mesas
+  </a>
+</app-barra>
+
+@if (!nuvem.ativa) {
+  <div class="lista-pagina">
+    <div class="aviso-nuvem" role="note">
+      <strong>A mesa precisa do banco online.</strong> Configure o Firebase em
+      <code>src/app/firebase.config.ts</code>.
+    </div>
+  </div>
+} @else if (mesa() === undefined) {
+  <div class="lista-pagina"><p class="lista-sub">Abrindo a mesa…</p></div>
+} @else if (mesa() === null) {
+  <div class="lista-pagina">
+    <p class="lista-sub">Esta mesa não existe. Confira o link.</p>
+    <a routerLink="/mestre" class="botao">Ver as mesas</a>
+  </div>
+} @else {
+  @let m = mesa()!;
+  <div class="mesa-pagina">
+    <section class="mesa-principal">
+      <header class="mesa-topo">
+        <input
+          class="mesa-nome"
+          [value]="m.nome"
+          placeholder="Mesa sem nome"
+          aria-label="Nome da mesa"
+          maxlength="80"
+          (change)="renomear($any($event.target).value)"
+          (keydown.enter)="$any($event.target).blur()"
+        />
+        @if (nuvem.erro()) {
+          <p class="lista-erro" role="alert">{{ nuvem.erro() }}</p>
+        }
+      </header>
+
+      <app-cameras [mesa]="m.id" nome="Mestre" />
+
+      <form class="lista-acoes" (submit)="$event.preventDefault(); adicionar(link)">
+        <input
+          #link
+          class="campo-linha"
+          placeholder="Cole o link da ficha de um jogador"
+          aria-label="Link da ficha"
+          (input)="erroLink.set('')"
+        />
+        <button type="submit" class="botao principal">Pôr na mesa</button>
+      </form>
+      @if (erroLink()) {
+        <p class="lista-erro" role="alert">{{ erroLink() }}</p>
+      }
+
+      <ul class="mesa-fichas">
+        @for (fid of m.fichas; track fid) {
+          @let p = fichas()[fid];
+          <li class="mesa-ficha" [attr.data-vida]="p ? estadoDaVida(p) : null">
+            @if (p) {
+              <a
+                class="mesa-ficha-corpo"
+                [routerLink]="['/ficha', fid]"
+                [queryParams]="{ mesa: m.id }"
+                title="Abrir a ficha para ver e editar ao vivo"
+              >
+                <span class="registro-nome">{{ p.nome || 'Sem nome' }}</span>
+                <span class="registro-resumo"
+                  >{{ resumo(p) }}
+                  @if (p.jogador) {
+                    · {{ p.jogador }}
+                  }
+                </span>
+              </a>
+              <div class="registro-numeros">
+                <span title="Classe de armadura"><small>CA</small> {{ caDoPersonagem(p) }}</span>
+                <span title="Percepção passiva"
+                  ><small>Perc.</small> {{ percepcaoPassiva(p) }}</span
+                >
+                <span title="Pontos de vida">
+                  <small>PV</small> {{ p.pvAtual ?? p.pvMax ?? '–' }}
+                  @if (p.pvMax) {
+                    /{{ p.pvMax }}
+                  }
+                  @if (p.pvTemp) {
+                    <span class="mesa-temp">+{{ p.pvTemp }}</span>
+                  }
+                </span>
+              </div>
+              <div class="vida-barra" aria-hidden="true">
+                <span class="vida-preenchida" [style.width.%]="porcentagemDaVida(p)"></span>
+                <span class="vida-temporaria" [style.width.%]="porcentagemTemporaria(p)"></span>
+              </div>
+            } @else if (p === undefined) {
+              <span class="registro-resumo">Carregando a ficha…</span>
+            } @else {
+              <span class="registro-resumo"
+                >Ficha não encontrada: foi excluída pelo jogador ou o link estava errado.</span
+              >
+            }
+            <div class="registro-acoes">
+              @if (confirmando() === fid) {
+                <span class="aviso-excluir">Tirar da mesa?</span>
+                <button type="button" class="botao perigo" (click)="remover(fid)">Tirar</button>
+                <button type="button" class="botao-texto" (click)="confirmando.set(null)">
+                  Cancelar
+                </button>
+              } @else {
+                @if (p) {
+                  <a class="botao" [routerLink]="['/ficha', fid]" [queryParams]="{ mesa: m.id }"
+                    >Abrir ficha</a
+                  >
+                }
+                <button type="button" class="botao-texto" (click)="confirmando.set(fid)">
+                  Tirar da mesa
+                </button>
+              }
+            </div>
+          </li>
+        } @empty {
+          <li class="registro-vazio">
+            Nenhuma ficha na mesa. Peça a cada jogador o link da ficha dele (botão "Copiar link", na
+            lista de personagens ou na própria ficha) e cole acima.
+          </li>
+        }
+      </ul>
+    </section>
+
+    <aside class="painel-rolagens mesa-mensagens" aria-label="Mensagens da mesa">
+      <header class="painel-topo">
+        <h2>Mensagens da mesa</h2>
+        <button
+          type="button"
+          class="botao-texto"
+          (click)="limparMensagens()"
+          [disabled]="mensagens().length === 0"
+        >
+          Limpar
+        </button>
+      </header>
+      @if (m.fichas.length > 1) {
+        <div class="mesa-filtro">
+          <select
+            [value]="filtro()"
+            (change)="filtro.set($any($event.target).value)"
+            aria-label="Mostrar mensagens de"
+          >
+            <option value="">Todos os personagens</option>
+            @for (fid of m.fichas; track fid) {
+              @if (fichas()[fid]; as p) {
+                <option [value]="fid">{{ p.nome || 'Sem nome' }}</option>
+              }
+            }
+          </select>
+        </div>
+      }
+      <ol class="rolagens-lista" #lista>
+        @for (r of mensagens(); track r.id; let ultima = $last) {
+          <li [app-item-rolagem]="r" [nova]="ultima"></li>
+        } @empty {
+          <li class="rolagens-vazio">
+            As rolagens, magias, descansos e danos dos personagens da mesa aparecem aqui, ao vivo.
+          </li>
+        }
+      </ol>
+    </aside>
+  </div>
+}

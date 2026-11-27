@@ -1,0 +1,62 @@
+rules_version = '2';
+
+// Regras do banco da mesa online. Cole no Console do Firebase: Firestore Database → Regras → Publicar.
+//
+// O site não tem login: o link é a chave. Os ids das fichas e das mesas são aleatórios (UUID), e ninguém pode
+// listar as coleções; quem tem o link de uma ficha lê e edita aquela ficha, quem tem o link da mesa vê a mesa.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function idValido(id) {
+      return id.size() >= 8 && id.size() <= 64;
+    }
+
+    match /fichas/{ficha} {
+      allow get, delete: if idValido(ficha);
+      allow create, update: if idValido(ficha)
+        && request.resource.data.keys().hasOnly(['json', 'nome', 'sessao', 'atualizadoEm', 'mesa'])
+        && request.resource.data.json is string
+        && request.resource.data.json.size() < 900000;
+
+      match /rolagens/{rolagem} {
+        allow read: if idValido(ficha);
+        allow create: if idValido(ficha) && idValido(rolagem)
+          && request.resource.data.keys().hasOnly(['json', 'quando'])
+          && request.resource.data.json is string
+          && request.resource.data.json.size() < 20000
+          && request.resource.data.quando is number;
+      }
+    }
+
+    match /mesas/{mesa} {
+      allow get: if idValido(mesa);
+      allow create, update: if idValido(mesa)
+        && request.resource.data.keys().hasOnly(['nome', 'fichas', 'criadaEm'])
+        && request.resource.data.nome is string
+        && request.resource.data.nome.size() <= 80
+        && request.resource.data.fichas is list
+        && request.resource.data.fichas.size() <= 30;
+
+      // Câmeras: quem está na chamada. O vídeo em si vai direto entre os navegadores, nunca passa pelo banco.
+      match /camera/{participante} {
+        allow read, delete: if idValido(mesa);
+        allow create, update: if idValido(mesa) && idValido(participante)
+          && request.resource.data.keys().hasOnly(['nome', 'camera', 'vivo'])
+          && request.resource.data.nome is string
+          && request.resource.data.nome.size() <= 80
+          && request.resource.data.camera is bool
+          && request.resource.data.vivo is number;
+      }
+
+      // Mensagens de conexão das câmeras (WebRTC); quem recebe apaga.
+      match /sinais/{sinal} {
+        allow read, delete: if idValido(mesa);
+        allow create: if idValido(mesa)
+          && request.resource.data.keys().hasOnly(['de', 'para', 'tipo', 'dados', 'quando'])
+          && request.resource.data.tipo in ['oferta', 'resposta', 'ice']
+          && request.resource.data.dados is string
+          && request.resource.data.dados.size() < 30000;
+      }
+    }
+  }
+}

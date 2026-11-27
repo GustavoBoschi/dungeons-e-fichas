@@ -1,0 +1,2532 @@
+// A ficha como aplicativo: cabeçalho do personagem, faixa de atributos e três colunas
+// (sentidos | perícias | seções em abas). O layout responde à largura da própria ficha
+// (container queries), porque o painel de rolagens aberto ao lado tira espaço dela.
+
+.ficha {
+  zoom: var(--zoom, 1);
+  container-type: inline-size;
+  // Com nome: as regras do layout medem a ficha, mesmo dentro de um lado das abas (que é outro contêiner).
+  container-name: ficha;
+  max-width: 1560px;
+  margin: 0 auto;
+  padding: 18px 22px 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.nao-encontrada {
+  align-items: center;
+  padding-top: 80px;
+  color: var(--tinta-suave);
+}
+
+// Peças comuns ---------------------------------------------------------------------
+
+.cartao,
+.secao {
+  min-width: 0;
+  padding: 14px 16px;
+  background: var(--papel);
+  border: 1px solid var(--linha-fina);
+  border-radius: 10px;
+}
+
+.cartao-titulo,
+.secao-titulo,
+.secao-topo h3 {
+  margin: 0;
+  font-family: var(--fonte-versalete);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: lowercase;
+  color: var(--tinta-suave);
+}
+
+.cartao-titulo,
+.secao-titulo {
+  display: block;
+  margin-bottom: 10px;
+}
+
+.secao-topo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  h3 {
+    flex: 1;
+  }
+}
+
+.entrada,
+.campo-bloco textarea,
+.cartao-texto textarea,
+.personalidade textarea,
+.aliados textarea {
+  width: 100%;
+  padding: 7px 10px !important;
+  border: 1px solid transparent !important;
+  border-radius: 6px;
+  background: var(--campo) !important;
+  &:hover {
+    border-color: var(--linha-fina) !important;
+  }
+  &:focus {
+    border-color: var(--destaque) !important;
+  }
+}
+
+textarea {
+  resize: vertical;
+  line-height: 1.45;
+}
+
+.campo-bloco {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  > span:not(.secao-titulo) {
+    font-family: var(--fonte-versalete);
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: lowercase;
+    color: var(--tinta-suave);
+  }
+  textarea {
+    min-height: 110px;
+  }
+}
+
+.texto-alto {
+  min-height: 240px !important;
+}
+
+.vazio {
+  margin: 4px 0;
+  color: var(--tinta-suave);
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.ajuste {
+  width: 44px !important;
+  flex: 0 0 44px;
+  padding: 2px !important;
+  border: 1px dashed var(--destaque) !important;
+  border-radius: 4px;
+  background: var(--papel) !important;
+  color: var(--destaque-texto) !important;
+  font-size: 12px !important;
+  font-weight: 700;
+  text-align: center;
+}
+
+.opcao-ajuste {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  font-size: 13px;
+  color: var(--destaque-texto);
+  input {
+    width: auto;
+    accent-color: var(--destaque);
+  }
+}
+
+.bolinha {
+  position: relative;
+  width: 13px;
+  height: 13px;
+  flex: 0 0 13px;
+  border: 1.5px solid var(--tinta-suave) !important;
+  border-radius: 50%;
+  &.prof::after {
+    content: '';
+    position: absolute;
+    inset: 2px;
+    border-radius: 50%;
+    background: var(--tinta);
+  }
+  &.especialista {
+    box-shadow:
+      0 0 0 2px var(--papel),
+      0 0 0 3.5px var(--cor, var(--destaque));
+  }
+  &.grande {
+    width: 20px;
+    height: 20px;
+    flex-basis: 20px;
+  }
+}
+
+// Cabeçalho do personagem -------------------------------------------------------------
+
+.cabecalho {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    'retrato identidade'
+    'numeros numeros';
+  align-items: center;
+  gap: 16px 24px;
+  padding: 18px 22px;
+  background: var(--papel);
+  border: 1px solid var(--linha-fina);
+  border-top: 3px solid var(--destaque-2);
+  border-radius: 12px;
+}
+
+.retrato {
+  grid-area: retrato;
+  align-self: start;
+  width: 96px;
+  height: 96px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: 0;
+  border: 3px solid var(--destaque-2) !important;
+  border-radius: 50%;
+  background: var(--painel) !important;
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.retrato-inicial {
+  font-family: var(--fonte-titulo);
+  font-size: 52px;
+  font-weight: 600;
+  color: var(--destaque-2-texto);
+}
+
+.identidade {
+  grid-area: identidade;
+  min-width: 0;
+}
+
+.nome {
+  width: 100%;
+  margin-left: -6px;
+  padding: 2px 6px !important;
+  border-radius: 6px;
+  font-family: var(--fonte-titulo);
+  font-size: 44px;
+  font-weight: 600;
+  line-height: 1.05;
+  &:hover {
+    background: var(--campo) !important;
+  }
+}
+
+.identidade-campos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin-top: 6px;
+}
+
+.campo-id {
+  flex: 1 1 110px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  span {
+    font-family: var(--fonte-versalete);
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: lowercase;
+    color: var(--tinta-suave);
+  }
+  input {
+    margin-left: -5px;
+    padding: 1px 5px !important;
+    border-radius: 4px;
+    font-size: 15.5px;
+    font-weight: 700;
+    &:hover {
+      background: var(--campo) !important;
+    }
+  }
+}
+
+.campo-id-largo {
+  flex-basis: 180px;
+}
+
+.campo-id-curto {
+  flex: 0 1 56px;
+}
+
+// Vida (no centro do bloco, ao lado da CA). O visor é um medidor: o fundo se enche da cor do estado, com
+// o número grande por cima; os PV temporários entram listrados, em azul, logo depois do nível.
+.vida {
+  position: relative;
+  flex: 0 1 330px;
+  min-width: 280px;
+  --cor-vida: var(--linha);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px 12px;
+  background: var(--painel);
+  border: 1px solid var(--linha-fina);
+  border-radius: 12px;
+  &[data-vida='cheio'] {
+    --cor-vida: var(--vida-cheia);
+  }
+  &[data-vida='ferido'] {
+    --cor-vida: var(--vida-ferida);
+  }
+  &[data-vida='critico'],
+  &[data-vida='caido'] {
+    --cor-vida: var(--vida-critica);
+    .vida-atual {
+      color: var(--vida-critica);
+    }
+  }
+  &[data-vida='caido'] .vida-medidor {
+    outline: 1.5px solid var(--vida-critica);
+  }
+}
+
+.vida-titulo {
+  align-self: center;
+  font-family: var(--fonte-versalete);
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: lowercase;
+  color: var(--tinta-suave);
+}
+
+// Os temporários, pequenos, no alto logo depois do número: coraçãozinho amarelo, o valor e "temp".
+.vida-temp {
+  position: absolute;
+  left: 100%;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 6px;
+  color: var(--vida-temp);
+  white-space: nowrap;
+  input {
+    min-width: 1.4ch;
+    width: auto;
+    field-sizing: content;
+    color: inherit;
+    font-size: 15px;
+    font-weight: 800;
+  }
+  // Sem temporários fica apagado (continua clicável para preencher).
+  &.sem-temp {
+    opacity: 0.4;
+    &:hover,
+    &:focus-within {
+      opacity: 1;
+    }
+  }
+}
+
+.vida-temp-rotulo {
+  font-family: var(--fonte-versalete);
+  font-size: 12.5px;
+  font-weight: 700;
+  text-transform: lowercase;
+}
+
+.vida-coracao {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  fill: var(--vida-temp);
+}
+
+// Com temporários, o número grande é a vida mais eles, em amarelo.
+.vida .vida-com-temp {
+  color: var(--vida-temp);
+  cursor: text;
+}
+
+// O medidor, embaixo do número: a vida em cor sólida vai baixando com o dano; os temporários são uma camada
+// listrada amarela logo depois dela (a escala cresce para caber os dois) e são os primeiros a sumir.
+.vida-medidor {
+  position: relative;
+  overflow: hidden;
+  height: 14px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--tinta) 10%, var(--campo));
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+.vida-nivel {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--cor-vida);
+  box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--cor-vida) 70%, black);
+  transition:
+    width 0.35s ease,
+    background-color 0.35s;
+}
+
+.vida-nivel-temp {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--vida-temp) 0 4px,
+    color-mix(in srgb, var(--vida-temp) 62%, black) 4px 7px
+  );
+  transition:
+    left 0.35s ease,
+    width 0.35s ease;
+}
+
+// O PV atual é o número mais importante do bloco: grande e no centro.
+.vida-numeros {
+  position: relative;
+  // Só do tamanho do número (centrado): o selo dos temporários se prende logo depois dele.
+  align-self: center;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 4px;
+}
+
+.vida-atual,
+.vida-max {
+  // Do tamanho do número, para o conjunto ficar centrado de verdade.
+  field-sizing: content;
+  text-align: center;
+}
+
+.vida-atual {
+  width: auto !important;
+  min-width: 1.3ch !important;
+  max-width: 4ch !important;
+  font-size: 56px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.vida-divisao {
+  font-size: 26px;
+  color: var(--tinta-suave);
+}
+
+.vida-max {
+  width: auto !important;
+  min-width: 1.3ch !important;
+  max-width: 4ch !important;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--tinta-suave);
+}
+
+// Só aparece quando importa (em perigo, caído): o vermelho nunca é a única pista.
+.vida-estado {
+  position: relative;
+  align-self: center;
+  margin-top: -3px;
+  font-family: var(--fonte-versalete);
+  font-size: 13.5px;
+  font-weight: 700;
+  text-transform: lowercase;
+  color: var(--vida-critica);
+}
+
+// Barra fina: usada nos cartões da mesa do mestre.
+.vida-barra {
+  display: flex;
+  height: 10px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--campo);
+}
+
+.vida-preenchida {
+  background: var(--cor-vida);
+  transition:
+    width 0.3s,
+    background 0.3s;
+}
+
+.vida-temporaria {
+  background: var(--vida-temp);
+  transition: width 0.3s;
+}
+
+// Dano e cura: carimbos de tinta sólida, cantos quase retos (como os botões do site); a quantidade fica numa
+// linha entre eles, como escrita na ficha.
+.vida-rapida {
+  display: grid;
+  grid-template-columns: 1fr 64px 1fr;
+  align-items: end;
+  gap: 10px;
+  input {
+    min-width: 0;
+    height: 30px;
+    padding: 0 2px !important;
+    border-bottom: 1.5px solid var(--linha) !important;
+    border-radius: 0;
+    background: none !important;
+    text-align: center;
+    font-size: 18px;
+    font-weight: 800;
+    &::placeholder {
+      font-family: var(--fonte-versalete);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--tinta-suave);
+    }
+    &:focus {
+      border-color: var(--destaque) !important;
+    }
+  }
+}
+
+.botao-vida {
+  --cor-botao: var(--vida-critica);
+  // Centrado de verdade: maiúsculas pequenas com altura de linha 1 (os versaletes ficavam fora do eixo).
+  display: grid;
+  place-items: center;
+  height: 30px;
+  padding: 0 10px 2px !important;
+  border-radius: 3px;
+  background: var(--cor-botao) !important;
+  color: var(--sobre-destaque) !important;
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--cor-botao) 65%, black);
+  font-family: var(--fonte-texto);
+  font-size: 13px !important;
+  font-weight: 800;
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  &.cura {
+    --cor-botao: var(--vida-cheia);
+  }
+  // A célula de dano dos ataques também se chama .dano (flex, à esquerda): aqui o texto fica no centro.
+  &.dano,
+  &.cura {
+    display: grid;
+    place-items: center;
+  }
+  &:hover {
+    filter: brightness(1.08);
+  }
+  &:active {
+    box-shadow: inset 0 2px 0 color-mix(in srgb, var(--cor-botao) 65%, black);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vida-nivel,
+  .vida-nivel-temp {
+    transition: none;
+  }
+}
+
+// Números de combate. O núcleo (CA e vida) fica exatamente no centro: as duas laterais têm a mesma largura.
+.numeros {
+  grid-area: numeros;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  padding-top: 18px;
+  border-top: 1px solid var(--linha-fina);
+}
+
+.numeros-lado {
+  display: flex;
+  gap: 10px;
+  .numero {
+    flex: 0 0 96px;
+  }
+  &.esquerda {
+    justify-content: flex-end;
+  }
+  &.direita {
+    justify-content: flex-start;
+  }
+}
+
+.nucleo {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.numero {
+  position: relative;
+  flex: 1 1 88px;
+  max-width: 150px;
+  min-width: 88px;
+  height: 88px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px !important;
+  background: var(--painel) !important;
+  border: 1px solid var(--linha-fina) !important;
+  border-radius: 10px;
+  .ajuste {
+    position: absolute;
+    bottom: -9px;
+  }
+}
+
+.numero-valor {
+  width: 100%;
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.numero-nome {
+  font-family: var(--fonte-versalete);
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: lowercase;
+  color: var(--tinta-suave);
+}
+
+// CA: o escudo (menor) com o total; em cima, a armadura vestida e os efeitos, como peças pequenas.
+.ca-bloco {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.ca-extras {
+  display: flex;
+  gap: 4px;
+}
+
+.ca-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 150px;
+  height: 24px;
+  padding: 0 7px !important;
+  border: 1px solid var(--linha) !important;
+  border-radius: 3px;
+  background: var(--papel) !important;
+  color: var(--tinta);
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  svg {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: var(--destaque-texto);
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  &:hover,
+  &[aria-expanded='true'] {
+    border-color: var(--destaque) !important;
+  }
+}
+
+// A couraça: desenho de traço, na cor de destaque.
+.ca-chip .ca-couraca {
+  width: 15px;
+  height: 15px;
+}
+
+.ca-chip .ca-com-escudo {
+  width: 12px;
+  height: 12px;
+  fill: var(--destaque-texto);
+  stroke: none;
+}
+
+.ca-efeitos input {
+  width: auto;
+  min-width: 1.4ch;
+  field-sizing: content;
+  font-weight: 800;
+  text-align: center;
+}
+
+// Painel da armadura: abre por cima do cabeçalho.
+.ca-painel {
+  position: absolute;
+  top: 30px;
+  left: 50%;
+  z-index: 15;
+  width: 250px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--linha);
+  border-radius: 8px;
+  background: var(--papel);
+  box-shadow: var(--sombra);
+  transform: translateX(-50%);
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    > span {
+      font-family: var(--fonte-versalete);
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: lowercase;
+      color: var(--tinta-suave);
+    }
+  }
+  select,
+  input[type='number'] {
+    padding: 5px 7px !important;
+    border: 1px solid var(--linha-fina) !important;
+    border-radius: 4px;
+    background: var(--campo) !important;
+  }
+  small {
+    font-size: 12px;
+    color: var(--tinta-suave);
+  }
+  .ca-escudo {
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    font-weight: 700;
+    input {
+      width: auto;
+    }
+  }
+}
+
+.numero-ca {
+  flex: 0 0 92px !important;
+  min-width: 92px;
+  height: 102px;
+  margin: 0 4px;
+  background: none !important;
+  border: 0 !important;
+  .numero-escudo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: var(--painel);
+    stroke: var(--destaque-2);
+    stroke-width: 2.2;
+    vector-effect: non-scaling-stroke;
+  }
+  .ca-total {
+    position: relative;
+    margin-top: -8px;
+    font-size: 36px;
+    font-weight: 800;
+    line-height: 1;
+  }
+  .numero-nome {
+    position: relative;
+    margin-top: 2px;
+    font-size: 13px;
+  }
+}
+
+.inspiracao {
+  cursor: pointer;
+  svg {
+    width: 32px;
+    height: 32px;
+    fill: none;
+    stroke: var(--tinta-suave);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+  }
+  &.ativa {
+    border-color: var(--ouro) !important;
+    svg {
+      fill: var(--ouro);
+      stroke: var(--ouro);
+    }
+  }
+}
+
+// Atributos ---------------------------------------------------------------------------
+
+.atributos {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+}
+
+// Cada atributo, baixo: o nome na cor; o modificador e o valor lado a lado; a resistência numa linha embaixo.
+.atributo {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas:
+    'nome nome'
+    'mod valor'
+    'res res';
+  align-items: center;
+  gap: 2px 8px;
+  padding: 8px 12px;
+  background: var(--papel);
+  border: 1px solid var(--linha-fina);
+  border-radius: 8px;
+}
+
+.atributo-nome {
+  grid-area: nome;
+  font-family: var(--fonte-versalete);
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: lowercase;
+  color: var(--cor);
+}
+
+.atributo-mod {
+  grid-area: mod;
+  justify-self: start;
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.atributo-valor {
+  grid-area: valor;
+  justify-self: end;
+  width: 42px !important;
+  padding: 1px 4px !important;
+  border: 1px solid var(--linha-fina) !important;
+  border-radius: 3px;
+  background: var(--campo) !important;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.atributo-resistencia {
+  grid-area: res;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  font-size: 13px;
+  // Resistência marcada: a bolinha e o número na cor do atributo.
+  &.proficiente {
+    .bolinha {
+      border-color: var(--cor) !important;
+    }
+    .bolinha.prof::after {
+      background: var(--cor);
+    }
+    .resistencia-botao strong {
+      color: var(--cor);
+    }
+  }
+}
+
+.resistencia-botao {
+  flex: 1;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  color: var(--tinta-suave);
+  strong {
+    color: var(--tinta);
+    font-weight: 800;
+  }
+}
+
+// Grade principal ------------------------------------------------------------------------
+
+.ficha-grade {
+  display: grid;
+  grid-template-columns: 240px 290px minmax(0, 1fr);
+  grid-template-areas: 'lateral pericias abas';
+  align-items: start;
+  gap: 16px;
+}
+
+.coluna-lateral {
+  grid-area: lateral;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.pericias {
+  grid-area: pericias;
+}
+
+.painel-abas {
+  grid-area: abas;
+}
+
+.passivas {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 7px 10px;
+    border-radius: 6px;
+    background: var(--painel);
+  }
+  dt {
+    font-weight: 700;
+  }
+  dd {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 19px;
+    font-weight: 800;
+  }
+}
+
+.cartao-texto {
+  display: flex;
+  flex-direction: column;
+  textarea {
+    min-height: 170px;
+  }
+}
+
+// Perícias
+.lista-pericias {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.pericia {
+  display: grid;
+  grid-template-columns: 14px 30px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  &:nth-child(odd) {
+    background: var(--painel);
+  }
+  &.proficiente {
+    .bolinha {
+      border-color: var(--cor) !important;
+    }
+    .bolinha.prof::after {
+      background: var(--cor);
+    }
+    .pericia-nome {
+      font-weight: 700;
+    }
+    .pericia-valor {
+      color: var(--cor);
+      border-color: color-mix(in srgb, var(--cor) 60%, transparent) !important;
+    }
+  }
+}
+
+.abrev {
+  font-family: var(--fonte-versalete);
+  font-size: 12.5px;
+  font-weight: 700;
+  text-transform: lowercase;
+  color: var(--cor);
+}
+
+.pericia-nome {
+  overflow: hidden;
+  font-size: 14.5px;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pericia-valor {
+  min-width: 42px;
+  padding: 1px 6px !important;
+  border: 1px solid var(--linha-fina) !important;
+  border-radius: 6px;
+  font-size: 15px;
+  font-weight: 800;
+  text-align: center;
+}
+
+// Seções em abas ---------------------------------------------------------------------------
+
+.painel-abas {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--papel);
+  border: 1px solid var(--linha-fina);
+  border-radius: 12px;
+  // As seções dentro do painel ficam num tom só um pouco acima do fundo dele.
+  .secao {
+    --fundo-secao: var(--painel);
+    background: var(--fundo-secao);
+    border-color: transparent;
+  }
+}
+
+// Cada lado das abas é um contêiner: o que está dentro se ajusta à largura do lado, não da ficha inteira.
+.painel-aba {
+  min-width: 0;
+  container-type: inline-size;
+}
+
+// Duas abas lado a lado, separadas por uma linha.
+.painel-abas.dividido {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  .painel-aba + .painel-aba {
+    border-left: 1px solid var(--linha-fina);
+  }
+  .aba {
+    padding: 11px 11px 8px;
+    font-size: 15px;
+  }
+}
+
+.abas-espaco {
+  flex: 1;
+}
+
+.abas-acao {
+  align-self: center;
+  margin-left: 4px;
+  // Preso na ponta direita da barra: com a tela dividida, as abas rolam por baixo dele.
+  position: sticky;
+  right: 0;
+  flex: none;
+  background: var(--barra);
+  box-shadow: -8px 0 8px -4px var(--barra);
+}
+
+// Enquanto uma aba é arrastada: a metade direita vira o lugar de soltar.
+.zona-soltar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 50%;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  border: 2px dashed var(--destaque);
+  border-radius: 0 12px 12px 0;
+  background: color-mix(in srgb, var(--papel) 82%, transparent);
+  color: var(--destaque-texto);
+  font-family: var(--fonte-versalete);
+  font-size: 17px;
+  font-weight: 700;
+  text-transform: lowercase;
+}
+
+.aba[draggable='true'] {
+  cursor: grab;
+}
+
+.abas {
+  display: flex;
+  overflow-x: auto;
+  padding: 0 8px;
+  background: var(--barra);
+  border-bottom: 1px solid var(--linha-fina);
+}
+
+.aba {
+  padding: 13px 16px 10px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--tinta-suave);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  &:hover {
+    color: var(--tinta);
+  }
+  &[aria-selected='true'] {
+    color: var(--tinta);
+    border-bottom-color: var(--destaque-2);
+  }
+}
+
+.aba-conteudo {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+}
+
+.secoes-lado {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.secoes-lado-2 {
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+}
+
+.secao-corrida {
+  scroll-margin-top: 64px;
+  & + & {
+    border-top: 1px solid var(--linha-fina);
+  }
+}
+
+.secao-corrida-titulo {
+  margin: 18px 16px 0;
+  font-family: var(--fonte-titulo);
+  font-size: 28px;
+  font-weight: 600;
+}
+
+// Combate
+.tabela-ataques {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.ataque-linha {
+  display: grid;
+  grid-template-columns: minmax(130px, 2fr) 72px minmax(100px, 1.2fr) minmax(90px, 1.2fr) 34px;
+  align-items: center;
+  gap: 8px;
+}
+
+.ataque-cabecalho {
+  padding: 0 4px;
+  font-family: var(--fonte-versalete);
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: lowercase;
+  color: var(--tinta-suave);
+}
+
+.acerto {
+  height: 36px;
+  border-radius: 6px;
+  background: var(--destaque) !important;
+  color: var(--sobre-destaque) !important;
+  font-size: 17px;
+  font-weight: 800;
+  &:hover {
+    filter: brightness(1.12);
+  }
+}
+
+.dano {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+// Escolha dos dados de dano (SeletorDano): o resumo abre um painel com quantidade, dado e bônus fixo.
+.seletor-dano {
+  flex: 1;
+  min-width: 0;
+}
+
+.dano-resumo {
+  width: 100%;
+  text-align: left;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  &.vazio {
+    color: var(--tinta-suave);
+    font-weight: 400;
+  }
+  &:hover,
+  &[aria-expanded='true'] {
+    color: var(--destaque-texto);
+  }
+}
+
+.dano-painel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 15;
+  width: max-content;
+  min-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--linha);
+  border-radius: 8px;
+  background: var(--papel);
+  box-shadow: var(--sombra);
+}
+
+.dano-grupo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dano-quantidade {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--linha-fina);
+  border-radius: 6px;
+  background: var(--campo);
+  button {
+    width: 26px;
+    height: 30px;
+    font-size: 17px !important;
+    font-weight: 700;
+    color: var(--tinta-suave);
+    &:hover:not(:disabled) {
+      color: var(--destaque-texto);
+    }
+    &:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+  }
+  > span {
+    min-width: 2ch;
+    text-align: center;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.dano-faces {
+  display: flex;
+  gap: 3px;
+  button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    width: 38px;
+    padding: 4px 0 2px !important;
+    border: 1px solid transparent !important;
+    border-radius: 6px;
+    color: var(--tinta-suave);
+    svg {
+      width: 20px;
+      height: 22px;
+    }
+    small {
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    &:hover {
+      color: var(--tinta);
+      background: var(--campo) !important;
+    }
+    &[aria-pressed='true'] {
+      border-color: var(--destaque) !important;
+      background: var(--destaque-fundo) !important;
+      color: var(--destaque-texto);
+    }
+  }
+  .dado-icone {
+    --aresta: 6;
+  }
+}
+
+.dano-remover {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  color: var(--tinta-suave);
+  svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+  &:hover {
+    color: var(--perigo);
+  }
+}
+
+.dano-rodape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--linha-fina);
+}
+
+.dano-fixo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  color: var(--tinta-suave);
+}
+
+// O bônus do dano, colorido logo depois dos dados ("1d12 +4").
+.dano-bonus {
+  margin-left: 4px;
+  color: var(--destaque-texto);
+  font-weight: 800;
+}
+
+// Rola só o dano (o acerto é o botão colorido ao lado).
+.rolar-dano {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1.5px solid var(--destaque) !important;
+  border-radius: 6px;
+  color: var(--destaque-texto) !important;
+  svg {
+    width: 18px;
+    height: 20px;
+  }
+  .dado-icone {
+    --aresta: 6;
+  }
+  &:hover:not(:disabled) {
+    background: var(--destaque-fundo) !important;
+  }
+  &:disabled {
+    border-color: var(--linha-fina) !important;
+    color: var(--tinta-suave) !important;
+    opacity: 0.6;
+    cursor: default;
+  }
+}
+
+.ataque-opcoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 10px 12px;
+  border: 1px dashed var(--linha);
+  border-radius: 8px;
+  font-size: 14px;
+  label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  input[type='checkbox'] {
+    width: auto;
+    accent-color: var(--destaque);
+  }
+  select {
+    width: auto;
+    padding: 3px 6px;
+    border: 1px solid var(--linha-fina);
+    border-radius: 4px;
+    background: var(--campo);
+  }
+}
+
+.perigo-texto {
+  margin-left: auto;
+  color: var(--perigo);
+}
+
+.morte-linha {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+  > span {
+    flex: 1;
+    font-weight: 700;
+  }
+  &.sucessos {
+    --cor: var(--vida-cheia);
+  }
+  &.fracassos {
+    --cor: var(--vida-critica);
+  }
+}
+
+// Corações (sucessos) e caveiras (fracassos): vazios só no contorno, marcados ficam cheios de cor.
+.marca-morte {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  svg {
+    width: 26px;
+    height: 26px;
+    stroke: var(--cor);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.15s;
+  }
+  .forma {
+    fill: transparent;
+    transition: fill 0.15s;
+  }
+  .detalhe-caveira {
+    fill: var(--cor);
+    stroke: none;
+  }
+  .dentes {
+    fill: none;
+  }
+  &:hover svg {
+    transform: scale(1.12);
+  }
+  &.marcada {
+    .forma {
+      fill: var(--cor);
+    }
+    // Olhos e nariz viram buracos na caveira cheia.
+    .detalhe-caveira {
+      fill: var(--papel);
+    }
+    .dentes {
+      stroke: var(--papel);
+    }
+    svg {
+      animation: marcar-morte 0.25s ease-out;
+    }
+  }
+}
+
+@keyframes marcar-morte {
+  50% {
+    transform: scale(1.25);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marca-morte svg,
+  .marca-morte.marcada svg {
+    transition: none;
+    animation: none;
+  }
+}
+
+.dados-vida {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.valor-medio {
+  font-size: 20px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.descansos {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  .botao {
+    justify-content: center;
+  }
+}
+
+// Inventário
+.moedas {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.moeda {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 6px;
+  border-top: 3px solid var(--cor-moeda);
+  border-radius: 8px;
+  background: var(--campo);
+  input {
+    text-align: center;
+    font-size: 24px;
+    font-weight: 800;
+  }
+  span {
+    font-family: var(--fonte-versalete);
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: lowercase;
+    color: var(--tinta-suave);
+  }
+  &[data-moeda='pc'] {
+    --cor-moeda: #b87333;
+  }
+  &[data-moeda='pp'] {
+    --cor-moeda: #b8bcc6;
+  }
+  &[data-moeda='pe'] {
+    --cor-moeda: #cdbf7d;
+  }
+  &[data-moeda='po'] {
+    --cor-moeda: #e2b33c;
+  }
+  &[data-moeda='pl'] {
+    --cor-moeda: #dfe3ea;
+  }
+}
+
+// Personagem
+.personalidade {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  textarea {
+    flex: 1;
+    min-height: 170px;
+  }
+}
+
+.alternador {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.alternador-titulo {
+  flex: 1;
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 24px;
+  font-weight: 600;
+  text-align: center;
+}
+
+// Um ponto por campo: cheio = já tem texto; contorno no destaque = o que está aberto.
+.alternador-pontos {
+  display: flex;
+  gap: 7px;
+  margin-left: 6px;
+}
+
+.ponto {
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid var(--tinta-suave) !important;
+  border-radius: 50%;
+  &.escrito {
+    background: var(--tinta-suave) !important;
+  }
+  &[aria-selected='true'] {
+    border-color: var(--destaque) !important;
+    transform: scale(1.3);
+  }
+  &[aria-selected='true'].escrito {
+    background: var(--destaque) !important;
+  }
+}
+
+.fisico {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.aliados {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 150px;
+  gap: 10px;
+  textarea {
+    min-height: 190px;
+  }
+}
+
+.simbolo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.simbolo-imagem {
+  height: 112px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--campo);
+  color: var(--tinta-suave);
+  img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+}
+
+.texto-rico-alto .previa-rica {
+  min-height: 220px;
+  max-height: 340px;
+}
+
+// Habilidades: os quatro grupos lado a lado
+.habilidades {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  align-items: start;
+  gap: 18px;
+}
+
+.grupo-vazio {
+  width: 100%;
+  padding: 10px;
+  border: 1px dashed var(--linha) !important;
+  border-radius: 8px;
+  color: var(--tinta-suave);
+  font-size: 14px;
+  &:hover {
+    border-color: var(--cor-grupo) !important;
+    color: var(--cor-grupo);
+  }
+}
+
+// Larguras menores ---------------------------------------------------------------------------
+
+@container (max-width: 1240px) {
+  .ficha-grade {
+    grid-template-columns: 270px minmax(0, 1fr);
+    grid-template-areas:
+      'pericias abas'
+      'lateral abas';
+  }
+}
+
+@container (max-width: 900px) {
+  // Sem espaço para a fileira: o núcleo (CA e vida) vem primeiro, e os outros números embaixo.
+  .numeros {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .nucleo {
+    order: -1;
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+  .numeros-lado {
+    flex: 1 1 200px;
+    .numero {
+      flex: 1 1 88px;
+      max-width: none;
+    }
+  }
+  .atributos {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container (max-width: 760px) {
+  .ficha-grade {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'pericias' 'abas' 'lateral';
+  }
+}
+
+@container (max-width: 600px) {
+  .ataque-linha {
+    grid-template-columns: minmax(0, 1fr) 64px 34px;
+    > :nth-child(3),
+    > :nth-child(4) {
+      grid-row: 2;
+    }
+    > :nth-child(3) {
+      grid-column: 1;
+    }
+    > :nth-child(4) {
+      grid-column: 2 / -1;
+    }
+  }
+  .ataque-cabecalho {
+    display: none;
+  }
+}
+
+@container (max-width: 520px) {
+  .nucleo {
+    flex-wrap: wrap;
+  }
+  .vida {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .retrato {
+    width: 64px;
+    height: 64px;
+  }
+  .nome {
+    font-size: 32px;
+  }
+  .atributos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .moedas {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .fisico {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .aliados {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .ficha {
+    padding: 12px 10px 40px;
+  }
+}
+
+// Seu turno (aba Combate) ------------------------------------------------------------
+// Cinco tipos de ação com a marca de "usada"; abrir um tipo mostra só o que a ficha permite fazer com ele.
+
+.turno .secao-topo {
+  margin-bottom: 8px;
+}
+
+.turno-tipos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(122px, 1fr));
+  gap: 6px;
+}
+
+// Cada tipo de ação: um ícone de forma e cor próprias, o nome e a situação, e a marca de usada.
+.turno-tipo {
+  --cor-tipo: var(--linha);
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  border: 1px solid var(--linha-fina);
+  border-radius: 8px;
+  background: var(--papel);
+  &[data-tipo='acao'] {
+    --cor-tipo: var(--vida-cheia);
+  }
+  &[data-tipo='bonus'] {
+    --cor-tipo: var(--cor-con);
+  }
+  &[data-tipo='movimento'] {
+    --cor-tipo: var(--ouro);
+  }
+  &[data-tipo='reacao'] {
+    --cor-tipo: var(--cor-magia);
+  }
+  &[data-tipo='livre'] {
+    --cor-tipo: var(--cor-int);
+  }
+  &.aberto {
+    border-color: var(--cor-tipo);
+    box-shadow: inset 0 -2px 0 var(--cor-tipo);
+  }
+  // Usada: só o ícone se apaga (o texto continua legível).
+  &.usado .turno-icone svg {
+    opacity: 0.35;
+    filter: grayscale(1);
+  }
+}
+
+.turno-escolher {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 4px 6px 8px !important;
+  text-align: left;
+}
+
+// O ícone é o próprio símbolo, sem fundo: preenchido com um degradê da cor do tipo e contornado num tom
+// mais escuro dela, como um emblema. Usado, fica cinza e apagado.
+.turno-icone {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  svg {
+    width: 24px;
+    height: 24px;
+    stroke: color-mix(in srgb, var(--cor-tipo) 55%, black);
+    stroke-width: 1.2;
+    stroke-linejoin: round;
+    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.25));
+    transition:
+      opacity 0.15s,
+      filter 0.15s;
+  }
+}
+
+// Os degradês ficam num SVG escondido, um por tipo; cada ícone usa o seu.
+.turno-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+#turno-cor-acao {
+  .claro {
+    stop-color: color-mix(in srgb, var(--vida-cheia) 55%, white);
+  }
+  .escuro {
+    stop-color: var(--vida-cheia);
+  }
+}
+
+.turno-tipo[data-tipo='acao'] .turno-icone svg {
+  fill: url(#turno-cor-acao);
+}
+
+#turno-cor-bonus {
+  .claro {
+    stop-color: color-mix(in srgb, var(--cor-con) 55%, white);
+  }
+  .escuro {
+    stop-color: var(--cor-con);
+  }
+}
+
+.turno-tipo[data-tipo='bonus'] .turno-icone svg {
+  fill: url(#turno-cor-bonus);
+}
+
+#turno-cor-movimento {
+  .claro {
+    stop-color: color-mix(in srgb, var(--ouro) 55%, white);
+  }
+  .escuro {
+    stop-color: var(--ouro);
+  }
+}
+
+.turno-tipo[data-tipo='movimento'] .turno-icone svg {
+  fill: url(#turno-cor-movimento);
+}
+
+#turno-cor-reacao {
+  .claro {
+    stop-color: color-mix(in srgb, var(--cor-magia) 55%, white);
+  }
+  .escuro {
+    stop-color: var(--cor-magia);
+  }
+}
+
+.turno-tipo[data-tipo='reacao'] .turno-icone svg {
+  fill: url(#turno-cor-reacao);
+}
+
+#turno-cor-livre {
+  .claro {
+    stop-color: color-mix(in srgb, var(--cor-int) 55%, white);
+  }
+  .escuro {
+    stop-color: var(--cor-int);
+  }
+}
+
+.turno-tipo[data-tipo='livre'] .turno-icone svg {
+  fill: url(#turno-cor-livre);
+}
+
+.turno-textos {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+  small {
+    font-family: var(--fonte-versalete);
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: lowercase;
+    color: var(--tinta-suave);
+    white-space: nowrap;
+  }
+}
+
+.turno-nome {
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.turno-marca {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  svg {
+    width: 18px;
+    height: 18px;
+    padding: 2px;
+    border: 1.5px solid var(--linha);
+    border-radius: 50%;
+    fill: none;
+    stroke: transparent;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  &:hover svg {
+    border-color: var(--cor-tipo);
+  }
+  &[aria-pressed='true'] svg {
+    border-color: var(--cor-tipo);
+    background: var(--cor-tipo);
+    stroke: var(--papel);
+  }
+}
+
+// "Regras básicas": título que abre e fecha a lista (começa fechada).
+.turno-regras-titulo {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 10px 0 8px;
+  font-family: var(--fonte-versalete);
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: lowercase;
+  color: var(--tinta-suave);
+  svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.15s;
+  }
+  &[aria-expanded='true'] svg {
+    transform: rotate(90deg);
+  }
+  &:hover {
+    color: var(--tinta);
+  }
+}
+
+.turno-painel {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--linha-fina);
+}
+
+.turno-pergunta {
+  margin: 0 0 10px;
+  font-family: var(--fonte-versalete);
+  font-size: 14.5px;
+  font-weight: 700;
+  text-transform: lowercase;
+  color: var(--tinta-suave);
+}
+
+.turno-opcoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  li {
+    display: flex;
+  }
+}
+
+.turno-opcao {
+  --cor-origem: var(--linha);
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  padding: 8px 11px !important;
+  border: 1px solid var(--linha-fina) !important;
+  border-left: 3px solid var(--cor-origem) !important;
+  border-radius: 8px;
+  background: var(--papel) !important;
+  text-align: left;
+  &[data-origem='ataque'] {
+    --cor-origem: var(--destaque);
+  }
+  &[data-origem='magia'] {
+    --cor-origem: var(--cor-magia);
+  }
+  &[data-origem='habilidade'] {
+    --cor-origem: var(--cor-classe);
+  }
+  &[data-origem='regra'] {
+    --cor-origem: var(--tinta-suave);
+  }
+  strong {
+    font-size: 15px;
+  }
+  &:is(button):hover:not(:disabled) {
+    border-color: var(--cor-origem) !important;
+    background: color-mix(in srgb, var(--cor-origem) 8%, var(--papel)) !important;
+  }
+  &:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+  // Escolhida neste turno: fundo e borda na cor, e o sinal de feito.
+  &[aria-pressed='true'] {
+    border-color: var(--cor-origem) !important;
+    background: color-mix(in srgb, var(--cor-origem) 16%, var(--papel)) !important;
+    box-shadow: inset 0 0 0 1px var(--cor-origem);
+    strong::after {
+      content: ' ✓';
+      color: var(--cor-origem);
+    }
+  }
+  &.informativa {
+    border-left-style: dashed !important;
+  }
+}
+
+.turno-origem {
+  font-family: var(--fonte-versalete);
+  font-size: 12.5px;
+  font-weight: 700;
+  text-transform: lowercase;
+  color: var(--cor-origem);
+  [data-origem='regra'] > & {
+    color: var(--tinta-suave);
+  }
+}
+
+.turno-detalhe {
+  font-size: 13.5px;
+  line-height: 1.3;
+  color: var(--tinta-suave);
+}
+
+.turno-movimento {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+
+.turno-metros-campo {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  input {
+    width: 3.5ch;
+    field-sizing: content;
+    min-width: 2ch;
+    padding: 0 4px !important;
+    border-bottom: 1.5px solid var(--linha) !important;
+    font-size: 28px;
+    font-weight: 800;
+    text-align: center;
+    color: var(--tinta);
+    &:focus {
+      border-color: var(--destaque) !important;
+    }
+  }
+}
+
+.turno-metros {
+  min-width: 150px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: var(--tinta-suave);
+  strong {
+    font-size: 28px;
+    line-height: 1;
+    color: var(--tinta);
+  }
+}
+
+.turno-trilha {
+  width: 100%;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--campo);
+  i {
+    display: block;
+    height: 100%;
+    background: var(--destaque);
+    transition: width 0.2s;
+  }
+}
+
+.turno-aviso {
+  margin: -4px 0 12px;
+  text-align: center;
+  font-size: 13.5px;
+  color: var(--tinta-suave);
+}
+
+// Tela dividida: as abas ficam com a largura da coluna lateral (que desce para baixo das perícias).
+@container ficha (min-width: 901px) {
+  .ficha-grade.com-divisao {
+    grid-template-columns: 270px minmax(0, 1fr);
+    grid-template-areas:
+      'pericias abas'
+      'lateral abas';
+  }
+}
+
+// Sem largura para dois lados: fica uma aba só (o arranjo continua guardado).
+@container ficha (max-width: 900px) {
+  .painel-abas.dividido {
+    display: block;
+    .painel-aba + .painel-aba {
+      display: none;
+    }
+  }
+  .abas-acao,
+  .zona-soltar {
+    display: none;
+  }
+}
+
+// O botão de dividir é um interruptor: ligado quando há duas abas à vista.
+.abas-acao[aria-pressed='true'] {
+  color: var(--destaque-texto);
+  background: var(--destaque-fundo);
+}
+
+// Caixas da coluna lateral que abrem e fecham pelo título (e ficam menores).
+.cartao-recolhivel {
+  padding: 10px 12px;
+  &.fechado {
+    padding-block: 8px;
+  }
+  .passivas {
+    margin-top: 8px;
+    gap: 4px;
+    div {
+      padding: 4px 8px;
+    }
+    dd {
+      font-size: 16px;
+    }
+  }
+  textarea {
+    margin-top: 8px;
+  }
+}
+
+.cartao-alternar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 !important;
+  text-align: left;
+  cursor: pointer;
+  svg {
+    width: 14px;
+    height: 14px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transform: rotate(90deg);
+    transition: transform 0.15s;
+  }
+  &[aria-expanded='false'] svg {
+    transform: none;
+  }
+  &:hover {
+    color: var(--tinta);
+  }
+}
+
+// Fechada, a caixa dos sentidos ainda mostra a percepção passiva.
+.cartao-resumo {
+  margin-left: auto;
+  font-family: var(--fonte-texto);
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--tinta);
+}
+
+// Tipo de dano: botão com o símbolo e o nome; a lista abre por cima.
+.tipo-dano {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.seletor-tipo-dano {
+  flex: 1;
+  min-width: 0;
+}
+
+.tipo-dano-atual {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  text-align: left;
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  &.vazio {
+    color: var(--tinta-suave);
+  }
+  &:hover,
+  &[aria-expanded='true'] {
+    color: var(--destaque-texto);
+  }
+}
+
+// Símbolos do game-icons.net: silhuetas cheias, na cor do texto.
+.tipo-dano-icone {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  fill: currentColor;
+}
+
+.tipo-dano-painel {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 15;
+  width: 280px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px;
+  padding: 6px;
+  border: 1px solid var(--linha);
+  border-radius: 8px;
+  background: var(--papel);
+  box-shadow: var(--sombra);
+}
+
+.tipo-dano-opcao {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 8px !important;
+  border-radius: 5px;
+  text-align: left;
+  &:hover {
+    background: var(--campo) !important;
+  }
+  &[aria-selected='true'] {
+    background: var(--destaque-fundo) !important;
+    color: var(--destaque-texto);
+    font-weight: 700;
+  }
+  &.sem-tipo {
+    grid-column: 1 / -1;
+    justify-content: center;
+    color: var(--tinta-suave);
+  }
+}
+
+// Vantagem e desvantagem: duas chavinhas no canto direito da fileira da vida.
+.numeros-lado.direita {
+  align-items: center;
+}
+
+.modos-rolagem {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.modo-rolagem {
+  --cor-modo: var(--vida-cheia);
+  padding: 3px 9px !important;
+  border: 1px solid var(--linha) !important;
+  border-radius: 3px;
+  font-family: var(--fonte-versalete);
+  font-size: 12.5px;
+  font-weight: 700;
+  text-transform: lowercase;
+  color: var(--tinta-suave);
+  &.desvantagem {
+    --cor-modo: var(--vida-critica);
+  }
+  &:hover {
+    color: var(--tinta);
+    border-color: var(--cor-modo) !important;
+  }
+  &[aria-pressed='true'] {
+    border-color: var(--cor-modo) !important;
+    background: var(--cor-modo) !important;
+    color: var(--sobre-destaque);
+  }
+}
+
+// Cartões do turno no estilo do livro de regras (ataques, magias e habilidades da ficha) -------------------
+// Sem caixa: um traço na cor no alto, título gótico na cor, os números com rótulo em versalete e o texto embaixo.
+.turno-bloco.turno-opcao {
+  gap: 4px;
+  padding: 8px 11px 9px !important;
+  border: 0 !important;
+  border-top: 2px solid var(--cor-origem) !important;
+  border-bottom: 1px solid var(--linha-fina) !important;
+  border-radius: 0;
+  background: var(--papel) !important;
+  &[data-origem='habilidade'] {
+    --cor-origem: var(--cor-classe);
+  }
+  &:is(button):hover:not(:disabled) {
+    background: color-mix(in srgb, var(--cor-origem) 6%, var(--papel)) !important;
+  }
+  // Escolhida: o cartão fica como está e ganha, no fim do título, o símbolo do tipo de ação gasto, na cor dele.
+  &[aria-pressed='true'] {
+    border-color: var(--cor-origem) !important;
+    border-bottom-color: var(--linha-fina) !important;
+    background: var(--papel) !important;
+    box-shadow: none;
+    strong::after {
+      content: none;
+    }
+    .turno-bloco-titulo::after {
+      content: '';
+      flex: none;
+      width: 15px;
+      height: 15px;
+      margin-left: 4px;
+      background: var(--cor-tipo, var(--cor-origem));
+      mask: var(--simbolo-tipo) center / contain no-repeat;
+    }
+  }
+}
+
+// A cor e o símbolo de cada tipo de ação (os mesmos do topo do turno), para marcar os cartões escolhidos:
+// círculo na Ação, triângulo na Ação bônus, raio na Reação e estrela na Livre.
+.turno-painel {
+  &[data-tipo='acao'] {
+    --cor-tipo: var(--vida-cheia);
+    --simbolo-tipo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='8'/%3E%3C/svg%3E");
+  }
+  &[data-tipo='bonus'] {
+    --cor-tipo: var(--cor-con);
+    --simbolo-tipo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3.5L21 19.5H3z'/%3E%3C/svg%3E");
+  }
+  &[data-tipo='reacao'] {
+    --cor-tipo: var(--cor-magia);
+    --simbolo-tipo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13.5 2L5 13.5h6L9.5 22 19 9.5h-6z'/%3E%3C/svg%3E");
+  }
+  &[data-tipo='livre'] {
+    --cor-tipo: var(--cor-int);
+    --simbolo-tipo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.5l2.6 6.9 6.9 2.6-6.9 2.6-2.6 6.9-2.6-6.9L2.5 12l6.9-2.6z'/%3E%3C/svg%3E");
+  }
+}
+
+// Tipo de ação gasto: os cartões não escolhidos ficam esmaecidos (ainda dá para clicar; ao passar o mouse, voltam).
+.turno-gasto:not([data-tipo='movimento']) .turno-item:not(:has([aria-pressed='true'])) {
+  opacity: 0.42;
+  filter: saturate(0.4);
+  transition:
+    opacity 0.15s,
+    filter 0.15s;
+  &:hover,
+  &:focus-within {
+    opacity: 0.8;
+    filter: none;
+  }
+}
+
+.turno-bloco-titulo {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--cor-origem);
+}
+
+.turno-bloco-icone {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  fill: currentColor;
+}
+
+.turno-bloco-nome {
+  flex: 1 1 auto;
+  font-family: var(--fonte-titulo);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.05;
+}
+
+.turno-pips {
+  display: inline-flex;
+  gap: 3px;
+  margin-left: auto;
+}
+
+.turno-pip {
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid var(--cor-origem);
+  border-radius: 50%;
+  &.cheio {
+    background: var(--cor-origem);
+  }
+}
+
+// Os números do ataque: rótulo pequeno em versalete em cima, valor embaixo.
+.turno-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  > span {
+    display: flex;
+    flex-direction: column;
+  }
+  em {
+    font-family: var(--fonte-versalete);
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 700;
+    text-transform: lowercase;
+    color: var(--tinta-suave);
+  }
+  strong {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--tinta);
+  }
+}
+
+// O tipo de dano com o seu símbolo, lado a lado.
+.turno-tipo-dano {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  svg {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+  }
+}
+
+// No turno, o cartão da habilidade com descrição tem o "descrição" no canto de baixo.
+.turno-item {
+  position: relative;
+}
+
+.turno-ver-descricao {
+  position: absolute;
+  right: 8px;
+  bottom: 6px;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  font-family: var(--fonte-versalete);
+  font-size: 12.5px;
+  font-weight: 700;
+  text-transform: lowercase;
+  color: var(--tinta-suave);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  &:hover {
+    color: var(--tinta);
+  }
+}
+
+.turno-item:has(.turno-ver-descricao) .turno-bloco {
+  padding-bottom: 22px !important;
+}
+
+// Cor do cartão do ataque, nas opções do ataque (as bolinhas são as mesmas do editor de habilidades).
+.ataque-cor {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+// Cartões das regras básicas: o mesmo bloco dos outros cartões, na cor neutra do texto (clara nos temas escuros), com
+// o ícone da regra e um "regra" discreto no canto (são do livro, não da ficha).
+.turno-regras .turno-regra {
+  --cor-origem: var(--tinta);
+  position: relative;
+  &::after {
+    content: 'regra';
+    position: absolute;
+    top: 7px;
+    right: 10px;
+    font-family: var(--fonte-versalete);
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--tinta-suave);
+    opacity: 0.8;
+  }
+  // Espaço para o "regra" do canto (a bolinha do escolhido fica antes dele).
+  .turno-bloco-titulo {
+    padding-right: 34px;
+  }
+  &.informativa {
+    cursor: default;
+  }
+}

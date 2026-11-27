@@ -1,0 +1,384 @@
+// Aba Magias: números da conjuração, espaços em gemas (estilo BG3) e magias conhecidas.
+// O painel dos espaços usa o destaque do tema; só as gemas são sempre azuis.
+
+.conjuracao {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.numero-largo {
+  flex: 1 1 220px;
+  .numero-valor {
+    font-size: 22px;
+  }
+}
+
+select.numero-valor {
+  font-size: 22px;
+  text-align-last: center;
+  cursor: pointer;
+}
+
+// Espaços de magia ------------------------------------------------------------------
+
+.espacos-painel {
+  padding: 14px 16px;
+  border: 1px solid var(--linha);
+  border-radius: 10px;
+  background: radial-gradient(
+    ellipse at top,
+    color-mix(in srgb, var(--destaque) 12%, var(--painel)),
+    var(--painel) 70%
+  );
+}
+
+.espacos-topo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  h3 {
+    flex: 1;
+    margin: 0;
+    font-family: var(--fonte-titulo);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--destaque-texto);
+  }
+}
+
+.espacos-botao {
+  padding: 4px 10px !important;
+  border: 1px solid var(--linha) !important;
+  border-radius: 6px;
+  color: var(--tinta) !important;
+  font-size: 13.5px !important;
+  font-weight: 700;
+  font-family: var(--fonte-versalete);
+  text-transform: lowercase;
+  letter-spacing: 0.05em;
+  &:hover,
+  &.ativo {
+    background: var(--destaque-fundo) !important;
+  }
+}
+
+.espacos-niveis {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.nivel-espacos {
+  min-width: 66px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 10px;
+  border: 1px solid var(--linha-fina);
+  border-radius: 10px;
+  background: var(--campo);
+  &.esgotado .numeral {
+    opacity: 0.4;
+  }
+}
+
+.numeral {
+  font-family: var(--fonte-numeral);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--destaque-texto);
+}
+
+.gemas {
+  max-width: 124px;
+  min-height: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  padding: 2px;
+}
+
+.gema {
+  width: 14px;
+  height: 14px;
+  transform: rotate(45deg);
+  border: 1.5px solid var(--linha) !important;
+  border-radius: 3px;
+  background: var(--mesa) !important;
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s;
+  &.acesa {
+    border-color: var(--gema-luz) !important;
+    background: radial-gradient(
+      circle at 35% 35%,
+      var(--gema-luz),
+      var(--gema-meio) 55%,
+      var(--gema-fundo)
+    ) !important;
+    box-shadow:
+      0 0 9px rgba(120, 170, 255, 0.8),
+      inset 0 0 2px var(--gema-luz);
+  }
+  &:hover {
+    transform: rotate(45deg) scale(1.2);
+  }
+}
+
+.espacos-contagem {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--tinta-suave);
+}
+
+.espacos-total {
+  width: 46px !important;
+  padding: 2px !important;
+  border: 1px solid var(--linha) !important;
+  border-radius: 6px;
+  background: var(--papel) !important;
+  color: var(--tinta) !important;
+  font-weight: 700;
+  text-align: center;
+}
+
+.espacos-vazio {
+  margin: 0;
+  font-size: 13px;
+  color: var(--tinta-suave);
+  strong {
+    color: var(--tinta);
+  }
+}
+
+// Magias conhecidas ----------------------------------------------------------------
+
+.conhecidas {
+  min-height: 300px;
+}
+
+.filtro {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  cursor: pointer;
+  input {
+    width: auto;
+    accent-color: var(--cor-magia);
+  }
+}
+
+.grupo-magias {
+  margin-top: 12px;
+}
+
+.grupo-magias-titulo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 4px;
+  padding-bottom: 3px;
+  border-bottom: 2px solid var(--cor-magia);
+  color: var(--cor-magia);
+  font-size: 14.5px;
+  font-family: var(--fonte-versalete);
+  text-transform: lowercase;
+  letter-spacing: 0.06em;
+}
+
+.numeral-mini {
+  font-family: var(--fonte-numeral);
+  text-transform: none;
+  font-size: 13px;
+}
+
+.magia-linha {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 3px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  opacity: 0.55;
+  transition:
+    opacity 0.15s,
+    background 0.15s;
+  &.preparada {
+    opacity: 1;
+    background: color-mix(in srgb, var(--cor-magia) 8%, transparent);
+  }
+  &:hover {
+    opacity: 1;
+  }
+}
+
+.interruptor {
+  position: relative;
+  width: 32px;
+  height: 18px;
+  border-radius: 10px;
+  background: var(--linha-fina) !important;
+  transition: background 0.15s;
+  &::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--papel);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    transition: transform 0.15s;
+  }
+  &[aria-checked='true'] {
+    background: var(--cor-magia) !important;
+    &::after {
+      transform: translateX(14px);
+    }
+  }
+}
+
+.magia-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  cursor: pointer;
+  &:hover .magia-nome {
+    color: var(--cor-magia);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--cor-magia);
+    border-radius: 4px;
+  }
+}
+
+.magia-nome {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.marcador {
+  width: 16px;
+  height: 16px;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid var(--linha-fina);
+  border-radius: 4px;
+  background: var(--campo);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.magia-escola {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--tinta-suave);
+}
+
+.magia-resumo {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 11.5px;
+  color: var(--tinta-suave);
+}
+
+.conjurar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+}
+
+.botao-nivel {
+  min-width: 30px;
+  height: 26px;
+  padding: 0 6px !important;
+  border: 1px solid var(--destaque) !important;
+  border-radius: 6px;
+  background: var(--campo) !important;
+  color: var(--destaque-texto) !important;
+  font-family: var(--fonte-numeral) !important;
+  font-size: 12px !important;
+  font-weight: 700;
+  &:hover:not(:disabled) {
+    background: var(--destaque) !important;
+    color: var(--sobre-destaque) !important;
+  }
+  &:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+  &.truque {
+    font-family: var(--fonte-versalete) !important;
+    font-size: 13.5px !important;
+    font-family: var(--fonte-versalete);
+    text-transform: lowercase;
+  }
+}
+
+.sem-espaco {
+  font-size: 11px;
+  font-style: italic;
+  color: var(--tinta-suave);
+}
+
+.conhecidas-vazio {
+  padding: 26px 10px;
+  text-align: center;
+  color: var(--tinta-suave);
+}
+
+.botao-conjurar {
+  border-color: var(--cor-magia);
+  color: var(--cor-magia);
+}
+
+.magia-dados {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 14px;
+  div {
+    padding: 6px 8px;
+    border-radius: 8px;
+    background: var(--campo);
+  }
+  dt {
+    font-size: 13px;
+    font-weight: 700;
+    font-family: var(--fonte-versalete);
+    text-transform: lowercase;
+    color: var(--tinta-suave);
+  }
+  dd {
+    margin: 0;
+    font-weight: 700;
+  }
+}
+
+@media (max-width: 860px) {
+  .magia-linha {
+    grid-template-columns: 34px minmax(0, 1fr);
+  }
+  .conjurar {
+    grid-column: 2;
+    justify-content: flex-start;
+  }
+  .magia-dados {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

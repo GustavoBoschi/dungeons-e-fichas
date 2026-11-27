@@ -1,0 +1,823 @@
+// Moldura do site: lista de personagens, barra da ficha e painel de rolagens.
+
+// Lista de personagens ----------------------------------------------------------------
+
+.lista-pagina {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 52px 20px 80px;
+}
+
+.lista-topo {
+  h1 {
+    margin: 0;
+    font-family: var(--fonte-titulo);
+    font-size: 60px;
+    font-weight: 600;
+    line-height: 0.9;
+  }
+}
+
+.lista-sub {
+  max-width: 46ch;
+  margin: 12px 0 0;
+  color: var(--tinta-suave);
+}
+
+.lista-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 30px 0 18px;
+}
+
+.lista-erro {
+  color: var(--perigo);
+  font-weight: 700;
+}
+
+.registro {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 2px solid var(--linha);
+}
+
+.registro-linha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 24px;
+  padding: 14px 4px;
+  border-bottom: 1px solid var(--linha-fina);
+}
+
+.registro-corpo {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  color: inherit;
+  text-decoration: none;
+  &:hover .registro-nome {
+    color: var(--destaque);
+  }
+}
+
+.registro-nome {
+  font-family: var(--fonte-titulo);
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.05;
+}
+
+.registro-resumo {
+  font-size: 14.5px;
+  color: var(--tinta-suave);
+}
+
+.registro-numeros {
+  display: flex;
+  gap: 16px;
+  font-size: 17px;
+  font-weight: 800;
+  font-variant-numeric: lining-nums tabular-nums;
+  small {
+    margin-right: 2px;
+    font-family: var(--fonte-versalete);
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: lowercase;
+    color: var(--tinta-suave);
+  }
+}
+
+.registro-acoes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.registro-vazio {
+  padding: 36px 4px;
+  color: var(--tinta-suave);
+}
+
+@media (max-width: 640px) {
+  .lista-topo h1 {
+    font-size: 46px;
+  }
+  .registro-linha {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+}
+
+// Ficha -----------------------------------------------------------------------
+
+.ficha-pagina.com-painel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+}
+
+.ficha-conteudo {
+  min-width: 0;
+}
+
+.barra-app {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 20px;
+  background: var(--barra);
+  border-bottom: 1px solid var(--linha-fina);
+}
+
+.marca-site {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--tinta);
+  font-family: var(--fonte-titulo);
+  font-size: 25px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  svg {
+    width: 28px;
+    height: 31px;
+    flex: 0 0 28px;
+  }
+  &:hover {
+    color: var(--destaque-texto);
+  }
+}
+
+.marca-dado {
+  color: var(--destaque);
+  --face: 0.45;
+  --face-frente: 0.75;
+  --face-sombra: 0.25;
+}
+
+.barra-acoes {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.botao-barra {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--tinta-suave);
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 700;
+  cursor: pointer;
+  // Também usado em links (voltar à mesa).
+  text-decoration: none;
+  svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  &:hover {
+    color: var(--tinta);
+    background: var(--destaque-fundo);
+  }
+  &[aria-pressed='true'],
+  &[aria-expanded='true'] {
+    color: var(--destaque-texto);
+    background: var(--destaque-fundo);
+  }
+  // "Abra aqui para rolar": pisca quando alguém tenta rolar com o painel fechado.
+  &.chamando {
+    animation: chamar-rolagens 0.4s ease-in-out 3;
+  }
+  .dado-icone {
+    --aresta: 6;
+  }
+}
+
+// Só os ícones quando falta espaço.
+@media (max-width: 760px) {
+  .barra-app {
+    padding: 0 10px;
+    gap: 8px;
+  }
+  .marca-site span {
+    display: none;
+  }
+  .botao-barra {
+    gap: 0;
+    font-size: 0;
+    padding: 8px;
+  }
+}
+
+// Exibição (páginas e tamanho) --------------------------------------------------------
+
+.opcoes {
+  position: relative;
+}
+
+.opcoes-painel {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 40;
+  width: min(320px, calc(100vw - 20px));
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 14px;
+  border: 1.5px solid var(--linha);
+  border-radius: 4px;
+  background: var(--papel);
+  box-shadow: var(--sombra);
+}
+
+.opcao-titulo {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--tinta-suave);
+}
+
+.segmentado,
+.modos {
+  display: flex;
+  border: 1.5px solid var(--linha);
+  border-radius: 3px;
+  overflow: hidden;
+  button {
+    flex: 1;
+    padding: 6px 4px;
+    border: 0;
+    background: none;
+    color: var(--tinta-suave);
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    & + button {
+      border-left: 1.5px solid var(--linha);
+    }
+    &:hover {
+      color: var(--tinta);
+    }
+    &[aria-pressed='true'] {
+      background: var(--tinta);
+      color: var(--papel);
+    }
+  }
+}
+
+.zoom {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  input[type='range'] {
+    flex: 1;
+    min-width: 0;
+    accent-color: var(--destaque);
+  }
+  .botao-icone {
+    width: 28px;
+    height: 28px;
+    flex-basis: 28px;
+    font-size: 18px;
+    font-weight: 700;
+    &:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+  }
+}
+
+.zoom-valor {
+  min-width: 48px;
+  border: 0;
+  background: none;
+  color: var(--tinta);
+  font: inherit;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.temas {
+  width: 260px;
+  gap: 4px;
+}
+
+// Guias do seletor de temas (Padrões, Ancestralidade).
+.temas-guias {
+  display: flex;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--linha-fina);
+}
+
+.temas-guia {
+  flex: 1;
+  padding: 6px 4px 7px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--tinta-suave);
+  font-family: var(--fonte-versalete);
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: lowercase;
+  cursor: pointer;
+  &:hover {
+    color: var(--tinta);
+  }
+  &[aria-selected='true'] {
+    color: var(--tinta);
+    border-bottom-color: var(--destaque);
+  }
+}
+
+.tema-opcao {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  color: var(--tinta);
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  &:hover {
+    background: var(--destaque-fundo);
+  }
+  &[aria-pressed='true'] {
+    border-color: var(--destaque);
+    background: var(--destaque-fundo);
+  }
+}
+
+.tema-amostra {
+  width: 40px;
+  height: 22px;
+  flex: 0 0 40px;
+  display: flex;
+  overflow: hidden;
+  border: 1px solid var(--linha);
+  border-radius: 5px;
+  span {
+    flex: 1;
+  }
+}
+
+// Painel de rolagens -------------------------------------------------------------
+
+.painel-rolagens {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--barra);
+  border-left: 1px solid var(--linha-fina);
+}
+
+.painel-topo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px 6px;
+  h2 {
+    flex: 1;
+    margin: 0;
+    font-family: var(--fonte-titulo);
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1;
+  }
+}
+
+.modos {
+  margin: 4px 14px 6px;
+}
+
+.rolagens-lista {
+  flex: 1;
+  overflow-y: auto;
+  list-style: none;
+  margin: 0;
+  padding: 0 14px 10px;
+}
+
+.rolagens-vazio {
+  padding: 40px 10px;
+  text-align: center;
+  color: var(--tinta-suave);
+}
+
+.rolagem {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--linha-fina);
+}
+
+.rolagem-corpo {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.rolagem-titulo {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  time {
+    font-size: 12px;
+    color: var(--tinta-suave);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.rolagem-rotulo {
+  font-size: 15.5px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.rolagem-quem {
+  font-size: 13px;
+  color: var(--tinta-suave);
+}
+
+.modo-usado {
+  color: var(--destaque);
+  font-weight: 700;
+}
+
+.detalhe {
+  font-size: 13px;
+  color: var(--tinta-suave);
+  font-variant-numeric: lining-nums;
+}
+
+.descartado {
+  text-decoration: line-through;
+  opacity: 0.55;
+}
+
+.marca {
+  margin-left: 4px;
+  font-size: 12.5px;
+  font-weight: 700;
+  .critico & {
+    color: var(--ouro);
+  }
+  .falha & {
+    color: var(--perigo);
+  }
+}
+
+.linha-dano {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 6px;
+  font-size: 13px;
+  strong {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--perigo);
+  }
+}
+
+.tipo-dano {
+  margin-left: 4px;
+  font-weight: 700;
+  color: var(--tinta);
+}
+
+.rolagem-texto {
+  font-size: 14px;
+}
+
+// O dado: o total em cima de um d20 em faces (ou de um dado simples nas expressões livres).
+.dado {
+  position: relative;
+  width: 46px;
+  height: 51px;
+  display: grid;
+  place-items: center;
+  color: var(--tinta-suave);
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+// Dado simples das expressões livres e do dano.
+.dado-forma {
+  fill: var(--papel);
+  stroke: var(--linha);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+
+.dado-valor {
+  position: relative;
+  color: var(--tinta);
+  font-size: 19px;
+  font-weight: 800;
+  font-variant-numeric: lining-nums tabular-nums;
+  text-shadow:
+    0 0 3px var(--papel),
+    0 0 6px var(--papel);
+}
+
+// O total fica em cima da face da frente (o triângulo do meio), um pouco abaixo do centro da caixa.
+.dado-d20 .dado-valor {
+  margin-top: 4px;
+  font-size: 17px;
+}
+
+// Crítico e falha: o dado inteiro se enche da cor, sólido (o número precisa ler em qualquer fundo);
+// o volume vem de tons mais escuros da mesma cor nas faces laterais.
+.critico,
+.falha {
+  .dado-d20 .dado-icone-face {
+    fill-opacity: 1;
+    fill: color-mix(in srgb, currentColor 88%, black);
+    stroke: color-mix(in srgb, currentColor 72%, black);
+  }
+  .dado-d20 .dado-icone-face:nth-child(1) {
+    fill: currentColor;
+  }
+  .dado-d20 .dado-icone-face:is(:nth-child(3), :nth-child(5), :nth-child(8)) {
+    fill: color-mix(in srgb, currentColor 74%, black);
+  }
+  .dado-valor {
+    text-shadow: none;
+  }
+  .dado-forma {
+    fill: currentColor;
+    stroke: currentColor;
+  }
+}
+
+.critico {
+  .dado {
+    color: var(--ouro);
+  }
+  .dado-valor {
+    color: #1c1a17;
+  }
+}
+
+.falha {
+  .dado {
+    color: var(--perigo);
+  }
+  .dado-valor {
+    color: var(--sobre-destaque);
+  }
+}
+
+// O único movimento automático do site: o dado novo gira ao chegar.
+.nova .dado {
+  animation: rolar-dado 0.55s cubic-bezier(0.2, 0.8, 0.3, 1.25);
+}
+
+@keyframes rolar-dado {
+  0% {
+    transform: rotate(-220deg) scale(0.35);
+    opacity: 0;
+  }
+  70% {
+    transform: rotate(12deg) scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+  }
+}
+
+.rolar-livre {
+  display: flex;
+  gap: 6px;
+  padding: 12px 14px 4px;
+  border-top: 1px solid var(--linha-fina);
+  input {
+    flex: 1;
+    min-width: 0;
+    padding: 7px 10px;
+    border: 1.5px solid var(--linha-fina);
+    border-radius: 3px;
+    background: var(--papel);
+    color: var(--tinta);
+    font: inherit;
+    font-size: 15px;
+    &:focus {
+      outline: none;
+      border-color: var(--linha);
+    }
+    &.invalido {
+      border-color: var(--perigo);
+    }
+  }
+}
+
+.dica {
+  margin: 0;
+  padding: 2px 14px 12px;
+  font-size: 12.5px;
+  color: var(--tinta-suave);
+}
+
+// Sem espaço para o painel ao lado: ele vira uma gaveta por cima da ficha.
+@media (max-width: 1099px) {
+  .ficha-pagina.com-painel {
+    display: block;
+  }
+  .painel-rolagens {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    width: min(340px, 100vw);
+    height: auto;
+    box-shadow: var(--sombra);
+  }
+}
+
+@keyframes chamar-rolagens {
+  50% {
+    color: var(--sobre-destaque);
+    background: var(--destaque);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .botao-barra.chamando {
+    animation: none;
+    color: var(--sobre-destaque);
+    background: var(--destaque);
+  }
+}
+
+// Rolagens: ligar, escolher a cor e desligar --------------------------------------------
+
+.ativar-rolagens {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 14px 12px;
+  border-top: 1px solid var(--linha-fina);
+  .botao {
+    width: 100%;
+    justify-content: center;
+    padding: 9px 14px;
+    font-size: 15px;
+  }
+  .botao.chamando {
+    animation: chamar-rolagens 0.4s ease-in-out 3;
+  }
+  .dica {
+    padding: 0;
+    text-align: center;
+  }
+}
+
+.ativar-titulo {
+  font-family: var(--fonte-versalete);
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: lowercase;
+  color: var(--tinta-suave);
+}
+
+.cores {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+  &.pequenas {
+    gap: 5px;
+    .cor {
+      width: 17px;
+      height: 17px;
+    }
+  }
+}
+
+// A cor de cada um: o tom vem do tema (as mesmas cores do texto rico).
+.cor,
+.rolagem[data-cor] {
+  &[data-cor='vermelho'] {
+    --cor-autor: var(--rt-vermelho);
+  }
+  &[data-cor='laranja'] {
+    --cor-autor: var(--rt-laranja);
+  }
+  &[data-cor='dourado'] {
+    --cor-autor: var(--rt-dourado);
+  }
+  &[data-cor='verde'] {
+    --cor-autor: var(--rt-verde);
+  }
+  &[data-cor='azul'] {
+    --cor-autor: var(--rt-azul);
+  }
+  &[data-cor='roxo'] {
+    --cor-autor: var(--rt-roxo);
+  }
+  &[data-cor='rosa'] {
+    --cor-autor: var(--cor-car);
+  }
+  &[data-cor='cinza'] {
+    --cor-autor: var(--tinta-suave);
+  }
+}
+
+.cor {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--cor-autor);
+  cursor: pointer;
+  &[aria-checked='true'] {
+    box-shadow:
+      0 0 0 2px var(--barra),
+      0 0 0 3.5px var(--tinta);
+  }
+}
+
+.rolagens-rodape {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 2px 14px 10px;
+  .cores {
+    margin-right: auto;
+  }
+  .dica {
+    order: 2;
+    flex-basis: 100%;
+    padding: 0;
+  }
+  .desativar {
+    padding: 2px;
+    font-size: 12.5px;
+  }
+  // A cor escolhida, só para mostrar (travada enquanto as rolagens estão ativas).
+  .cor-fixa {
+    width: 14px;
+    height: 14px;
+    margin-right: auto;
+    cursor: default;
+  }
+}
+
+// Cada rolagem com a cor de quem rolou: uma faixa à esquerda e o nome na cor.
+.rolagem[data-cor] {
+  padding-left: 9px;
+  border-left: 3px solid var(--cor-autor);
+  .rolagem-quem {
+    color: var(--cor-autor);
+    font-weight: 700;
+  }
+}
+
+// O d20 das rolagens normais na cor de quem rolou (crítico e falha mantêm o ouro e o vermelho).
+.rolagem[data-cor]:not(.critico):not(.falha) .dado {
+  color: var(--cor-autor);
+}

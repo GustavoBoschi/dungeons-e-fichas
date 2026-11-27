@@ -1,0 +1,367 @@
+<div class="aba-conteudo">
+  <div class="conjuracao">
+    <label class="numero numero-largo">
+      <input
+        class="numero-valor"
+        [(ngModel)]="m.classe"
+        placeholder="—"
+        aria-label="Classe de conjurador"
+      />
+      <span class="numero-nome">Classe de conjurador</span>
+    </label>
+    <label class="numero">
+      <select class="numero-valor" [(ngModel)]="m.habilidade" aria-label="Habilidade de conjuração">
+        <option ngValue="">—</option>
+        @for (a of ATRIBUTOS; track a.id) {
+          <option [ngValue]="a.id">{{ a.abrev }}</option>
+        }
+      </select>
+      <span class="numero-nome">Habilidade</span>
+    </label>
+    <div class="numero" title="8 + proficiência + modificador da habilidade de conjuração">
+      <span class="numero-valor">{{ cdDeMagia(p) ?? '—' }}</span>
+      <span class="numero-nome">CD de resistência</span>
+      @if (estado.modoAjustes()) {
+        <input class="ajuste" type="number" [(ngModel)]="m.ajusteCd" title="Ajuste manual da CD" />
+      }
+    </div>
+    <div class="numero">
+      <button
+        type="button"
+        class="numero-valor rolavel"
+        [disabled]="ataqueDeMagia(p) === null"
+        (click)="rolarAtaqueDeMagia($event)"
+        title="Rolar ataque de magia (proficiência + modificador da habilidade de conjuração)"
+      >
+        {{ ataqueDeMagia(p) === null ? '—' : fmt(ataqueDeMagia(p)!) }}
+      </button>
+      <span class="numero-nome">Ataque de magia</span>
+      @if (estado.modoAjustes()) {
+        <input
+          class="ajuste"
+          type="number"
+          [(ngModel)]="m.ajusteAtaque"
+          title="Ajuste manual do ataque de magia"
+        />
+      }
+    </div>
+  </div>
+
+  <!-- Espaços de magia: gemas acesas = livres -->
+  <div class="espacos-painel">
+    <div class="espacos-topo">
+      <h3>Espaços de magia</h3>
+      <button
+        type="button"
+        class="espacos-botao"
+        [class.ativo]="configurando()"
+        (click)="configurando.set(!configurando())"
+      >
+        {{ configurando() ? 'Pronto' : 'Configurar' }}
+      </button>
+      <button
+        type="button"
+        class="espacos-botao"
+        (click)="estado.descansar('longo')"
+        title="Descanso longo: espaços, PV e habilidades de volta"
+      >
+        Descanso longo
+      </button>
+    </div>
+    <div class="espacos-niveis">
+      @for (n of niveisVisiveis(); track n) {
+        <div
+          class="nivel-espacos"
+          [class.esgotado]="totalDe(m.espacos[n - 1]) > 0 && livresDe(m.espacos[n - 1]) === 0"
+        >
+          <span class="numeral">{{ ROMANOS[n] }}</span>
+          <div class="gemas">
+            @for (i of gemas(m.espacos[n - 1]); track i) {
+              <button
+                type="button"
+                class="gema"
+                [class.acesa]="i < livresDe(m.espacos[n - 1])"
+                (click)="clicarGema(m.espacos[n - 1], i)"
+                [attr.aria-label]="
+                  'Espaço ' +
+                  (i + 1) +
+                  ' de ' +
+                  n +
+                  'º nível, ' +
+                  (i < livresDe(m.espacos[n - 1]) ? 'livre' : 'gasto')
+                "
+              ></button>
+            }
+          </div>
+          @if (configurando()) {
+            <input
+              class="espacos-total"
+              type="number"
+              min="0"
+              max="9"
+              [(ngModel)]="m.espacos[n - 1].total"
+              [attr.aria-label]="'Espaços de ' + n + 'º nível'"
+              placeholder="0"
+            />
+          } @else {
+            <span class="espacos-contagem"
+              >{{ livresDe(m.espacos[n - 1]) }}/{{ totalDe(m.espacos[n - 1]) }}</span
+            >
+          }
+        </div>
+      } @empty {
+        <p class="espacos-vazio">
+          Nenhum espaço definido. Use <strong>Configurar</strong> para dizer quantos espaços o
+          personagem tem em cada nível.
+        </p>
+      }
+    </div>
+  </div>
+
+  <!-- Magias conhecidas -->
+  <div class="secao conhecidas">
+    <div class="secao-topo">
+      <h3>Magias conhecidas</h3>
+      <label class="filtro">
+        <input
+          type="checkbox"
+          [checked]="soPreparadas()"
+          (change)="soPreparadas.set(!soPreparadas())"
+        />
+        Só preparadas
+      </label>
+      <button type="button" class="botao" (click)="nova()">Adicionar magia</button>
+    </div>
+
+    @for (grupo of grupos(); track grupo.nivel) {
+      <div class="grupo-magias">
+        <h4 class="grupo-magias-titulo">
+          @if (grupo.nivel > 0) {
+            <span class="numeral-mini">{{ ROMANOS[grupo.nivel] }}</span>
+          }
+          {{ nomeDoNivel(grupo.nivel) }}
+        </h4>
+        @for (mg of grupo.magias; track mg.id) {
+          <div class="magia-linha" [class.preparada]="mg.preparada">
+            <button
+              type="button"
+              class="interruptor"
+              role="switch"
+              [attr.aria-checked]="mg.preparada"
+              (click)="mg.preparada = !mg.preparada"
+              [title]="
+                mg.preparada
+                  ? 'Preparada (clique para desabilitar)'
+                  : 'Não preparada (clique para habilitar)'
+              "
+              [attr.aria-label]="'Preparada: ' + (mg.nome || 'magia')"
+            ></button>
+            <div
+              class="magia-info"
+              role="button"
+              tabindex="0"
+              (click)="abrir(mg)"
+              (keydown.enter)="abrir(mg)"
+            >
+              <span class="magia-nome">
+                {{ mg.nome || 'Sem nome' }}
+                @if (mg.concentracao) {
+                  <span class="marcador" title="Concentração">C</span>
+                }
+                @if (mg.ritual) {
+                  <span class="marcador" title="Ritual">R</span>
+                }
+                @if (mg.escola) {
+                  <span class="magia-escola">{{ mg.escola }}</span>
+                }
+              </span>
+              @if (resumo(mg)) {
+                <span class="magia-resumo">{{ resumo(mg) }}</span>
+              }
+            </div>
+            @if (mg.preparada) {
+              <div class="conjurar">
+                @if (mg.nivel === 0) {
+                  <button
+                    type="button"
+                    class="botao-nivel truque"
+                    (click)="conjurar(mg, 0)"
+                    title="Registrar no painel de rolagens"
+                  >
+                    Usar
+                  </button>
+                } @else {
+                  @for (n of niveisParaConjurar(m.espacos, mg.nivel); track n) {
+                    <button
+                      type="button"
+                      class="botao-nivel"
+                      [disabled]="livresDe(m.espacos[n - 1]) === 0"
+                      (click)="conjurar(mg, n)"
+                      [title]="
+                        'Conjurar com espaço de ' +
+                        n +
+                        'º nível (' +
+                        livresDe(m.espacos[n - 1]) +
+                        ' livres)'
+                      "
+                    >
+                      {{ ROMANOS[n] }}
+                    </button>
+                  } @empty {
+                    <span class="sem-espaco">sem espaços</span>
+                  }
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
+    } @empty {
+      <p class="conhecidas-vazio">
+        @if (soPreparadas() && m.conhecidas.length) {
+          Nenhuma magia preparada.
+        } @else {
+          Nenhuma magia ainda. Use <strong>Adicionar magia</strong> para incluir as que o personagem
+          conhece.
+        }
+      </p>
+    }
+  </div>
+</div>
+
+@if (aberta(); as mg) {
+  <app-modal [titulo]="mg.nome || 'Nova magia'" [largo]="true" (fechar)="fechar()">
+    @if (editando()) {
+      <div class="formulario">
+        <label class="campo campo-largo">
+          <span>Nome</span>
+          <input [(ngModel)]="mg.nome" placeholder="Ex.: Bola de Fogo" />
+        </label>
+        <label class="campo">
+          <span>Nível</span>
+          <select [(ngModel)]="mg.nivel">
+            @for (n of NIVEIS; track n) {
+              <option [ngValue]="n">{{ n === 0 ? 'Truque' : n + 'º nível' }}</option>
+            }
+          </select>
+        </label>
+        <label class="campo">
+          <span>Escola</span>
+          <select [(ngModel)]="mg.escola">
+            <option ngValue="">—</option>
+            @for (e of ESCOLAS; track e) {
+              <option [ngValue]="e">{{ e }}</option>
+            }
+          </select>
+        </label>
+        <label class="campo">
+          <span>Tempo de conjuração</span>
+          <input [(ngModel)]="mg.tempo" placeholder="1 ação" />
+        </label>
+        <label class="campo">
+          <span>Alcance</span>
+          <input [(ngModel)]="mg.alcance" placeholder="18 metros" />
+        </label>
+        <label class="campo">
+          <span>Componentes</span>
+          <input [(ngModel)]="mg.componentes" placeholder="V, S, M" />
+        </label>
+        <label class="campo">
+          <span>Duração</span>
+          <input [(ngModel)]="mg.duracao" placeholder="Instantânea" />
+        </label>
+        <div class="campo campo-largo campo-checks">
+          <label><input type="checkbox" [(ngModel)]="mg.concentracao" /> Concentração</label>
+          <label><input type="checkbox" [(ngModel)]="mg.ritual" /> Ritual</label>
+          <label><input type="checkbox" [(ngModel)]="mg.preparada" /> Preparada</label>
+        </div>
+        <label class="campo campo-largo">
+          <span
+            >Descrição breve
+            <small>(aparece na lista; vazia, usa o começo da descrição)</small></span
+          >
+          <input [(ngModel)]="mg.resumo" placeholder="Ex.: 8d6 de fogo numa esfera de 6 m" />
+        </label>
+        <div class="campo campo-largo">
+          <span>Descrição completa</span>
+          <app-editor-rico
+            [(valor)]="mg.descricao"
+            placeholder="Cole ou escreva o texto da magia"
+          />
+        </div>
+      </div>
+    } @else {
+      <div class="detalhe">
+        <div class="detalhe-topo detalhe-magia">
+          <span class="etiqueta"
+            >{{ mg.nivel === 0 ? 'Truque' : mg.nivel + 'º nível'
+            }}{{ mg.escola ? ', ' + mg.escola.toLowerCase() : '' }}</span
+          >
+          @if (mg.concentracao) {
+            <span class="etiqueta etiqueta-suave">Concentração</span>
+          }
+          @if (mg.ritual) {
+            <span class="etiqueta etiqueta-suave">Ritual</span>
+          }
+        </div>
+        <dl class="magia-dados">
+          <div>
+            <dt>Tempo</dt>
+            <dd>{{ mg.tempo || '—' }}</dd>
+          </div>
+          <div>
+            <dt>Alcance</dt>
+            <dd>{{ mg.alcance || '—' }}</dd>
+          </div>
+          <div>
+            <dt>Componentes</dt>
+            <dd>{{ mg.componentes || '—' }}</dd>
+          </div>
+          <div>
+            <dt>Duração</dt>
+            <dd>{{ mg.duracao || '—' }}</dd>
+          </div>
+        </dl>
+        @if (mg.descricao) {
+          <div class="texto-rico texto-rico-leitura" [innerHTML]="mg.descricao"></div>
+        } @else {
+          <p class="previa-vazia">Sem descrição. Use Editar para escrever.</p>
+        }
+      </div>
+    }
+    <div modal-rodape class="rodape-acoes">
+      @if (!editando()) {
+        @if (mg.preparada) {
+          @if (mg.nivel === 0) {
+            <button type="button" class="botao" (click)="conjurar(mg, 0)">Usar truque</button>
+          } @else {
+            @for (n of niveisParaConjurar(m.espacos, mg.nivel); track n) {
+              <button
+                type="button"
+                class="botao botao-conjurar"
+                [disabled]="livresDe(m.espacos[n - 1]) === 0"
+                (click)="conjurar(mg, n)"
+              >
+                Conjurar {{ ROMANOS[n] }}
+              </button>
+            }
+          }
+        }
+        <button type="button" class="botao principal" (click)="editando.set(true)">Editar</button>
+      } @else if (confirmandoExclusao()) {
+        <span class="aviso-excluir">Excluir esta magia?</span>
+        <button type="button" class="botao perigo" (click)="excluir()">Excluir</button>
+        <button type="button" class="botao" (click)="confirmandoExclusao.set(false)">
+          Cancelar
+        </button>
+      } @else {
+        <button type="button" class="botao perigo" (click)="confirmandoExclusao.set(true)">
+          Excluir
+        </button>
+        <button type="button" class="botao principal" (click)="editando.set(false)">
+          Concluir
+        </button>
+      }
+    </div>
+  </app-modal>
+}

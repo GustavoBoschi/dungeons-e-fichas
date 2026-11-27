@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Ficha Dinâmica de D&amp;D</title>
+    <!-- Base relativa + rotas com "#": o site funciona em qualquer pasta do GitHub Pages. -->
+    <base href="./" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Alegreya+Sans+SC:wght@500;700&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;0,800;1,400;1,800&family=Grenze+Gotisch:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      // Aplica o tema antes do primeiro quadro (sem piscar outro tema). Lista igual a TEMAS em tema.service.ts.
+      (function () {
+        var tema;
+        try {
+          tema = JSON.parse(localStorage.getItem('fichas.tema'));
+        } catch (e) {}
+        var temas = [
+          'escuro',
+          'claro',
+          'preto-branco',
+          'baldurs-gate',
+          'paladino-infernal',
+          'prodigio-magico',
+          'lagarto-curioso',
+          'inseto-oculto',
+        ];
+        if (tema === 'druida-errante') tema = 'inseto-oculto';
+        if (temas.indexOf(tema) === -1) tema = 'escuro';
+        document.documentElement.dataset.tema = tema;
+      })();
+    </script>
+  </head>
+  <body>
+    <app-root></app-root>
+  </body>
+</html>

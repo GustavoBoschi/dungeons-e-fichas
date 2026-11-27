@@ -1,0 +1,69 @@
+<app-barra />
+<div class="lista-pagina">
+  <header class="lista-topo">
+    <h1>Personagens</h1>
+    @if (nuvem.ativa) {
+      <p class="lista-sub">
+        Guardados neste navegador e na nuvem. Copie o link de uma ficha para o mestre acompanhá-la
+        na mesa.
+      </p>
+    } @else {
+      <p class="lista-sub">
+        Guardados neste navegador. Exporte uma ficha para levá-la a outro computador.
+      </p>
+    }
+  </header>
+
+  <div class="lista-acoes">
+    <button type="button" class="botao principal" (click)="nova()">Criar ficha</button>
+    <label class="botao">
+      Importar arquivo
+      <input type="file" accept=".json,application/json" (change)="importar($event)" hidden />
+    </label>
+  </div>
+  @if (erro()) {
+    <p class="lista-erro" role="alert">{{ erro() }}</p>
+  }
+
+  <ul class="registro">
+    @for (p of fichas.fichas(); track p.id) {
+      <li class="registro-linha">
+        <a class="registro-corpo" [routerLink]="['/ficha', p.id]">
+          <span class="registro-nome">{{ p.nome || 'Sem nome' }}</span>
+          <span class="registro-resumo">{{ resumo(p) }}</span>
+        </a>
+        <span class="registro-numeros">
+          <span title="Classe de armadura"><small>CA</small> {{ caDoPersonagem(p) }}</span>
+          @if (p.pvMax) {
+            <span title="Pontos de vida"
+              ><small>PV</small> {{ p.pvAtual ?? p.pvMax }}/{{ p.pvMax }}</span
+            >
+          }
+        </span>
+        <div class="registro-acoes">
+          @if (confirmando() === p.id) {
+            <span class="aviso-excluir">Excluir {{ p.nome || 'esta ficha' }}?</span>
+            <button type="button" class="botao perigo" (click)="excluir(p.id)">Excluir</button>
+            <button type="button" class="botao-texto" (click)="confirmando.set(null)">
+              Cancelar
+            </button>
+          } @else {
+            @if (nuvem.ativa) {
+              <button type="button" class="botao-texto" (click)="copiarLink(p)">
+                {{ copiada() === p.id ? 'Link copiado' : 'Copiar link' }}
+              </button>
+            }
+            <button type="button" class="botao-texto" (click)="exportar(p)">Exportar</button>
+            <button type="button" class="botao-texto" (click)="confirmando.set(p.id)">
+              Excluir
+            </button>
+          }
+        </div>
+      </li>
+    } @empty {
+      <li class="registro-vazio">
+        Nenhuma ficha ainda. Crie a primeira, ou importe um arquivo exportado deste site.
+      </li>
+    }
+  </ul>
+</div>
