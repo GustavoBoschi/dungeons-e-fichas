@@ -83,6 +83,13 @@ export const CHAVE_VISAO = 'fichas.visao';
           5e.tools
         </a>
       </div>
+      <!-- Crédito que a licença do SRD pede para as magias e habilidades do catálogo. -->
+      <p class="inicio-credito">
+        Magias e habilidades do catálogo: SRD 5.1 da Wizards of the Coast, sob a licença
+        <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener"
+          >CC BY 4.0</a
+        >, traduzido.
+      </p>
     </div>
   `,
 })

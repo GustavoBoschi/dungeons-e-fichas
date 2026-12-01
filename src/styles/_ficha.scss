@@ -2006,7 +2006,7 @@ textarea {
     --cor-origem: var(--destaque);
   }
   &[data-origem='magia'] {
-    --cor-origem: var(--cor-magia);
+    --cor-origem: var(--destaque);
   }
   &[data-origem='habilidade'] {
     --cor-origem: var(--cor-classe);

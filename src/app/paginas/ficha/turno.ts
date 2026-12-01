@@ -16,6 +16,7 @@ import {
 import { NgTemplateOutlet } from '@angular/common';
 import { Modal } from '../../componentes/modal';
 import { ICONES_DAS_REGRAS } from '../../componentes/icones-regras';
+import { iconeDaEscola } from '../../componentes/icones-magias';
 import { tipoDeDano } from '../../componentes/seletor-tipo-dano';
 import { EstadoFicha } from '../../servicos/estado-ficha.service';
 
@@ -188,7 +189,9 @@ const ORIGEM: Record<OpcaoDoTurno['origem'], string> = {
                             [attr.d]="
                               o.aparencia
                                 ? iconeDeHabilidade(o.aparencia.icone, o.aparencia.origem).d
-                                : ICONES[o.origem === 'regra' ? 'habilidade' : o.origem]
+                                : o.magia
+                                  ? iconeDaEscola(o.magia.escola)
+                                  : ICONES[o.origem === 'regra' ? 'habilidade' : o.origem]
                             "
                           />
                         </svg>
@@ -223,6 +226,37 @@ const ORIGEM: Record<OpcaoDoTurno['origem'], string> = {
                             </span>
                           }
                         </span>
+                      }
+                      @if (o.magia; as mg) {
+                        @if (mg.rotulo || mg.dano) {
+                          <span class="turno-stats">
+                            @if (mg.rotulo) {
+                              <span
+                                ><em>{{ mg.rotulo }}</em
+                                ><strong>{{ mg.valor }}</strong></span
+                              >
+                            }
+                            @if (mg.dano) {
+                              <span
+                                ><em>{{ mg.cura ? 'cura' : 'dano' }}</em
+                                ><strong>{{ mg.dano }}</strong></span
+                              >
+                            }
+                            @if (mg.tipo) {
+                              <span>
+                                <em>tipo</em>
+                                <strong class="turno-tipo-dano">
+                                  @if (tipoDeDano(mg.tipo); as t) {
+                                    <svg viewBox="0 0 512 512" aria-hidden="true">
+                                      <path [attr.d]="t.d" />
+                                    </svg>
+                                  }
+                                  {{ tipoDeDano(mg.tipo)?.nome ?? mg.tipo }}
+                                </strong>
+                              </span>
+                            }
+                          </span>
+                        }
                       }
                       @if (o.indisponivel || o.detalhe) {
                         <span class="turno-detalhe">{{ o.indisponivel || o.detalhe }}</span>
@@ -314,6 +348,7 @@ export class Turno {
   protected readonly ICONES = ICONES_DO_TURNO;
   protected readonly tipoDeDano = tipoDeDano;
   protected readonly iconeDeHabilidade = iconeDeHabilidade;
+  protected readonly iconeDaEscola = iconeDaEscola;
   protected readonly ICONES_DAS_REGRAS = ICONES_DAS_REGRAS;
   /** A opção cuja descrição completa está aberta. */
   protected readonly lendo = signal<OpcaoDoTurno | null>(null);

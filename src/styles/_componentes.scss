@@ -165,6 +165,20 @@ $cores-do-texto: (
   width: min(780px, 100%);
 }
 
+// Catálogos: quase a tela toda, com a faixa da terceira cor do tema no alto.
+.modal-amplo {
+  width: min(1400px, 100%);
+  height: min(88vh, 880px);
+  max-height: none;
+  border-top: 3px solid var(--destaque-3);
+  .modal-corpo {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    overflow: hidden;
+  }
+}
+
 .modal-topo {
   display: flex;
   align-items: center;

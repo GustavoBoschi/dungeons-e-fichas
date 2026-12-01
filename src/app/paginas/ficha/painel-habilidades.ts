@@ -16,9 +16,15 @@ import {
   OrigemHabilidade,
   Personagem,
 } from '../../modelos/personagem';
+import {
+  gruposDaFicha,
+  habilidadeDoCatalogo,
+  HabilidadeDoLivro,
+} from '../../regras/catalogo-habilidades';
 import { htmlParaTexto, resumir } from '../../regras/texto-rico';
 import { REGRAS_DE_USOS, usosMaximos } from '../../regras/usos';
 import { EstadoFicha } from '../../servicos/estado-ficha.service';
+import { EscolherHabilidade } from './escolher-habilidade';
 
 export const ORIGENS: readonly { id: OrigemHabilidade; nome: string; singular: string }[] = [
   { id: 'raca', nome: 'Raça', singular: 'Habilidade de raça' },
@@ -36,7 +42,7 @@ const RECARGAS: Record<string, string> = {
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-painel-habilidades',
-  imports: [FormsModule, Modal, EditorRico],
+  imports: [FormsModule, Modal, EditorRico, EscolherHabilidade],
   host: { class: 'habilidades-host' },
   templateUrl: './painel-habilidades.html',
 })
@@ -48,6 +54,8 @@ export class PainelHabilidades {
   protected readonly aberta = signal<Habilidade | null>(null);
   protected readonly editando = signal(false);
   protected readonly confirmandoExclusao = signal(false);
+  /** A escolha entre pegar uma habilidade do livro ou criar uma. */
+  protected readonly adicionando = signal(false);
 
   protected readonly ICONES = ICONES_DE_HABILIDADE;
   protected readonly ICONES_DE_RECARGA = ICONES_DE_RECARGA;
@@ -94,6 +102,27 @@ export class PainelHabilidades {
 
   protected nomeDaOrigem(origem: OrigemHabilidade): string {
     return ORIGENS.find((o) => o.id === origem)?.singular ?? '';
+  }
+
+  /** Classes e raças escritas no cabeçalho, para o catálogo abrir com o que vale para elas. */
+  protected gruposDaFicha(): string[] {
+    return gruposDaFicha(this.p.classe, this.p.raca);
+  }
+
+  /** Ids do catálogo das habilidades que a ficha já tem. */
+  protected doCatalogo(): string[] {
+    return this.p.habilidades.map((h) => h.catalogo).filter(Boolean);
+  }
+
+  protected criarEmBranco(): void {
+    this.adicionando.set(false);
+    this.nova('classe');
+  }
+
+  protected escolherDoLivro(escolhida: HabilidadeDoLivro): void {
+    this.p.habilidades.push(habilidadeDoCatalogo(escolhida));
+    this.adicionando.set(false);
+    this.estado.salvarDepois();
   }
 
   protected nova(origem: OrigemHabilidade): void {

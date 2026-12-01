@@ -65,6 +65,9 @@
   // Nos temas de duas cores secundárias é a segunda; nos outros, o mesmo destaque.
   --destaque-2: var(--destaque);
   --destaque-2-texto: var(--destaque-texto);
+  // Terceira cor: dá outro tom aos catálogos (faixa do alto, filtros marcados), sem competir com o destaque.
+  --destaque-3: #d9a441;
+  --destaque-3-texto: #ecc06a;
 
   @include cores-para-fundo-escuro;
 }
@@ -73,6 +76,8 @@
 // Tons de pergaminho, sem nada perto do branco: o papel mais claro é #e2dac8 (nenhuma superfície passa de ~87% de
 // luminosidade) e o fundo da página é mais escuro para as folhas se destacarem.
 :root[data-tema='claro'] {
+  --destaque-3: #8e2f3a;
+  --destaque-3-texto: #7a2632;
   --mesa: #cbc3b0;
   --barra: #dbd3c0;
   --papel: #e2dac8;
@@ -121,6 +126,8 @@
 
 // Preto e branco: interface monocromática; só as cores de atributo e de origem ficam coloridas.
 :root[data-tema='preto-branco'] {
+  --destaque-3: #a9adb3;
+  --destaque-3-texto: #cfd2d6;
   --mesa: #0a0a0a;
   --barra: #101010;
   --papel: #141414;
@@ -144,6 +151,8 @@
 
 // Baldur's Gate: quase preto com fundo marrom quente e acabamento em ouro velho, como as fichas do BG3.
 :root[data-tema='baldurs-gate'] {
+  --destaque-3: #5f9c8c;
+  --destaque-3-texto: #86c1b0;
   --mesa: #100d0a;
   --barra: #17130f;
   --papel: #1c1713;
@@ -168,6 +177,8 @@
 
 // Paladino Infernal: cinza prateado (mais claro que os outros temas escuros), com vermelho infernal e dourado.
 :root[data-tema='paladino-infernal'] {
+  --destaque-3: #7d9cc4;
+  --destaque-3-texto: #a6c0e0;
   --mesa: #26282d;
   --barra: #2e3036;
   --papel: #363940;
@@ -192,6 +203,8 @@
 
 // Prodígio Mágico: marrom escuro, com dois azuis (um royal e um celeste).
 :root[data-tema='prodigio-magico'] {
+  --destaque-3: #e0a040;
+  --destaque-3-texto: #f2c06c;
   --mesa: #170f0a;
   --barra: #1f150e;
   --papel: #261a12;
@@ -216,6 +229,8 @@
 
 // Lagarto Curioso: preto de tema escuro com um fundo levemente avermelhado, com vermelho vivo e amarelo.
 :root[data-tema='lagarto-curioso'] {
+  --destaque-3: #4fb865;
+  --destaque-3-texto: #78d68a;
   --mesa: #0e0b0b;
   --barra: #141010;
   --papel: #191414;
@@ -240,6 +255,8 @@
 
 // Inseto Oculto: bege bem escuro e apagado, com roxo e verde.
 :root[data-tema='inseto-oculto'] {
+  --destaque-3: #c9a03a;
+  --destaque-3-texto: #e0be62;
   --mesa: #191712;
   --barra: #211e18;
   --papel: #28251e;

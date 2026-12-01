@@ -31,6 +31,12 @@ describe('usosMaximos', () => {
     expect(usosMaximos(ficha(), { ...h, usosRegra: 'mod-int' })).toBe(1);
   });
 
+  it('1 + modificador do atributo (Sentido Divino), com mínimo 1', () => {
+    const h = habilidadeVazia();
+    expect(usosMaximos(ficha(), { ...h, usosRegra: '1+mod-car' })).toBe(4);
+    expect(usosMaximos(ficha(), { ...h, usosRegra: '1+mod-int' })).toBe(1);
+  });
+
   it('a regra acompanha a ficha (subir de nível muda os usos)', () => {
     const p = ficha();
     const h = { ...habilidadeVazia(), usosRegra: 'proficiencia' };

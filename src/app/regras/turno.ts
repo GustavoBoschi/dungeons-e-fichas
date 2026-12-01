@@ -1,6 +1,14 @@
-import { Personagem } from '../modelos/personagem';
-import { bonusDeAtaque, expressaoDeDano, formatarBonus } from './calculos';
-import { livresDe, nomeDoNivel } from './magias';
+import { Magia, Personagem } from '../modelos/personagem';
+import { ATRIBUTOS } from './atributos';
+import {
+  ataqueDeMagia,
+  bonusDeAtaque,
+  cdDeMagia,
+  expressaoDeDano,
+  formatarBonus,
+} from './calculos';
+import { corDaMagia } from './cores-padrao';
+import { danoDaMagia, livresDe, nomeDoNivel } from './magias';
 import { htmlParaTexto, resumir } from './texto-rico';
 import { usosMaximos } from './usos';
 
@@ -50,10 +58,49 @@ export interface OpcaoDoTurno {
   aparencia?: { origem: string; icone: string; cor: string };
   /** O texto completo (HTML do editor) da habilidade ou magia, para abrir pelo cartão. */
   descricao?: string;
-  /** Ataques: a cor escolhida para o cartão (vazia = a de destaque). */
+  /** Magias: a escola (o ícone do cartão) e os números do efeito, no nível do espaço que ela gastaria. */
+  magia?: EfeitoNoCartao;
+  /** Ataques e magias: a cor escolhida para o cartão (vazia = a de destaque). */
   cor?: string;
   /** Regras básicas: o ícone da regra. */
   icone?: string;
+}
+
+export interface EfeitoNoCartao {
+  escola: string;
+  /** 'acerto' (ataque de magia), 'CD' (teste de resistência) ou '' (sem teste). */
+  rotulo: string;
+  /** "+7" ou "15 DES". */
+  valor: string;
+  /** Expressão do dano ou da cura; vazia sem dados. */
+  dano: string;
+  cura: boolean;
+  tipo: string;
+}
+
+/** Os números que o cartão mostra: o teste (ataque ou CD), o dano ou a cura no nível do espaço, e o tipo. */
+export function efeitoNoCartao(p: Personagem, mg: Magia, nivelDoEspaco = mg.nivel): EfeitoNoCartao {
+  let rotulo = '';
+  let valor = '';
+  if (mg.efeito === 'ataque') {
+    const bonus = ataqueDeMagia(p);
+    rotulo = 'acerto';
+    valor = bonus === null ? '—' : formatarBonus(bonus);
+  } else if (mg.efeito === 'resistencia') {
+    const cd = cdDeMagia(p);
+    const atributo = ATRIBUTOS.find((a) => a.id === mg.resistencia)?.abrev ?? '';
+    rotulo = 'CD';
+    valor = `${cd ?? '—'}${atributo ? ' ' + atributo : ''}`;
+  }
+  const cura = mg.efeito === 'cura';
+  return {
+    escola: mg.escola,
+    rotulo,
+    valor,
+    dano: danoDaMagia(p, mg, nivelDoEspaco),
+    cura,
+    tipo: cura ? '' : mg.tipoDano,
+  };
 }
 
 interface Regra {
@@ -183,6 +230,15 @@ export function tiposNoTexto(texto: string): TipoAcao[] {
   return tipos;
 }
 
+/**
+ * O tipo de ação que a magia gasta, pelo tempo de conjuração (vazio vale uma ação, como a maioria). null quando o
+ * tempo é longo (1 minuto, 1 hora) e não cabe num turno.
+ */
+export function tipoDaMagia(mg: Magia): TipoAcao | null {
+  if (!mg.tempo.trim()) return 'acao';
+  return tiposNoTexto(mg.tempo)[0] ?? null;
+}
+
 /** Metros do deslocamento escrito na ficha ("9 m", "9m", "30 pés" → 9). null se não der para ler. */
 export function metrosDeDeslocamento(texto: string): number | null {
   const t = normalizar(texto).replace(',', '.');
@@ -225,9 +281,7 @@ export function opcoesDoTurno(p: Personagem, tipo: TipoAcao): OpcaoDoTurno[] {
   if (tipo === 'acao' || tipo === 'bonus' || tipo === 'reacao') {
     for (const mg of p.magias.conhecidas) {
       if (!mg.nome.trim() || (mg.nivel > 0 && !mg.preparada)) continue;
-      // Tempo vazio: a maioria das magias é de uma ação.
-      const tipos = mg.tempo.trim() ? tiposNoTexto(mg.tempo) : ['acao'];
-      if (!tipos.includes(tipo)) continue;
+      if (tipoDaMagia(mg) !== tipo) continue;
       const nivel = mg.nivel === 0 ? 0 : espacoLivre(p, mg.nivel);
       opcoes.push({
         chave: `magia:${mg.id}`,
@@ -240,6 +294,8 @@ export function opcoesDoTurno(p: Personagem, tipo: TipoAcao): OpcaoDoTurno[] {
               ? `Gasta um espaço de ${nomeDoNivel(nivel)}`
               : nomeDoNivel(mg.nivel),
         ref: mg.id,
+        magia: efeitoNoCartao(p, mg, nivel ?? mg.nivel),
+        cor: corDaMagia(mg.cor, mg.escola),
         nivelDoEspaco: nivel ?? undefined,
         descricao: htmlParaTexto(mg.descricao) ? mg.descricao : undefined,
         indisponivel: mg.nivel > 0 && nivel === null ? 'Sem espaços de magia livres' : undefined,

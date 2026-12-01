@@ -1,48 +1,151 @@
-// Aba Magias: números da conjuração, espaços em gemas (estilo BG3) e magias conhecidas.
-// O painel dos espaços usa o destaque do tema; só as gemas são sempre azuis.
+// Aba Magias como barra de feitiços (estilo BG3): os números da conjuração em etiquetas, uma fileira por nível com
+// as gemas dos espaços e os ícones das magias, e a carta da magia escolhida ao lado.
+// `--cor-mg` é a cor de cada magia: a escolhida no editor (posta no ícone e na carta) ou o destaque do tema. As
+// gemas são sempre azuis, como no BG3.
 
-.conjuracao {
+.magias,
+.efeito-campos,
+.nova-escolha,
+.catalogo {
+  --cor-mg: var(--destaque);
+}
+
+// Topo: etiquetas da conjuração e concentração ---------------------------------------
+
+.conj-topo {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 10px;
 }
 
-.numero-largo {
-  flex: 1 1 220px;
-  .numero-valor {
-    font-size: 22px;
+.conj-chips {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.conj-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1px solid var(--linha-fina);
+  border-radius: 7px;
+  background: var(--campo);
+  font-weight: 800;
+  em {
+    font: 700 12.5px var(--fonte-versalete);
+    font-style: normal;
+    text-transform: lowercase;
+    color: var(--tinta-suave);
+  }
+  strong {
+    font-weight: 800;
+  }
+  input,
+  select {
+    font-weight: 800;
+  }
+  select {
+    width: auto;
+    cursor: pointer;
+  }
+  .ajuste {
+    align-self: center;
+  }
+  &.forte {
+    border-color: var(--cor-mg);
+    font-size: 17px;
+  }
+  &.passou strong {
+    color: var(--perigo);
   }
 }
 
-select.numero-valor {
-  font-size: 22px;
-  text-align-last: center;
-  cursor: pointer;
+.conj-classe input {
+  width: 11ch;
 }
 
-// Espaços de magia ------------------------------------------------------------------
+.conj-rolar {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  &:disabled {
+    cursor: default;
+  }
+}
 
-.espacos-painel {
-  padding: 14px 16px;
+.concentrando {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 5px 4px 10px;
+  border: 1px solid var(--cor-mg);
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--cor-mg) 12%, var(--papel));
+  font-size: 14px;
+  svg {
+    width: 17px;
+    height: 17px;
+    fill: var(--cor-mg);
+    animation: pulso-concentracao 2.4s ease-in-out infinite;
+  }
+  button {
+    padding: 2px 9px;
+    border-radius: 14px;
+    background: var(--campo);
+    font: 700 12.5px var(--fonte-versalete);
+    text-transform: lowercase;
+    color: var(--tinta-suave);
+    &:hover {
+      color: var(--tinta);
+    }
+  }
+}
+
+@keyframes pulso-concentracao {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .concentrando svg {
+    animation: none;
+  }
+}
+
+// Barra e carta lado a lado; a carta desce para baixo da barra em lados estreitos -----
+
+.feiticos {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 290px;
+  gap: 14px;
+  align-items: start;
+}
+
+.barra-feiticos {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
   border: 1px solid var(--linha);
   border-radius: 10px;
-  background: radial-gradient(
-    ellipse at top,
-    color-mix(in srgb, var(--destaque) 12%, var(--painel)),
-    var(--painel) 70%
-  );
+  background: var(--painel);
 }
 
-.espacos-topo {
+.barra-topo {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  margin-bottom: 10px;
   h3 {
     flex: 1;
     margin: 0;
     font-family: var(--fonte-titulo);
-    font-size: 15px;
+    font-size: 19px;
     font-weight: 600;
     color: var(--destaque-texto);
   }
@@ -64,24 +167,70 @@ select.numero-valor {
   }
 }
 
-.espacos-niveis {
+.filtro {
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  cursor: pointer;
+  input {
+    width: auto;
+    accent-color: var(--cor-mg);
+  }
 }
 
-.nivel-espacos {
-  min-width: 66px;
+.preparadas-config {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px dashed var(--linha);
+  border-radius: 8px;
+  font-size: 13.5px;
+  > span {
+    font-weight: 700;
+  }
+  select {
+    width: auto;
+    padding: 2px 6px;
+    border: 1px solid var(--linha);
+    border-radius: 6px;
+    background: var(--papel);
+    cursor: pointer;
+  }
+  small {
+    flex-basis: 100%;
+    color: var(--tinta-suave);
+  }
+}
+
+// Fileiras: numeral e gemas à esquerda, ícones das magias à direita ------------------
+
+.fileira {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+  & + & {
+    border-top: 1px solid var(--linha-fina);
+  }
+  &.esgotado .numeral {
+    opacity: 0.4;
+  }
+}
+
+.fileira-nivel {
+  width: 92px;
+  flex: none;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 7px;
-  padding: 8px 10px;
-  border: 1px solid var(--linha-fina);
-  border-radius: 10px;
-  background: var(--campo);
-  &.esgotado .numeral {
-    opacity: 0.4;
+  gap: 6px;
+  small {
+    font: 700 12px var(--fonte-versalete);
+    text-transform: lowercase;
+    color: var(--tinta-suave);
   }
 }
 
@@ -93,18 +242,20 @@ select.numero-valor {
 }
 
 .gemas {
-  max-width: 124px;
-  min-height: 18px;
+  max-width: 92px;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 8px;
   padding: 2px;
+  &:empty {
+    display: none;
+  }
 }
 
 .gema {
-  width: 14px;
-  height: 14px;
+  width: 13px;
+  height: 13px;
   transform: rotate(45deg);
   border: 1.5px solid var(--linha) !important;
   border-radius: 3px;
@@ -129,12 +280,6 @@ select.numero-valor {
   }
 }
 
-.espacos-contagem {
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--tinta-suave);
-}
-
 .espacos-total {
   width: 46px !important;
   padding: 2px !important;
@@ -146,76 +291,412 @@ select.numero-valor {
   text-align: center;
 }
 
-.espacos-vazio {
-  margin: 0;
-  font-size: 13px;
+.ladrilhos {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ladrilho {
+  width: 72px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  transition:
+    opacity 0.15s,
+    filter 0.15s;
+  &.apagado {
+    opacity: 0.42;
+    filter: saturate(0.3);
+    &:hover,
+    &.aberto {
+      opacity: 0.8;
+    }
+  }
+  &:hover .ladrilho-icone {
+    border-color: var(--cor-mg);
+  }
+  &.aberto .ladrilho-icone {
+    border-color: var(--cor-mg);
+    box-shadow:
+      0 0 0 1px var(--cor-mg),
+      0 0 14px -3px var(--cor-mg);
+  }
+  &:focus-visible {
+    outline: none;
+    .ladrilho-icone {
+      outline: 2px solid var(--cor-mg);
+      outline-offset: 2px;
+    }
+  }
+}
+
+.ladrilho-icone {
+  position: relative;
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid var(--linha);
+  border-radius: 8px;
+  background: var(--campo);
+}
+
+.ladrilho-escola {
+  width: 34px;
+  height: 34px;
+  fill: var(--tinta);
+}
+
+// Símbolo do tipo de ação, nas cores do bloco Seu turno.
+.ladrilho-acao,
+.carta-acao {
+  fill: var(--vida-cheia);
+  &[data-tipo='bonus'] {
+    fill: var(--cor-con);
+  }
+  &[data-tipo='reacao'] {
+    fill: var(--cor-magia);
+  }
+}
+
+.ladrilho-acao {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 12px;
+  height: 12px;
+}
+
+.ladrilho-canto {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--linha);
+  border-radius: 50%;
+  background: var(--papel);
+  svg {
+    width: 12px;
+    height: 12px;
+    fill: var(--cor-mg);
+  }
+  &.ativa {
+    border-color: var(--cor-mg);
+    box-shadow: 0 0 8px -1px var(--cor-mg);
+  }
+}
+
+.ladrilho-nome {
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.ladrilho-novo {
+  width: 34px;
+  opacity: 0.6;
+  .ladrilho-icone {
+    width: 34px;
+    border-style: dashed;
+    background: none;
+    font-size: 22px;
+    color: var(--tinta-suave);
+  }
+  &:hover,
+  &:focus-visible {
+    opacity: 1;
+  }
+}
+
+.barra-vazia {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 20px 10px;
+  text-align: center;
   color: var(--tinta-suave);
+  p {
+    margin: 0;
+  }
   strong {
     color: var(--tinta);
   }
 }
 
-// Magias conhecidas ----------------------------------------------------------------
-
-.conhecidas {
-  min-height: 300px;
+.barra-nota {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--tinta-suave);
 }
 
-.filtro {
+// Carta da magia ------------------------------------------------------------------
+
+.carta-magia {
+  position: sticky;
+  top: 12px;
   display: flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 12px;
-  cursor: pointer;
-  input {
-    width: auto;
-    accent-color: var(--cor-magia);
-  }
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--linha);
+  border-top: 2px solid var(--cor-mg);
+  border-radius: 6px;
+  background: var(--painel);
+  box-shadow: 0 12px 30px -12px rgba(0, 0, 0, 0.5);
 }
 
-.grupo-magias {
-  margin-top: 12px;
+.carta-vazia {
+  margin: 0;
+  padding: 18px 4px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--tinta-suave);
 }
 
-.grupo-magias-titulo {
+.carta-topo {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 0 4px;
-  padding-bottom: 3px;
-  border-bottom: 2px solid var(--cor-magia);
-  color: var(--cor-magia);
-  font-size: 14.5px;
-  font-family: var(--fonte-versalete);
-  text-transform: lowercase;
-  letter-spacing: 0.06em;
-}
-
-.numeral-mini {
-  font-family: var(--fonte-numeral);
-  text-transform: none;
-  font-size: 13px;
-}
-
-.magia-linha {
-  display: grid;
-  grid-template-columns: 34px minmax(0, 1fr) auto;
   align-items: center;
   gap: 10px;
-  margin-bottom: 3px;
-  padding: 6px 8px;
-  border-radius: 8px;
-  opacity: 0.55;
-  transition:
-    opacity 0.15s,
-    background 0.15s;
-  &.preparada {
-    opacity: 1;
-    background: color-mix(in srgb, var(--cor-magia) 8%, transparent);
+}
+
+.carta-escola {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 7px;
+  border-radius: 7px;
+  background: var(--campo);
+  fill: var(--cor-mg);
+}
+
+.carta-titulo {
+  flex: 1;
+  min-width: 0;
+  h4 {
+    margin: 0;
+    font: 600 22px/1.05 var(--fonte-titulo);
+    overflow-wrap: anywhere;
+  }
+  small {
+    color: var(--tinta-suave);
+  }
+}
+
+.carta-tipo {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: 700 12px var(--fonte-versalete);
+  text-transform: lowercase;
+  color: var(--tinta-suave);
+}
+
+.carta-acao {
+  width: 13px;
+  height: 13px;
+}
+
+.carta-fechar {
+  align-self: flex-start;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 5px;
+  color: var(--tinta-suave);
+  svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
   }
   &:hover {
-    opacity: 1;
+    background: var(--campo);
+    color: var(--tinta);
   }
+}
+
+.carta-marcas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.carta-marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px 2px 7px;
+  border-radius: 12px;
+  background: var(--campo);
+  font-size: 12.5px;
+  font-weight: 700;
+  svg {
+    width: 13px;
+    height: 13px;
+    fill: var(--cor-mg);
+  }
+}
+
+.carta-efeito {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.carta-numero {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border: 1px solid var(--linha-fina);
+  border-radius: 7px;
+  background: var(--campo);
+  em {
+    font: 700 12px var(--fonte-versalete);
+    font-style: normal;
+    text-transform: lowercase;
+    color: var(--tinta-suave);
+  }
+  strong {
+    font-size: 16px;
+  }
+  &.rolavel {
+    border-color: var(--cor-mg);
+    &:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--cor-mg) 16%, var(--campo));
+    }
+  }
+  .dado-icone {
+    width: 16px;
+    height: 18px;
+    color: var(--cor-mg);
+  }
+}
+
+.carta-tipo-dano {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px !important;
+  svg {
+    width: 15px;
+    height: 15px;
+    fill: currentColor;
+  }
+}
+
+.carta-nota {
+  flex-basis: 100%;
+  font-size: 12.5px;
+  color: var(--tinta-suave);
+}
+
+.carta-resumo {
+  margin: 0;
+  font-size: 14px;
+}
+
+.carta-dados {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 10px;
+  dt {
+    font: 700 11.5px var(--fonte-versalete);
+    text-transform: lowercase;
+    color: var(--tinta-suave);
+  }
+  dd {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+  }
+}
+
+.carta-conjurar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  > span:first-child {
+    font: 700 12.5px var(--fonte-versalete);
+    text-transform: lowercase;
+    color: var(--tinta-suave);
+  }
+}
+
+.botao-nivel {
+  min-width: 34px;
+  height: 28px;
+  padding: 0 8px !important;
+  border: 1px solid var(--cor-mg) !important;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--cor-mg) 12%, var(--papel)) !important;
+  color: var(--tinta) !important;
+  font-family: var(--fonte-numeral) !important;
+  font-size: 13px !important;
+  font-weight: 700;
+  &.escolhido {
+    box-shadow: inset 0 0 0 1px var(--cor-mg);
+  }
+  &:hover:not(:disabled) {
+    background: var(--cor-mg) !important;
+    color: var(--papel) !important;
+  }
+  &:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+  &.truque {
+    font-family: var(--fonte-versalete) !important;
+    font-size: 13.5px !important;
+    text-transform: lowercase;
+  }
+}
+
+.sem-espaco {
+  font-size: 12.5px;
+  font-style: italic;
+  color: var(--tinta-suave);
+}
+
+.carta-rodape {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--linha-fina);
+  .botao-texto {
+    padding: 2px 0;
+    font: 700 13.5px var(--fonte-versalete);
+    text-transform: lowercase;
+  }
+}
+
+.carta-preparada {
+  margin-right: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 700 13.5px var(--fonte-versalete);
+  text-transform: lowercase;
+  color: var(--tinta-suave);
+  cursor: pointer;
 }
 
 .interruptor {
@@ -238,114 +719,14 @@ select.numero-valor {
     transition: transform 0.15s;
   }
   &[aria-checked='true'] {
-    background: var(--cor-magia) !important;
+    background: var(--cor-mg) !important;
     &::after {
       transform: translateX(14px);
     }
   }
 }
 
-.magia-info {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  cursor: pointer;
-  &:hover .magia-nome {
-    color: var(--cor-magia);
-  }
-  &:focus-visible {
-    outline: 2px solid var(--cor-magia);
-    border-radius: 4px;
-  }
-}
-
-.magia-nome {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 5px;
-  font-size: 13.5px;
-  font-weight: 700;
-}
-
-.marcador {
-  width: 16px;
-  height: 16px;
-  display: inline-grid;
-  place-items: center;
-  border: 1px solid var(--linha-fina);
-  border-radius: 4px;
-  background: var(--campo);
-  font-size: 10px;
-  font-weight: 700;
-}
-
-.magia-escola {
-  font-size: 11px;
-  font-weight: 400;
-  color: var(--tinta-suave);
-}
-
-.magia-resumo {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-size: 11.5px;
-  color: var(--tinta-suave);
-}
-
-.conjurar {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 4px;
-}
-
-.botao-nivel {
-  min-width: 30px;
-  height: 26px;
-  padding: 0 6px !important;
-  border: 1px solid var(--destaque) !important;
-  border-radius: 6px;
-  background: var(--campo) !important;
-  color: var(--destaque-texto) !important;
-  font-family: var(--fonte-numeral) !important;
-  font-size: 12px !important;
-  font-weight: 700;
-  &:hover:not(:disabled) {
-    background: var(--destaque) !important;
-    color: var(--sobre-destaque) !important;
-  }
-  &:disabled {
-    opacity: 0.35;
-    cursor: not-allowed;
-  }
-  &.truque {
-    font-family: var(--fonte-versalete) !important;
-    font-size: 13.5px !important;
-    font-family: var(--fonte-versalete);
-    text-transform: lowercase;
-  }
-}
-
-.sem-espaco {
-  font-size: 11px;
-  font-style: italic;
-  color: var(--tinta-suave);
-}
-
-.conhecidas-vazio {
-  padding: 26px 10px;
-  text-align: center;
-  color: var(--tinta-suave);
-}
-
-.botao-conjurar {
-  border-color: var(--cor-magia);
-  color: var(--cor-magia);
-}
+// Janela da magia: leitura e edição ------------------------------------------------
 
 .magia-dados {
   display: grid;
@@ -370,15 +751,466 @@ select.numero-valor {
   }
 }
 
-@media (max-width: 860px) {
-  .magia-linha {
-    grid-template-columns: 34px minmax(0, 1fr);
+.efeito-campos {
+  gap: 8px !important;
+}
+
+.efeito-linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  select {
+    width: auto !important;
   }
-  .conjurar {
-    grid-column: 2;
-    justify-content: flex-start;
+  .seletor-dano,
+  .seletor-tipo-dano {
+    position: relative;
+    flex: 0 1 180px;
+    padding: 6px 9px;
+    border: 1px solid var(--linha-fina);
+    border-radius: 7px;
+    background: var(--campo);
+  }
+}
+
+// A janela fica fora do reset de botões da ficha: os seletores de dano precisam do mesmo ponto de partida.
+:where(.efeito-linha) :where(button) {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.efeito-rotulo {
+  min-width: 70px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--tinta-suave);
+}
+
+.efeito-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  cursor: pointer;
+  input {
+    width: 16px;
+  }
+}
+
+@container (max-width: 640px) {
+  .feiticos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  // Sem lado para a carta, ela vem antes da barra, logo abaixo das etiquetas.
+  .carta-magia {
+    position: static;
+    order: -1;
+  }
+  .feiticos:not(.com-carta) .carta-magia {
+    display: none;
+  }
+  .fileira {
+    align-items: flex-start;
+  }
+  .fileira-nivel {
+    width: 64px;
   }
   .magia-dados {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+// Adicionar magia: as duas opções e o catálogo do livro ---------------------------
+// A janela fica no fim do <body>, fora do reset de campos e botões da ficha.
+
+:where(.nova-escolha, .catalogo) :where(button) {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.nova-escolha {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  padding: 6px 0;
+}
+
+.nova-opcao {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 26px 18px !important;
+  border: 1px solid var(--linha) !important;
+  border-top: 2px solid var(--cor-mg) !important;
+  border-radius: 8px;
+  background: var(--painel) !important;
+  text-align: center;
+  transition:
+    background 0.15s,
+    box-shadow 0.15s;
+  svg {
+    width: 46px;
+    height: 46px;
+    fill: var(--cor-mg);
+  }
+  strong {
+    font: 600 23px/1.1 var(--fonte-titulo);
+  }
+  span {
+    font-size: 14px;
+    color: var(--tinta-suave);
+  }
+  &:hover,
+  &:focus-visible {
+    background: color-mix(in srgb, var(--cor-mg) 10%, var(--painel)) !important;
+    box-shadow: 0 0 0 1px var(--cor-mg);
+    outline: none;
+  }
+}
+
+// O catálogo ocupa a janela ampla: filtros no alto, a mesa de cartas e a carta escolhida aberta à direita.
+.catalogo {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  container-type: inline-size;
+}
+
+.catalogo-filtros {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 18px;
+  border-bottom: 1px solid var(--linha-fina);
+  input,
+  select {
+    padding: 7px 10px;
+    border: 1px solid var(--linha-fina);
+    border-radius: 7px;
+    background: var(--campo);
+    color: var(--tinta);
+    font: inherit;
+    &:focus {
+      outline: none;
+      border-color: var(--destaque-3);
+    }
+  }
+  select {
+    cursor: pointer;
+  }
+}
+
+.catalogo-pesquisa {
+  margin-left: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.catalogo-busca {
+  width: 280px;
+  max-width: 100%;
+}
+
+.catalogo-sep {
+  width: 1px;
+  height: 22px;
+  margin: 0 6px;
+  background: var(--linha-fina);
+}
+
+// Filtros em etiquetas: nível, origem e, com eles marcados, os grupos (escola, classe, raça) com a sua cor.
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px !important;
+  border: 1px solid var(--linha-fina) !important;
+  border-radius: 999px;
+  color: var(--tinta-suave);
+  font: 700 13px var(--fonte-versalete) !important;
+  text-transform: lowercase;
+  white-space: nowrap;
+  &.romano {
+    min-width: 38px;
+    justify-content: center;
+    font: 700 14px var(--fonte-numeral) !important;
+    text-transform: none;
+  }
+  &[aria-pressed='true'] {
+    border-color: var(--destaque-3) !important;
+    background: color-mix(in srgb, var(--destaque-3) 18%, transparent) !important;
+    color: var(--destaque-3-texto);
+  }
+}
+
+.chip-ponto {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--cor-item);
+}
+
+.catalogo-corpo {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.catalogo-mesa {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 20px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 18px;
+  align-content: start;
+  background: var(--mesa);
+}
+
+// Cada item é uma carta com a cor dele (escola, classe ou raça) no selo, na faixa do alto e na moldura.
+.carta-cat {
+  position: relative;
+  aspect-ratio: 5 / 7;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 22px 12px 12px !important;
+  border: 1px solid var(--linha) !important;
+  border-radius: 8px;
+  background: var(--papel) !important;
+  text-align: center;
+  transition: transform 0.15s;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 5px;
+    border: 1px solid color-mix(in srgb, var(--cor-item) 45%, transparent);
+    border-radius: 4px;
+    pointer-events: none;
+  }
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    border-radius: 8px 8px 0 0;
+    background: var(--cor-item);
+  }
+  &:hover {
+    transform: translateY(-3px);
+  }
+  &[aria-pressed='true'] {
+    border-color: var(--cor-item) !important;
+    box-shadow:
+      0 0 0 1px var(--cor-item),
+      0 16px 30px -18px var(--cor-item);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--cor-item);
+    outline-offset: 2px;
+  }
+}
+
+.selo-cat {
+  flex: none;
+  width: 68px;
+  height: 68px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--cor-item);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--cor-item) 14%, var(--painel));
+  svg {
+    width: 40px;
+    height: 40px;
+    fill: var(--cor-item);
+  }
+}
+
+.carta-cat-nome {
+  font: 600 19px/1.05 var(--fonte-titulo);
+}
+
+.carta-cat-grupo {
+  font: italic 13px var(--fonte-texto);
+  color: var(--cor-item);
+}
+
+.carta-cat-resumo {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 12.5px;
+  line-height: 1.3;
+  color: var(--tinta-suave);
+}
+
+.carta-cat-base {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 18px;
+  font-size: 12px;
+  font-weight: 700;
+  .acao-cat {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.acao-cat {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  fill: var(--vida-cheia);
+  &[data-tipo='bonus'] {
+    fill: var(--cor-con);
+  }
+  &[data-tipo='reacao'] {
+    fill: var(--cor-magia);
+  }
+}
+
+.catalogo-selo {
+  padding: 1px 7px;
+  border-radius: 10px;
+  background: var(--destaque-3);
+  color: var(--mesa);
+  font: 700 11.5px var(--fonte-versalete);
+  text-transform: lowercase;
+}
+
+.catalogo-vazio {
+  grid-column: 1 / -1;
+  padding: 30px 8px;
+  text-align: center;
+  color: var(--tinta-suave);
+}
+
+// A carta escolhida, aberta à direita.
+.catalogo-lado {
+  flex: none;
+  width: 380px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 22px 24px;
+  border-left: 1px solid var(--linha);
+  h4 {
+    margin: 0;
+    font: 600 32px/1 var(--fonte-titulo);
+    color: var(--tinta);
+  }
+  .texto-rico {
+    font-size: 14.5px;
+  }
+}
+
+.catalogo-lado-sub {
+  font: italic 14px var(--fonte-texto);
+  color: var(--cor-item);
+}
+
+.catalogo-efeito {
+  margin: 0;
+  padding: 8px 12px;
+  border-left: 3px solid var(--cor-item);
+  background: var(--painel);
+  font-weight: 700;
+}
+
+.catalogo-dados {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 14px;
+  dt {
+    font: 700 12px var(--fonte-versalete);
+    text-transform: lowercase;
+    color: var(--tinta-suave);
+  }
+  dd {
+    margin: 0;
+    font-weight: 700;
+  }
+}
+
+.catalogo-pe {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--linha-fina);
+  span {
+    flex: 1;
+    font: 700 12.5px var(--fonte-versalete);
+    text-transform: lowercase;
+    color: var(--tinta-suave);
+  }
+}
+
+.catalogo-voltar {
+  display: none;
+  align-self: flex-start;
+  font: 700 13px var(--fonte-versalete);
+  text-transform: lowercase;
+  color: var(--tinta-suave);
+}
+
+// Estreito: a mesa ocupa tudo; a carta escolhida aparece no lugar dela, com "← cartas".
+@container (max-width: 760px) {
+  .catalogo-pesquisa {
+    margin-left: 0;
+    width: 100%;
+  }
+  .catalogo-busca {
+    flex: 1;
+  }
+  .catalogo-mesa {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    padding: 14px;
+    gap: 12px;
+  }
+  .catalogo-lado {
+    width: auto;
+    flex: 1;
+    border-left: 0;
+  }
+  .catalogo-corpo.com-previa .catalogo-mesa,
+  .catalogo-corpo:not(.com-previa) .catalogo-lado {
+    display: none;
+  }
+  .catalogo-voltar {
+    display: block;
+  }
+}
+
+@media (max-width: 560px) {
+  .nova-escolha {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

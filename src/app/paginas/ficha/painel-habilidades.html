@@ -44,9 +44,21 @@
         }
       </div>
     }
-    <button type="button" class="carta-nova" (click)="nova('classe')">+ Nova habilidade</button>
+    <button type="button" class="carta-nova" (click)="adicionando.set(true)">
+      + Nova habilidade
+    </button>
   </div>
 </div>
+
+@if (adicionando()) {
+  <app-escolher-habilidade
+    [gruposDaFicha]="gruposDaFicha()"
+    [conhecidas]="doCatalogo()"
+    (criar)="criarEmBranco()"
+    (escolher)="escolherDoLivro($event)"
+    (fechar)="adicionando.set(false)"
+  />
+}
 
 @if (aberta(); as h) {
   <app-modal [titulo]="h.nome || 'Nova habilidade'" [largo]="true" (fechar)="fechar()">

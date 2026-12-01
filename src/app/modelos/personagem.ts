@@ -40,6 +40,8 @@ export interface Habilidade {
   icone: string;
   /** Cor escolhida (id de CORES_DAS_ROLAGENS); '' = a cor da origem. */
   cor: string;
+  /** Id da habilidade no catálogo do livro de onde ela veio; '' = escrita pela pessoa. */
+  catalogo: string;
 }
 
 export interface Magia {
@@ -58,7 +60,29 @@ export interface Magia {
   /** HTML do editor. */
   descricao: string;
   preparada: boolean;
+  /** Como a magia acerta: ataque de magia, teste de resistência do alvo, dano sem teste, cura ou '' (sem números). */
+  efeito: EfeitoDeMagia;
+  /** Atributo do teste de resistência (quando `efeito` é 'resistencia'). */
+  resistencia: Atributo | '';
+  /** Quem passa no teste de resistência sofre metade do dano. */
+  metade: boolean;
+  /** Dados do dano ou da cura no nível da magia (ex.: `8d6`). */
+  dano: string;
+  tipoDano: string;
+  /**
+   * Dados a mais: por nível de espaço acima do da magia; nos truques, a cada patamar de nível do personagem
+   * (5, 11 e 17).
+   */
+  danoPorNivel: string;
+  /** Soma o modificador da habilidade de conjuração ao dano ou à cura. */
+  somarMod: boolean;
+  /** Id da magia no catálogo do livro de onde ela veio; '' = escrita pela pessoa. */
+  catalogo: string;
+  /** Cor do ícone e da carta (um id de CORES_DAS_ROLAGENS); vazia = a cor de destaque do tema. */
+  cor: string;
 }
+
+export type EfeitoDeMagia = '' | 'ataque' | 'resistencia' | 'dano' | 'cura';
 
 export interface EspacoMagia {
   total: number | null;
@@ -168,6 +192,12 @@ export interface Personagem {
     /** Índice 0 = espaços de 1º nível; sempre 9 posições. */
     espacos: EspacoMagia[];
     conhecidas: Magia[];
+    /** Id da magia em que o personagem está concentrado; '' = nenhuma. */
+    concentrando: string;
+    /** Limite de magias preparadas escrito à mão (quando `preparadasRegra` é ''); null = sem limite. */
+    preparadasMax: number | null;
+    /** De onde vem o limite de preparadas: '' = escrito; ou uma regra (ver regras/magias.ts). */
+    preparadasRegra: string;
   };
 }
 
@@ -217,6 +247,7 @@ export function habilidadeVazia(origem: OrigemHabilidade = 'classe'): Habilidade
     recarga: '',
     icone: '',
     cor: '',
+    catalogo: '',
   };
 }
 
@@ -235,6 +266,15 @@ export function magiaVazia(nivel = 1): Magia {
     resumo: '',
     descricao: '',
     preparada: true,
+    efeito: '',
+    resistencia: '',
+    metade: false,
+    dano: '',
+    tipoDano: '',
+    danoPorNivel: '',
+    somarMod: false,
+    catalogo: '',
+    cor: '',
   };
 }
 
@@ -329,6 +369,9 @@ export function personagemVazio(): Personagem {
       ajusteAtaque: 0,
       espacos: espacosVazios(),
       conhecidas: [],
+      concentrando: '',
+      preparadasMax: null,
+      preparadasRegra: '',
     },
   };
 }
@@ -448,8 +491,10 @@ export function normalizarPersonagem(dado: unknown): Personagem {
   p.magias.conhecidas = p.magias.conhecidas.map((m) => {
     const magia = mesclarComId(magiaVazia(), m);
     magia.nivel = Math.min(9, Math.max(0, Math.floor(magia.nivel)));
+    if (!['', 'ataque', 'resistencia', 'dano', 'cura'].includes(magia.efeito)) magia.efeito = '';
     return magia;
   });
+  if (!p.magias.conhecidas.some((m) => m.id === p.magias.concentrando)) p.magias.concentrando = '';
 
   const espacos = espacosVazios();
   for (let i = 0; i < 9; i++) espacos[i] = mesclar(espacos[i], p.magias.espacos[i]);

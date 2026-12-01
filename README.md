@@ -34,21 +34,51 @@ própria ficha, que aparece assim que o mestre põe a ficha na mesa. A chamada c
   onde está o cursor, e o texto no editor é igual ao da leitura).
   Os usos podem ser um número escrito ou uma regra que acompanha a ficha: bônus de proficiência, nível, metade do nível ou o
   modificador de um atributo (mínimo 1).
+  **"+ Nova habilidade"** pergunta antes: **Escolher habilidade existente** abre o catálogo do SRD 5.1 (248 recursos de
+  classe e de subclasse, traços de raça, talento e antecedente, com usos e descanso já preenchidos),
+  numa janela quase do tamanho da tela, como uma mesa de cartas: cada habilidade é uma carta na cor da classe ou raça, e a
+  escolhida abre inteira à direita. Filtros: origem (raça, classe, talentos, antecedentes; com raça ou classe marcada,
+  aparecem as raças ou classes, cada uma com a sua cor), subclasse, busca em português ou inglês e "Da ficha", que já abre
+  só com o que vale para a classe e a raça escritas no cabeçalho. A habilidade entra na ficha com a cor da classe ou raça.
+  **Criar nova habilidade** abre o editor em branco.
 - **Vida** com o número grande e, embaixo, um medidor que se enche da cor do estado (verde, âmbar, vermelho), com os PV
   temporários numa camada listrada amarela logo depois da vida, que o dano gasta primeiro (a escala cresce para caber os dois;
   o campo deles fica anotado de lado, junto do número, com um coraçãozinho amarelo e "temp"; com temporários,
   o número grande mostra a vida mais eles, em amarelo, e clicar nele edita a vida); botões de Dano e Cura (o dano sai primeiro dos temporários).
   **Descanso curto e longo** recuperam usos de habilidades, espaços de magia e PV.
-- **Magias:** espaços em gemas (estilo BG3) e lista de magias conhecidas com interruptor de preparada; conjurar gasta o espaço do
-  nível escolhido.
-- **Temas**, em duas guias no botão Tema:
-  - *Padrões:* Preto e vermelho (padrão), Claro (pergaminho com dourado, sem nenhum branco nem tom perto dele), Preto e
+- **Magias**, numa barra de feitiços no estilo do BG3:
+  - No alto, uma linha de etiquetas: classe, habilidade de conjuração, CD, ataque de magia (clicar rola) e preparadas
+    (por exemplo "8 / 9"; o limite é escrito em Configurar ou segue uma regra: nível + modificador, ou metade do nível +
+    modificador).
+  - Cada nível é uma fileira com o numeral, as gemas dos espaços e os ícones das magias: o desenho da escola, o símbolo da
+    ação no canto (círculo, triângulo ou raio, tirado do tempo de conjuração) e o orbe de concentração. As não preparadas
+    ficam apagadas; o botão direito prepara ou tira. O "+" de cada fileira adiciona uma magia daquele nível.
+  - **Adicionar** (o "+ Magia" do topo ou o "+" de uma fileira) pergunta antes: **Escolher magia existente** abre as 319
+    magias do SRD 5.1 (a parte do livro de regras de uso livre) numa janela quase do tamanho da tela, como uma mesa de
+    cartas na cor da escola de cada magia, com o símbolo da ação no pé; a escolhida abre inteira à direita. Filtros: nível
+    (com um nível marcado, aparecem as escolas que têm magia nele), classe e busca em português ou inglês (já abre filtrado
+    pela classe da ficha e pelo nível da fileira). A magia entra com descrição, dano, teste e aumento por nível preenchidos;
+    **Criar nova magia** abre o editor em branco. A cópia na ficha pode ser editada à vontade.
+  - Clicar num ícone abre a carta da magia ao lado: o efeito (acerto, que rola, ou CD e atributo do teste), o dano ou a cura
+    com o tipo (clicar rola, já com os dados a mais do espaço usado e o modificador, se a magia o soma), o alcance, os
+    componentes, a duração e os botões de conjurar por nível. Um 20 natural no acerto deixa o dano da magia crítico.
+  - O efeito tem campos próprios no editor: ataque, resistência ou cura, os dados, o tipo e os dados a mais por nível acima
+    (nos truques, nos níveis 5, 11 e 17).
+  - **Concentração:** conjurar uma magia de concentração mostra "Concentrando em …" no alto, com "encerrar"; conjurar outra
+    troca a anterior, e o descanso longo encerra.
+  - A cor de cada magia (ícone, carta e cartão do turno) se escolhe no editor, como nas habilidades; sem escolha, vale a
+    cor da escola (Abjuração azul, Adivinhação dourado, Conjuração laranja, Encantamento rosa, Evocação vermelho, Ilusão
+    roxo, Necromancia cinza, Transmutação verde; `regras/cores-padrao.ts`), no tom de cada tema.
+  - Os cartões de magia do "Seu turno" usam o ícone da escola e mostram os mesmos números.
+- **Temas**, em duas guias no botão Tema (cada um com uma terceira cor, `--destaque-3`, que dá outro tom aos catálogos):
+  - _Padrões:_ Preto e vermelho (padrão), Claro (pergaminho com dourado, sem nenhum branco nem tom perto dele), Preto e
     branco e Baldur's Gate (quase preto marrom com ouro velho, como as fichas do BG3).
-  - *Ancestralidade:* Paladino Infernal (cinza prateado claro com vermelho e dourado), Prodígio Mágico (marrom escuro com dois
+  - _Ancestralidade:_ Paladino Infernal (cinza prateado claro com vermelho e dourado), Prodígio Mágico (marrom escuro com dois
     azuis), Lagarto Curioso (preto levemente avermelhado com vermelho vivo e amarelo) e Inseto Oculto (bege escuro e
     apagado com roxo e verde).
 
   Em todos, cada atributo tem a sua cor (vermelho, verde, laranja, azul, violeta e rosa).
+
 - **Abas lado a lado:** arraste uma aba para a direita (ou use o botão de dividir, no fim da barra de abas, que também
   junta de novo) para ver duas ao mesmo tempo, como Combate e Habilidades. Cada lado se ajusta à própria largura, e o arranjo fica guardado no
   navegador. Em tela estreita fica uma aba só.
@@ -149,15 +179,15 @@ O site usa base relativa (`<base href="./">`) e rotas com `#`, então funciona e
 
 ## Como o código está organizado
 
-| Pasta | O que tem |
-|---|---|
-| `src/app/regras/` | Lógica pura e testada: atributos e perícias (`atributos.ts`), cálculos (`calculos.ts`), dados (`dados.ts`). |
-| `src/app/modelos/personagem.ts` | O formato da ficha, a ficha vazia e `normalizarPersonagem`, que completa dados antigos ou importados. |
-| `src/app/regras/links.ts`, `mesclar.ts` | Links de ficha e de mesa; a mescla campo a campo das edições simultâneas. |
-| `src/app/servicos/` | `FichasService` (onde as fichas ficam guardadas), `RolagensService`, `MesasService`, `NuvemService` (o único que fala com o Firestore), `ChamadaService` (as câmeras, WebRTC), `TemaService` e `EstadoFicha` (a ficha aberta, o salvamento automático e a sincronia ao vivo). |
-| `src/app/paginas/` | `inicio` (mestre ou jogador), `lista` (personagens do jogador), `mestre/` (mesas e a mesa aberta) e a ficha: `cabecalho`, `atributos`, `pericias`, `sentidos`, as abas (`aba-*`, `painel-habilidades`) e o painel de rolagens. |
-| `src/app/componentes/` | Barra do site, seletor de tema, modal, editor de texto rico, o item de rolagem (usado no painel e na mesa) e as câmeras. |
-| `src/styles/` | Todo o visual. As cores ficam só em `_tema.scss`, como variáveis; cada tema troca os valores. |
+| Pasta                                   | O que tem                                                                                                                                                                                                                                                                     |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/app/regras/`                       | Lógica pura e testada: atributos e perícias (`atributos.ts`), cálculos (`calculos.ts`), dados (`dados.ts`).                                                                                                                                                                   |
+| `src/app/modelos/personagem.ts`         | O formato da ficha, a ficha vazia e `normalizarPersonagem`, que completa dados antigos ou importados.                                                                                                                                                                         |
+| `src/app/regras/links.ts`, `mesclar.ts` | Links de ficha e de mesa; a mescla campo a campo das edições simultâneas.                                                                                                                                                                                                     |
+| `src/app/servicos/`                     | `FichasService` (onde as fichas ficam guardadas), `RolagensService`, `MesasService`, `NuvemService` (o único que fala com o Firestore), `ChamadaService` (as câmeras, WebRTC), `TemaService` e `EstadoFicha` (a ficha aberta, o salvamento automático e a sincronia ao vivo). |
+| `src/app/paginas/`                      | `inicio` (mestre ou jogador), `lista` (personagens do jogador), `mestre/` (mesas e a mesa aberta) e a ficha: `cabecalho`, `atributos`, `pericias`, `sentidos`, as abas (`aba-*`, `painel-habilidades`) e o painel de rolagens.                                                |
+| `src/app/componentes/`                  | Barra do site, seletor de tema, modal, editor de texto rico, o item de rolagem (usado no painel e na mesa) e as câmeras.                                                                                                                                                      |
+| `src/styles/`                           | Todo o visual. As cores ficam só em `_tema.scss`, como variáveis; cada tema troca os valores.                                                                                                                                                                                 |
 
 Regras para quem for mexer:
 
@@ -178,5 +208,13 @@ Regras para quem for mexer:
 ## Créditos
 
 - Símbolos dos tipos de dano: [game-icons.net](https://game-icons.net) (Lorc, Delapouite e outros), licença
-  [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Os desenhos usados estão em `src/app/componentes/icones-dano.ts`.
+  [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Os desenhos usados estão em `src/app/componentes/icones-dano.ts`
+  (e os das escolas de magia em `icones-magias.ts`).
 - Dados em 2D (d4 a d20): portados do Overlay Dinâmico de Lives.
+- Catálogos de magias e habilidades (`src/app/regras/catalogo-*-dados.ts`): o texto vem do
+  [System Reference Document 5.1](https://dnd.wizards.com/resources/systems-reference-document) da Wizards of the Coast LLC,
+  licenciado sob a [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/legalcode), traduzido
+  para o português e com as medidas em metros; os dados de partida vieram do projeto
+  [5e-database](https://github.com/5e-bits/5e-database) (MIT). O crédito também aparece no rodapé da página inicial. O
+  resto do Livro do Jogador não é de uso livre e não entra no catálogo. Os nomes seguem a edição em português quando
+  conhecidos; alguns podem diferir do livro.
