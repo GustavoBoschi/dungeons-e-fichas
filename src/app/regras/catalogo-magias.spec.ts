@@ -2,13 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ICONES_DE_DANO } from '../componentes/icones-dano';
 import { normalizarPersonagem, personagemVazio } from '../modelos/personagem';
 import { ATRIBUTOS } from './atributos';
-import {
-  classeDaFicha,
-  CLASSES_COM_MAGIA,
-  filtrarMagias,
-  MagiaDoLivro,
-  magiaDoCatalogo,
-} from './catalogo-magias';
+import { CLASSES_COM_MAGIA, filtrarMagias, MagiaDoLivro, magiaDoCatalogo } from './catalogo-magias';
 import { MAGIAS_DO_LIVRO } from './catalogo-magias-dados';
 import { interpretar } from './dados';
 import { danoDaMagia, ESCOLAS } from './magias';
@@ -75,12 +69,6 @@ describe('busca no catálogo', () => {
     expect(ids(filtrarMagias(lista, { ...tudo, nivel: 0 }))).toEqual(['fire-bolt']);
     expect(ids(filtrarMagias(lista, { ...tudo, classe: 'Patrulheiro' }))).toEqual(['hunters-mark']);
     expect(ids(filtrarMagias(lista, { ...tudo, escola: 'Adivinhação' }))).toEqual(['hunters-mark']);
-  });
-
-  it('acha a classe com magias no texto da ficha', () => {
-    expect(classeDaFicha('Clerigo da Vida')).toBe('Clérigo');
-    expect(classeDaFicha('Guerreiro / Mago')).toBe('Mago');
-    expect(classeDaFicha('Guerreiro')).toBe('');
   });
 
   it('a cópia para a ficha leva os números e guarda de onde veio', () => {

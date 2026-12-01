@@ -1,0 +1,352 @@
+// Inventário como lista de aventureiro: moedas e carga no alto, a linha de adicionar, os itens por categoria e a
+// janela de um item.
+// Cada item tem a cor da categoria (--cor-item) no ícone e numa faixa à esquerda.
+
+.inv-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  padding: 12px 14px;
+  border: 1px solid var(--linha-fina);
+  border-top: 3px solid var(--destaque-3);
+  border-radius: 10px;
+  background: var(--papel);
+}
+
+.inv-moedas {
+  flex: 1 1 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.inv-moeda {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px 3px 4px;
+  border: 1px solid var(--linha-fina);
+  border-radius: 999px;
+  background: var(--campo);
+  i {
+    width: 22px;
+    height: 22px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.45), transparent 55%),
+      var(--cor-moeda);
+    box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.22);
+    color: #2a2116;
+    font: 800 10px var(--fonte-versalete);
+    font-style: normal;
+  }
+  input {
+    width: 46px;
+    text-align: right;
+    font-weight: 800;
+  }
+  &[data-moeda='pc'] {
+    --cor-moeda: #b87333;
+  }
+  &[data-moeda='pp'] {
+    --cor-moeda: #b8bcc6;
+  }
+  &[data-moeda='pe'] {
+    --cor-moeda: #cdbf7d;
+  }
+  &[data-moeda='po'] {
+    --cor-moeda: #e2b33c;
+  }
+  &[data-moeda='pl'] {
+    --cor-moeda: #dfe3ea;
+  }
+}
+
+.inv-total {
+  margin-left: 4px;
+  font: 700 13px var(--fonte-versalete);
+  text-transform: lowercase;
+  color: var(--tinta-suave);
+  b {
+    font: 800 15px var(--fonte-texto);
+    text-transform: none;
+    color: var(--tinta);
+  }
+}
+
+.inv-carga {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  > span:first-child {
+    font: 700 13px var(--fonte-versalete);
+    text-transform: lowercase;
+    color: var(--tinta-suave);
+  }
+  &.pesado {
+    color: var(--vida-critica);
+    .inv-carga-barra i {
+      background: var(--vida-critica);
+    }
+  }
+}
+
+.inv-carga-barra {
+  width: 160px;
+  height: 9px;
+  overflow: hidden;
+  border: 1px solid var(--linha);
+  border-radius: 5px;
+  background: var(--campo);
+  i {
+    display: block;
+    height: 100%;
+    background: var(--vida-cheia);
+  }
+}
+
+.inv-cabeca {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  h3 {
+    margin: 0;
+    font: 600 22px var(--fonte-titulo);
+  }
+  small {
+    color: var(--tinta-suave);
+    font: 700 13px var(--fonte-versalete);
+    text-transform: lowercase;
+  }
+  .botao {
+    margin-left: auto;
+  }
+}
+
+.inv-lista {
+  border: 1px solid var(--linha-fina);
+  border-radius: 10px;
+  background: var(--papel);
+  overflow: clip;
+}
+
+// O título de cada categoria fica fixo no alto enquanto a lista rola.
+.inv-categoria {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 9px 16px 7px;
+  border-bottom: 1px solid var(--linha-fina);
+  background: var(--painel);
+  font: 600 19px var(--fonte-titulo);
+  small {
+    margin-left: auto;
+    font: 700 12.5px var(--fonte-versalete);
+    text-transform: lowercase;
+    color: var(--tinta-suave);
+  }
+}
+
+.inv-ponto {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--cor-item);
+}
+
+.inv-itens {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.inv-linha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 76px 92px;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 16px 6px 10px;
+  border-bottom: 1px solid var(--linha-fina);
+  background: var(--papel);
+  &:hover {
+    background: var(--campo);
+  }
+  &.zerado {
+    opacity: 0.5;
+  }
+}
+
+.inv-abrir {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 4px;
+  text-align: left;
+  svg {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    fill: var(--cor-item);
+  }
+}
+
+.inv-peso {
+  font-size: 13.5px;
+  text-align: right;
+  color: var(--tinta-suave);
+}
+
+.inv-vestir {
+  justify-self: start;
+  padding: 3px 10px !important;
+  border: 1px solid var(--linha-fina) !important;
+  border-radius: 999px;
+  font: 700 12px var(--fonte-versalete) !important;
+  text-transform: lowercase;
+  color: var(--tinta-suave);
+  cursor: pointer;
+  &[aria-pressed='true'] {
+    border-color: var(--destaque-3) !important;
+    background: color-mix(in srgb, var(--destaque-3) 16%, transparent) !important;
+    color: var(--destaque-3-texto);
+  }
+}
+
+.inv-vazio {
+  margin: 0;
+  padding: 26px 16px;
+  text-align: center;
+  color: var(--tinta-suave);
+}
+
+.inv-notas textarea {
+  min-height: 110px;
+}
+
+.inv-notas-rotulo {
+  display: block;
+  margin: 10px 0 4px;
+  font: 700 12.5px var(--fonte-versalete);
+  text-transform: lowercase;
+  color: var(--tinta-suave);
+}
+
+@container (max-width: 560px) {
+  .inv-linha {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .inv-peso,
+  .inv-linha > :last-child {
+    display: none;
+  }
+}
+
+.item-textos {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  b {
+    font-size: 14px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  small {
+    font-size: 12px;
+    color: var(--tinta-suave);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.item-qtd {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--linha-fina);
+  border-radius: 7px;
+  button {
+    width: 24px;
+    height: 24px;
+    color: var(--tinta-suave);
+    &:hover {
+      color: var(--tinta);
+    }
+  }
+  span {
+    min-width: 26px;
+    text-align: center;
+    font-weight: 800;
+    font-size: 13.5px;
+  }
+}
+
+// Janela do item.
+.item-cabeca {
+  flex-direction: row !important;
+  align-items: flex-end;
+  gap: 14px !important;
+}
+
+.item-selo {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--cor-item);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--cor-item) 14%, var(--painel));
+  cursor: pointer;
+  svg {
+    width: 38px;
+    height: 38px;
+    fill: var(--cor-item);
+  }
+}
+
+.item-nome {
+  flex: 1;
+}
+
+.item-categorias {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.item-categoria {
+  padding: 5px 12px;
+  border: 1px solid var(--linha-fina);
+  border-radius: 999px;
+  background: none;
+  color: var(--tinta);
+  font: inherit;
+  font-weight: 700;
+  font-size: 13.5px;
+  cursor: pointer;
+  &::before {
+    content: '';
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    margin-right: 6px;
+    border-radius: 50%;
+    background: var(--cor-item);
+  }
+  &[aria-checked='true'] {
+    border-color: var(--cor-item);
+    background: color-mix(in srgb, var(--cor-item) 16%, transparent);
+  }
+}

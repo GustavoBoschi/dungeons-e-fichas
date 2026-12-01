@@ -17,8 +17,8 @@ import { tiposNoTexto } from '../../regras/turno';
 
 /**
  * Adicionar magia: primeiro a escolha entre pegar uma do livro ou criar uma em branco. O livro é uma mesa de cartas
- * numa janela ampla: filtros de nível no alto (com um nível marcado, também os de escola), a classe e a busca; a
- * carta escolhida abre à direita. Não mexe na ficha: avisa o que foi escolhido.
+ * numa janela ampla, que abre com tudo à vista: filtros de nível no alto (com um nível marcado, também os de escola), a
+ * classe e a busca; a carta escolhida abre à direita. Não mexe na ficha: avisa o que foi escolhido.
  */
 @Component({
   selector: 'app-escolher-magia',
@@ -228,10 +228,8 @@ import { tiposNoTexto } from '../../regras/turno';
   `,
 })
 export class EscolherMagia implements OnInit {
-  /** Nível da fileira de onde a pessoa veio; null = o botão geral. Começa como o filtro de nível. */
+  /** Nível da fileira de onde a pessoa veio (a magia criada em branco nasce nele); null = o botão geral. */
   readonly nivel = input<number | null>(null);
-  /** Classe da ficha que tem lista de magias; começa como o filtro de classe. */
-  readonly classeInicial = input('');
   /** Ids do catálogo que a ficha já tem. */
   readonly conhecidas = input<readonly string[]>([]);
 
@@ -278,9 +276,8 @@ export class EscolherMagia implements OnInit {
     return ESCOLAS.filter((e) => presentes.has(e));
   });
 
+  // O catálogo abre com tudo: nível e classe em "todos".
   ngOnInit(): void {
-    this.filtroNivel.set(this.nivel());
-    this.classe.set(this.classeInicial());
     // Começa a carregar já na primeira tela: quando a pessoa escolher o livro, a lista costuma estar pronta.
     carregarCatalogo().then(
       (lista) => this.catalogo.set(lista),

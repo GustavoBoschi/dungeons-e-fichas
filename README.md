@@ -27,10 +27,13 @@ própria ficha, que aparece assim que o mestre põe a ficha na mesa. A chamada c
   com um símbolo para cada tipo. O bônus do dano aparece colorido logo depois dos dados, e o dano tem o próprio botão, com o desenho do dado principal (o primeiro grupo); se o último acerto daquela arma foi 20 natural, o próximo dano
   sai crítico (dados dobrados). Shift+clique rola com vantagem, Ctrl+clique com desvantagem. O painel Rolagens também aceita
   expressões como `2d6+1d4-1` e registra dano, cura, magias conjuradas e descansos.
+- **Arrumar arrastando:** as cartas de habilidades, os ícones de magias (dentro de cada nível) e os cartões do "Seu turno"
+  mudam de ordem arrastando (no celular, segurar um instante antes de arrastar). A ordem fica salva na ficha.
 - **Habilidades** em cartas com selo: cada carta tem um ícone num selo redondo no alto, a origem escrita (raça, classe,
   talento, outra), o nome, a descrição breve e, no rodapé, os usos em losangos (clique gasta ou recupera) e o descanso que os
-  recupera. O ícone e a cor são escolhidos no editor (48 ícones; sem escolha, valem os da origem) e aparecem iguais no cartão
-  da habilidade em "Seu turno". O clique na carta abre a descrição completa, com editor (negrito, itálico, sublinhado, tachado, cores e "cor original", título, destaque, listas; os botões acendem
+  recupera. O ícone e a cor são escolhidos no editor (96 ícones; sem escolha, valem os da origem) e aparecem iguais no cartão
+  da habilidade em "Seu turno". Criar ou editar uma habilidade (ou uma magia) abre uma janela larga: à esquerda a aparência,
+  com a cor e os ícones (busca pelo nome e categorias), e à direita o formulário em blocos. O clique na carta abre a descrição completa, com editor (negrito, itálico, sublinhado, tachado, cores e "cor original", título, destaque, listas; os botões acendem
   onde está o cursor, e o texto no editor é igual ao da leitura).
   Os usos podem ser um número escrito ou uma regra que acompanha a ficha: bônus de proficiência, nível, metade do nível ou o
   modificador de um atributo (mínimo 1).
@@ -38,8 +41,8 @@ própria ficha, que aparece assim que o mestre põe a ficha na mesa. A chamada c
   classe e de subclasse, traços de raça, talento e antecedente, com usos e descanso já preenchidos),
   numa janela quase do tamanho da tela, como uma mesa de cartas: cada habilidade é uma carta na cor da classe ou raça, e a
   escolhida abre inteira à direita. Filtros: origem (raça, classe, talentos, antecedentes; com raça ou classe marcada,
-  aparecem as raças ou classes, cada uma com a sua cor), subclasse, busca em português ou inglês e "Da ficha", que já abre
-  só com o que vale para a classe e a raça escritas no cabeçalho. A habilidade entra na ficha com a cor da classe ou raça.
+  aparecem as raças ou classes, cada uma com a sua cor), subclasse, busca em português ou inglês e "Da ficha", que mostra só o
+  que vale para a classe e a raça escritas no cabeçalho; abre com tudo à vista. A habilidade entra na ficha com a cor da classe ou raça.
   **Criar nova habilidade** abre o editor em branco.
 - **Vida** com o número grande e, embaixo, um medidor que se enche da cor do estado (verde, âmbar, vermelho), com os PV
   temporários numa camada listrada amarela logo depois da vida, que o dano gasta primeiro (a escala cresce para caber os dois;
@@ -56,8 +59,8 @@ própria ficha, que aparece assim que o mestre põe a ficha na mesa. A chamada c
   - **Adicionar** (o "+ Magia" do topo ou o "+" de uma fileira) pergunta antes: **Escolher magia existente** abre as 319
     magias do SRD 5.1 (a parte do livro de regras de uso livre) numa janela quase do tamanho da tela, como uma mesa de
     cartas na cor da escola de cada magia, com o símbolo da ação no pé; a escolhida abre inteira à direita. Filtros: nível
-    (com um nível marcado, aparecem as escolas que têm magia nele), classe e busca em português ou inglês (já abre filtrado
-    pela classe da ficha e pelo nível da fileira). A magia entra com descrição, dano, teste e aumento por nível preenchidos;
+    (com um nível marcado, aparecem as escolas que têm magia nele), classe e busca em português ou inglês; abre com tudo à
+    vista. A magia entra com descrição, dano, teste e aumento por nível preenchidos;
     **Criar nova magia** abre o editor em branco. A cópia na ficha pode ser editada à vontade.
   - Clicar num ícone abre a carta da magia ao lado: o efeito (acerto, que rola, ou CD e atributo do teste), o dano ou a cura
     com o tipo (clicar rola, já com os dados a mais do espaço usado e o modificador, se a magia o soma), o alcance, os
@@ -66,7 +69,8 @@ própria ficha, que aparece assim que o mestre põe a ficha na mesa. A chamada c
     (nos truques, nos níveis 5, 11 e 17).
   - **Concentração:** conjurar uma magia de concentração mostra "Concentrando em …" no alto, com "encerrar"; conjurar outra
     troca a anterior, e o descanso longo encerra.
-  - A cor de cada magia (ícone, carta e cartão do turno) se escolhe no editor, como nas habilidades; sem escolha, vale a
+  - O ícone e a cor de cada magia (barra, carta e cartão do turno) se escolhem no editor, na mesma galeria das
+    habilidades; sem escolha, valem o ícone e a
     cor da escola (Abjuração azul, Adivinhação dourado, Conjuração laranja, Encantamento rosa, Evocação vermelho, Ilusão
     roxo, Necromancia cinza, Transmutação verde; `regras/cores-padrao.ts`), no tom de cada tema.
   - Os cartões de magia do "Seu turno" usam o ícone da escola e mostram os mesmos números.
@@ -84,6 +88,16 @@ própria ficha, que aparece assim que o mestre põe a ficha na mesa. A chamada c
   navegador. Em tela estreita fica uma aba só.
 - **Coluna lateral:** Sentidos passivos e Proficiências e idiomas abrem e fecham pelo título (fechados, os sentidos ainda
   mostram a percepção passiva).
+- **Inventário em lista:** **"+ Item"** pergunta antes, como nas habilidades e magias: **Escolher item existente** abre o
+  equipamento do SRD 5.1 (238 itens: armas, armaduras, equipamento de aventura, ferramentas, montarias e veículos) como
+  mesa de cartas, com as categorias e a busca no alto e o item inteiro à direita (preço, peso, texto do livro); o item entra
+  com o ícone, a categoria, o peso e os números na anotação (dano, CA), e **a arma também vira ataque em Combate** (na
+  primeira linha de ataque vazia, com Destreza nas armas de acuidade e à distância, sem repetir um ataque de mesmo nome).
+  **Criar novo item** abre a mesma janela de edição dos itens, em branco. Os itens ficam agrupados por categoria (armas, armaduras, consumíveis, equipamento de aventura, tesouros, outros), com o
+  título fixo ao rolar e o peso de cada grupo; cada linha tem a quantidade com + e −, o peso e, nas armas e armaduras,
+  "vestido" ou "guardado". Arrastar muda a ordem dentro da categoria, e clicar num item abre o nome, o peso, a categoria,
+  o ícone e uma anotação. No alto ficam as moedas, com o total em ouro, e a carga contra a capacidade (Força × 7,5 kg; as
+  moedas pesam meio quilo a cada 50). O texto livre de antes continua em Anotações.
 - **Seu turno** (no alto da aba Combate): Ação, Ação bônus, Movimento, Reação e Livre, cada um com um ícone (círculo, triângulo,
   pegadas, raio, estrela) que se apaga quando o tipo é usado. Abrir um tipo mostra o que a ficha permite fazer com ele (ataques,
   magias preparadas pelo tempo de conjuração, habilidades que falam daquele tipo); as regras básicas (Disparada, Esquivar, Ataque
@@ -96,13 +110,22 @@ própria ficha, que aparece assim que o mestre põe a ficha na mesa. A chamada c
   pesadas nada; e o escudo, +2) e os **efeitos** (magias e outras coisas que somam). Sem armadura, a peça mostra só o desenho da couraça. Para
   builds sem armadura (Bárbaro, Monge...), a "Defesa sem armadura" no mesmo painel recebe a CA base.
 - **Testes contra a morte:** corações para os sucessos e caveiras para os fracassos, que se enchem de verde e de vermelho.
-- Traços, ideais, ligações e defeitos numa caixa só (aba Personagem): as setas do título alternam entre os quatro, e os pontos
-  mostram quais já têm texto.
+- **Aba Personagem como dossiê:** à esquerda, fixo ao rolar, o retrato (a imagem do link ou a inicial do nome), o nome, a
+  linha de raça e classe e os dados físicos, que se editam ali mesmo; ao lado, traços, ideais, ligações e defeitos à vista ao
+  mesmo tempo, cada um com uma cor, depois a aparência e a história, os aliados (com o símbolo num emblema redondo) e as
+  outras características.
+- **Lista de personagens em cartões** no mesmo formato do retrato, quase quadrados (imagem ou inicial, nome, raça e classe e três caixinhas: nível,
+  CA e PV, com um traço da vida que resta), com
+  copiar link, exportar e excluir no pé de cada cartão.
 - Cores-guia: cada atributo tem uma cor, no nome da caixa dele (baixa: modificador e valor lado a lado, resistência embaixo),
   no número da resistência quando ela é marcada e nas perícias dele.
 
 ### Identidade visual
 
+- **Cores escolhidas** (cartões de ataque, habilidades, magias e a sua cor no chat de rolagens): o botão da cor abre um
+  menu com 24 tons em ordem de matiz (`CORES_DAS_ROLAGENS`, componente `app-seletor-cor`), mais "padrão" onde faz sentido.
+  O tom de cada um vem do tema (`--rt-*` e `--pal-*` em `_tema.scss`), mais vivo no escuro e mais fechado no claro, e o
+  menu abre para cima quando não cabe embaixo.
 - **Tipos:** Grenze Gotisch (nomes e títulos), Alegreya Sans (texto e números, sempre com algarismos alinhados) e Alegreya Sans SC
   (rótulos da ficha em versaletes, no lugar de maiúsculas espaçadas). Números romanos dos níveis de magia em serifada
   (`--fonte-numeral`), porque o gótico os deixa ilegíveis.
@@ -209,9 +232,11 @@ Regras para quem for mexer:
 
 - Símbolos dos tipos de dano: [game-icons.net](https://game-icons.net) (Lorc, Delapouite e outros), licença
   [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Os desenhos usados estão em `src/app/componentes/icones-dano.ts`
-  (e os das escolas de magia em `icones-magias.ts`).
+  (e os das escolas de magia em `icones-magias.ts`, os de habilidades em `icones-habilidades.ts` e os de itens em
+  `icones-itens.ts`).
 - Dados em 2D (d4 a d20): portados do Overlay Dinâmico de Lives.
-- Catálogos de magias e habilidades (`src/app/regras/catalogo-*-dados.ts`): o texto vem do
+- Arrastar para reordenar: [Angular CDK](https://material.angular.dev/cdk/drag-drop) (MIT).
+- Catálogos de magias, habilidades e equipamento (`src/app/regras/catalogo-*-dados.ts`): o texto vem do
   [System Reference Document 5.1](https://dnd.wizards.com/resources/systems-reference-document) da Wizards of the Coast LLC,
   licenciado sob a [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/legalcode), traduzido
   para o português e com as medidas em metros; os dados de partida vieram do projeto

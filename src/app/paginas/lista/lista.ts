@@ -4,6 +4,7 @@ import { BarraApp } from '../../componentes/barra-app';
 import { Personagem } from '../../modelos/personagem';
 import { caDoPersonagem } from '../../regras/calculos';
 import { linkDaFicha } from '../../regras/links';
+import { inicialDoNome, porcentagemDaVida, racaEClasse } from '../../regras/retrato';
 import { FichasService } from '../../servicos/fichas.service';
 import { NuvemService } from '../../servicos/nuvem.service';
 
@@ -70,8 +71,15 @@ export class ListaPagina {
     }
   }
 
-  protected resumo(p: Personagem): string {
-    const partes = [p.raca, p.classe, p.nivel ? `nível ${p.nivel}` : ''].filter(Boolean);
-    return partes.length ? partes.join(', ') : 'Ficha em branco';
+  protected inicial(p: Personagem): string {
+    return inicialDoNome(p.nome);
+  }
+
+  protected racaEClasse(p: Personagem): string {
+    return racaEClasse(p);
+  }
+
+  protected vida(p: Personagem): number | null {
+    return porcentagemDaVida(p);
   }
 }

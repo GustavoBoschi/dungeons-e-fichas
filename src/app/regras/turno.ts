@@ -68,6 +68,8 @@ export interface OpcaoDoTurno {
 
 export interface EfeitoNoCartao {
   escola: string;
+  /** Ícone escolhido para a magia ('' = o da escola). */
+  icone: string;
   /** 'acerto' (ataque de magia), 'CD' (teste de resistência) ou '' (sem teste). */
   rotulo: string;
   /** "+7" ou "15 DES". */
@@ -95,6 +97,7 @@ export function efeitoNoCartao(p: Personagem, mg: Magia, nivelDoEspaco = mg.nive
   const cura = mg.efeito === 'cura';
   return {
     escola: mg.escola,
+    icone: mg.icone,
     rotulo,
     valor,
     dano: danoDaMagia(p, mg, nivelDoEspaco),

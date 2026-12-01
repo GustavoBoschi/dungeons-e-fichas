@@ -20,6 +20,23 @@ export interface Ataque {
 }
 
 export type OrigemHabilidade = 'raca' | 'classe' | 'talento' | 'outra';
+
+export type CategoriaDeItem = 'arma' | 'armadura' | 'consumivel' | 'aventura' | 'tesouro' | 'outro';
+
+/** Um item do inventário. */
+export interface Item {
+  id: string;
+  nome: string;
+  quantidade: number;
+  /** Peso de uma unidade, em kg; null = não conta. */
+  peso: number | null;
+  categoria: CategoriaDeItem;
+  /** Vestido ou empunhado (armas e armaduras); guardado = false. */
+  equipado: boolean;
+  nota: string;
+  /** Id de ICONES_DE_ITEM. */
+  icone: string;
+}
 export type Recarga = '' | 'curto' | 'longo';
 
 export interface Habilidade {
@@ -78,8 +95,10 @@ export interface Magia {
   somarMod: boolean;
   /** Id da magia no catálogo do livro de onde ela veio; '' = escrita pela pessoa. */
   catalogo: string;
-  /** Cor do ícone e da carta (um id de CORES_DAS_ROLAGENS); vazia = a cor de destaque do tema. */
+  /** Cor do ícone e da carta (um id de CORES_DAS_ROLAGENS); vazia = a cor da escola. */
   cor: string;
+  /** Ícone escolhido (id de ICONES_DE_HABILIDADE); '' = o da escola. */
+  icone: string;
 }
 
 export type EfeitoDeMagia = '' | 'ataque' | 'resistencia' | 'dano' | 'cura';
@@ -132,6 +151,8 @@ export interface Personagem {
   dadosVidaTotal: string;
   dadosVidaAtual: string;
   morte: { sucessos: number; fracassos: number };
+  /** Ordem dos cartões do bloco Seu turno, arrumada arrastando (chaves das opções); o que não está nela vai para o fim. */
+  ordemDoTurno: string[];
   /**
    * O que já foi usado no turno atual (o bloco Turno da aba Combate). Fica na ficha para o mestre ver na
    * mesa; "Novo turno" zera. `movimento` são os metros já andados; `disparada` dobra o deslocamento do turno.
@@ -155,7 +176,9 @@ export interface Personagem {
   ataques: Ataque[];
   ataquesNotas: string;
   idiomas: string;
+  /** Anotações livres do inventário (antes da lista de itens, era todo o equipamento escrito). */
   equipamento: string;
+  itens: Item[];
   moedas: {
     pc: number | null;
     pp: number | null;
@@ -201,15 +224,34 @@ export interface Personagem {
   };
 }
 
-/** Cores para achar cada personagem no chat de rolagens (o tom de cada uma vem do tema). */
+/**
+ * A paleta das cores que a pessoa escolhe (cartões de ataque, habilidades, magias e a sua cor no chat de rolagens), em
+ * ordem de matiz. O tom de cada uma vem do tema, para combinar com o fundo escuro ou claro.
+ */
 export const CORES_DAS_ROLAGENS: readonly { id: string; nome: string }[] = [
   { id: 'vermelho', nome: 'Vermelho' },
+  { id: 'carmim', nome: 'Carmim' },
+  { id: 'coral', nome: 'Coral' },
+  { id: 'salmao', nome: 'Salmão' },
   { id: 'laranja', nome: 'Laranja' },
+  { id: 'ambar', nome: 'Âmbar' },
   { id: 'dourado', nome: 'Dourado' },
+  { id: 'oliva', nome: 'Oliva' },
+  { id: 'lima', nome: 'Lima' },
   { id: 'verde', nome: 'Verde' },
+  { id: 'esmeralda', nome: 'Esmeralda' },
+  { id: 'turquesa', nome: 'Turquesa' },
+  { id: 'ciano', nome: 'Ciano' },
+  { id: 'celeste', nome: 'Celeste' },
   { id: 'azul', nome: 'Azul' },
+  { id: 'anil', nome: 'Anil' },
+  { id: 'violeta', nome: 'Violeta' },
   { id: 'roxo', nome: 'Roxo' },
+  { id: 'ameixa', nome: 'Ameixa' },
+  { id: 'magenta', nome: 'Magenta' },
   { id: 'rosa', nome: 'Rosa' },
+  { id: 'marrom', nome: 'Marrom' },
+  { id: 'ardosia', nome: 'Ardósia' },
   { id: 'cinza', nome: 'Cinza' },
 ];
 
@@ -275,6 +317,20 @@ export function magiaVazia(nivel = 1): Magia {
     somarMod: false,
     catalogo: '',
     cor: '',
+    icone: '',
+  };
+}
+
+export function itemVazio(): Item {
+  return {
+    id: novoId(),
+    nome: '',
+    quantidade: 1,
+    peso: null,
+    categoria: 'aventura',
+    equipado: false,
+    nota: '',
+    icone: '',
   };
 }
 
@@ -327,6 +383,7 @@ export function personagemVazio(): Personagem {
     dadosVidaTotal: '',
     dadosVidaAtual: '',
     morte: { sucessos: 0, fracassos: 0 },
+    ordemDoTurno: [],
     turno: {
       acao: false,
       bonus: false,
@@ -344,6 +401,7 @@ export function personagemVazio(): Personagem {
     ataquesNotas: '',
     idiomas: '',
     equipamento: '',
+    itens: [],
     moedas: { pc: null, pp: null, pe: null, po: null, pl: null },
     habilidades: [],
     detalhes: {
@@ -495,6 +553,16 @@ export function normalizarPersonagem(dado: unknown): Personagem {
     return magia;
   });
   if (!p.magias.conhecidas.some((m) => m.id === p.magias.concentrando)) p.magias.concentrando = '';
+
+  p.itens = p.itens.map((i) => {
+    const item = mesclarComId(itemVazio(), i);
+    if (
+      !['arma', 'armadura', 'consumivel', 'aventura', 'tesouro', 'outro'].includes(item.categoria)
+    )
+      item.categoria = 'outro';
+    item.quantidade = Math.max(0, Math.floor(Number(item.quantidade) || 0));
+    return item;
+  });
 
   const espacos = espacosVazios();
   for (let i = 0; i < 9; i++) espacos[i] = mesclar(espacos[i], p.magias.espacos[i]);

@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { iconeDoDado, IconeDado, TipoIconeDado } from '../../componentes/icone-dado';
-import { corEscolhida } from '../../componentes/icones-habilidades';
+import { SeletorCor } from '../../componentes/seletor-cor';
 import { SeletorDano } from '../../componentes/seletor-dano';
 import { SeletorTipoDano } from '../../componentes/seletor-tipo-dano';
 import { Turno } from './turno';
-import { Ataque, ataqueVazio, CORES_DAS_ROLAGENS, Personagem } from '../../modelos/personagem';
+import { Ataque, ataqueVazio, Personagem } from '../../modelos/personagem';
 import { ATRIBUTOS } from '../../regras/atributos';
 import { bonusDeAtaque, expressaoDeDano, formatarBonus, modDoAtaque } from '../../regras/calculos';
 import { dadoPrincipal, interpretar } from '../../regras/dados';
@@ -16,7 +16,7 @@ import { RolagensService } from '../../servicos/rolagens.service';
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-aba-combate',
-  imports: [FormsModule, IconeDado, SeletorDano, SeletorTipoDano, Turno],
+  imports: [FormsModule, IconeDado, SeletorDano, SeletorTipoDano, Turno, SeletorCor],
   templateUrl: './aba-combate.html',
 })
 export class AbaCombate {
@@ -24,8 +24,6 @@ export class AbaCombate {
   private readonly rolagens = inject(RolagensService);
 
   protected readonly ATRIBUTOS = ATRIBUTOS;
-  protected readonly CORES = CORES_DAS_ROLAGENS;
-  protected readonly corEscolhida = corEscolhida;
   protected readonly TRES = [0, 1, 2];
   protected readonly fmt = formatarBonus;
   protected readonly bonusDeAtaque = bonusDeAtaque;

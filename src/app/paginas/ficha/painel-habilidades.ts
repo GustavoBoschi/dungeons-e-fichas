@@ -1,16 +1,16 @@
+import { CdkDrag, CdkDragDrop, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { EditorRico } from '../../componentes/editor-rico';
 import {
   ICONE_DA_ORIGEM,
-  ICONES_DE_HABILIDADE,
   ICONES_DE_RECARGA,
   corDaHabilidade,
   iconeDeHabilidade,
 } from '../../componentes/icones-habilidades';
 import { Modal } from '../../componentes/modal';
+import { SeletorAparencia } from '../../componentes/seletor-aparencia';
 import {
-  CORES_DAS_ROLAGENS,
   Habilidade,
   habilidadeVazia,
   OrigemHabilidade,
@@ -25,6 +25,7 @@ import { htmlParaTexto, resumir } from '../../regras/texto-rico';
 import { REGRAS_DE_USOS, usosMaximos } from '../../regras/usos';
 import { EstadoFicha } from '../../servicos/estado-ficha.service';
 import { EscolherHabilidade } from './escolher-habilidade';
+import { ATRASO_DO_ARRASTE } from '../../componentes/arrastar';
 
 export const ORIGENS: readonly { id: OrigemHabilidade; nome: string; singular: string }[] = [
   { id: 'raca', nome: 'Raça', singular: 'Habilidade de raça' },
@@ -42,13 +43,22 @@ const RECARGAS: Record<string, string> = {
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-painel-habilidades',
-  imports: [FormsModule, Modal, EditorRico, EscolherHabilidade],
+  imports: [
+    FormsModule,
+    Modal,
+    EditorRico,
+    EscolherHabilidade,
+    CdkDropList,
+    CdkDrag,
+    SeletorAparencia,
+  ],
   host: { class: 'habilidades-host' },
   templateUrl: './painel-habilidades.html',
 })
 export class PainelHabilidades {
   protected readonly estado = inject(EstadoFicha);
   protected readonly ORIGENS = ORIGENS;
+  protected readonly ATRASO_DO_ARRASTE = ATRASO_DO_ARRASTE;
   protected readonly RECARGAS = RECARGAS;
 
   protected readonly aberta = signal<Habilidade | null>(null);
@@ -57,12 +67,8 @@ export class PainelHabilidades {
   /** A escolha entre pegar uma habilidade do livro ou criar uma. */
   protected readonly adicionando = signal(false);
 
-  protected readonly ICONES = ICONES_DE_HABILIDADE;
   protected readonly ICONES_DE_RECARGA = ICONES_DE_RECARGA;
-  protected readonly CORES = CORES_DAS_ROLAGENS;
   protected readonly corDaHabilidade = corDaHabilidade;
-  /** A galeria de ícones aberta no editor. */
-  protected readonly escolhendoIcone = signal(false);
   protected readonly REGRAS_DE_USOS = REGRAS_DE_USOS;
   protected readonly usosMaximos = usosMaximos;
 
@@ -70,12 +76,13 @@ export class PainelHabilidades {
     return this.estado.personagem()!;
   }
 
-  /** Todas as habilidades, por origem (raça, classe, talento, outras) e na ordem em que foram criadas. */
-  protected ordenadas(): Habilidade[] {
-    const ordem = ORIGENS.map((o) => o.id);
-    return [...this.p.habilidades].sort(
-      (a, b) => ordem.indexOf(a.origem) - ordem.indexOf(b.origem),
-    );
+  /** Soltar uma carta arrastada: muda a ordem das habilidades na ficha ("+ Nova" fica sempre no fim). */
+  protected soltar(e: CdkDragDrop<unknown>): void {
+    const fim = this.p.habilidades.length - 1;
+    const para = Math.min(e.currentIndex, fim);
+    if (e.previousIndex === para || e.previousIndex > fim) return;
+    moveItemInArray(this.p.habilidades, e.previousIndex, para);
+    this.estado.salvarDepois();
   }
 
   protected icone(h: Habilidade) {
@@ -84,11 +91,6 @@ export class PainelHabilidades {
 
   protected iconeDaOrigem(origem: OrigemHabilidade) {
     return iconeDeHabilidade(ICONE_DA_ORIGEM[origem], origem);
-  }
-
-  protected escolherIcone(h: Habilidade, id: string): void {
-    h.icone = id;
-    this.escolhendoIcone.set(false);
   }
 
   /** "Raça", "Classe", "Talento", "Outra": escrito na carta, ao lado do selo. */
@@ -132,7 +134,6 @@ export class PainelHabilidades {
   }
 
   protected abrir(h: Habilidade, editar = false): void {
-    this.escolhendoIcone.set(false);
     this.aberta.set(h);
     this.editando.set(editar);
     this.confirmandoExclusao.set(false);

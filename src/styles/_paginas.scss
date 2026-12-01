@@ -3,7 +3,7 @@
 // Lista de personagens ----------------------------------------------------------------
 
 .lista-pagina {
-  max-width: 820px;
+  max-width: 1080px;
   margin: 0 auto;
   padding: 52px 20px 80px;
 }
@@ -36,6 +36,7 @@
   font-weight: 700;
 }
 
+// Lista em linhas (mesas e fichas do mestre).
 .registro {
   list-style: none;
   margin: 0;
@@ -97,7 +98,174 @@
   gap: 8px;
 }
 
+// Retrato do personagem (aba Personagem e cartões da lista): a imagem do link ou a inicial num fundo que brilha no
+// destaque, o nome e a linha de raça e classe.
+.retrato-cartao {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--linha);
+  border-top: 3px solid var(--destaque-3);
+  border-radius: 10px;
+  background: var(--papel);
+}
+
+.retrato-quadro {
+  aspect-ratio: 4 / 5;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--linha-fina);
+  border-radius: 8px;
+  background: radial-gradient(
+    circle at 50% 35%,
+    color-mix(in srgb, var(--destaque) 25%, var(--painel)),
+    var(--painel) 70%
+  );
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.retrato-letra {
+  font-family: var(--fonte-titulo);
+  font-size: 112px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--destaque-texto);
+}
+
+.retrato-nome {
+  margin: 2px 0 0;
+  font-family: var(--fonte-titulo);
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+
+.retrato-sub {
+  margin-top: -4px;
+  font-style: italic;
+  color: var(--tinta-suave);
+}
+
+.fichas-grade {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 16px;
+}
+
+.ficha-cartao {
+  gap: 8px;
+  padding: 14px;
+  // Na lista, o retrato é mais baixo que o da aba Personagem, para o cartão inteiro ficar quase quadrado; a foto
+  // corta pelo alto, onde costuma estar o rosto.
+  .retrato-quadro {
+    aspect-ratio: 3 / 2;
+    img {
+      object-position: center 20%;
+    }
+  }
+  .retrato-letra {
+    font-size: 84px;
+  }
+  .retrato-nome {
+    font-size: 27px;
+  }
+}
+
+.ficha-abrir {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: inherit;
+  text-decoration: none;
+  &:hover .retrato-nome,
+  &:focus-visible .retrato-nome {
+    color: var(--destaque-texto);
+  }
+  &:hover .retrato-quadro {
+    border-color: var(--destaque);
+  }
+}
+
+.ficha-quem {
+  margin-top: -4px;
+  font-size: 15px;
+  color: var(--tinta-suave);
+}
+
+// Nível, CA e PV em três caixinhas iguais.
+.ficha-numeros {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 2px;
+  > span {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 5px 4px 7px;
+    overflow: hidden;
+    border-radius: 6px;
+    background: var(--painel);
+  }
+  small {
+    font-family: var(--fonte-versalete);
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: lowercase;
+    color: var(--tinta-suave);
+  }
+  b {
+    font-size: 18px;
+    font-weight: 800;
+    font-variant-numeric: lining-nums tabular-nums;
+    white-space: nowrap;
+  }
+}
+
+// A vida que resta, num traço no pé da caixinha do PV.
+.ficha-vida {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--linha-fina);
+  i {
+    display: block;
+    height: 100%;
+    background: var(--vida-cheia);
+  }
+  &.baixa i {
+    background: var(--perigo);
+  }
+}
+
+.ficha-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid var(--linha-fina);
+  .aviso-excluir {
+    flex-basis: 100%;
+  }
+}
+
 .registro-vazio {
+  grid-column: 1 / -1;
   padding: 36px 4px;
   color: var(--tinta-suave);
 }
@@ -109,6 +277,10 @@
   .registro-linha {
     grid-template-columns: minmax(0, 1fr);
     gap: 8px;
+  }
+  .fichas-grade {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
   }
 }
 
@@ -736,32 +908,40 @@
   }
 }
 
-// A cor de cada um: o tom vem do tema (as mesmas cores do texto rico).
+// A cor de cada um: o tom vem do tema (a mesma paleta das cores escolhidas na ficha).
+$cores-da-paleta: (
+  'vermelho': --rt-vermelho,
+  'carmim': --pal-carmim,
+  'coral': --pal-coral,
+  'salmao': --pal-salmao,
+  'laranja': --rt-laranja,
+  'ambar': --pal-ambar,
+  'dourado': --rt-dourado,
+  'oliva': --pal-oliva,
+  'lima': --pal-lima,
+  'verde': --rt-verde,
+  'esmeralda': --pal-esmeralda,
+  'turquesa': --pal-turquesa,
+  'ciano': --pal-ciano,
+  'celeste': --pal-celeste,
+  'azul': --rt-azul,
+  'anil': --pal-anil,
+  'violeta': --pal-violeta,
+  'roxo': --rt-roxo,
+  'ameixa': --pal-ameixa,
+  'magenta': --pal-magenta,
+  'rosa': --cor-car,
+  'marrom': --pal-marrom,
+  'ardosia': --pal-ardosia,
+  'cinza': --tinta-suave,
+);
+
 .cor,
 .rolagem[data-cor] {
-  &[data-cor='vermelho'] {
-    --cor-autor: var(--rt-vermelho);
-  }
-  &[data-cor='laranja'] {
-    --cor-autor: var(--rt-laranja);
-  }
-  &[data-cor='dourado'] {
-    --cor-autor: var(--rt-dourado);
-  }
-  &[data-cor='verde'] {
-    --cor-autor: var(--rt-verde);
-  }
-  &[data-cor='azul'] {
-    --cor-autor: var(--rt-azul);
-  }
-  &[data-cor='roxo'] {
-    --cor-autor: var(--rt-roxo);
-  }
-  &[data-cor='rosa'] {
-    --cor-autor: var(--cor-car);
-  }
-  &[data-cor='cinza'] {
-    --cor-autor: var(--tinta-suave);
+  @each $id, $variavel in $cores-da-paleta {
+    &[data-cor='#{$id}'] {
+      --cor-autor: var(#{$variavel});
+    }
   }
 }
 

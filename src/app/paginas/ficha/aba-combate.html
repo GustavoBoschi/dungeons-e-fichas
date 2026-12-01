@@ -85,30 +85,12 @@
             <!-- A cor do cartão deste ataque em "Seu turno". -->
             <div class="ataque-cor">
               <span>Cor do cartão</span>
-              <div class="cores-hab" role="radiogroup" aria-label="Cor do cartão no turno">
-                <button
-                  type="button"
-                  role="radio"
-                  class="cor-hab cor-da-origem"
-                  [style.--cor-hab]="corEscolhida('', '--destaque')"
-                  [attr.aria-checked]="!at.cor"
-                  (click)="at.cor = ''"
-                  title="Padrão"
-                  aria-label="Padrão"
-                ></button>
-                @for (c of CORES; track c.id) {
-                  <button
-                    type="button"
-                    role="radio"
-                    class="cor-hab"
-                    [style.--cor-hab]="corEscolhida(c.id, '--destaque')"
-                    [attr.aria-checked]="at.cor === c.id"
-                    (click)="at.cor = c.id"
-                    [title]="c.nome"
-                    [attr.aria-label]="c.nome"
-                  ></button>
-                }
-              </div>
+              <app-seletor-cor
+                [(cor)]="at.cor"
+                corPadrao="var(--destaque)"
+                nomePadrao="Padrão"
+                rotulo="Cor do cartão no turno"
+              />
             </div>
             <button type="button" class="botao-texto perigo-texto" (click)="removerAtaque(at.id)">
               Remover ataque

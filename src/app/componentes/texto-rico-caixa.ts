@@ -10,7 +10,9 @@ import { Modal } from './modal';
   host: { class: 'texto-rico-host' },
   template: `
     <div class="secao caixa-rica">
-      <div class="secao-topo"><h3>{{ titulo() }}</h3></div>
+      <div class="secao-topo">
+        <h3>{{ titulo() }}</h3>
+      </div>
       <ng-content />
       <div
         class="previa-rica"
@@ -30,7 +32,9 @@ import { Modal } from './modal';
     @if (aberto()) {
       <app-modal [titulo]="titulo()" [largo]="true" (fechar)="aberto.set(false)">
         <app-editor-rico [(valor)]="valor" [placeholder]="vazio()" />
-        <button modal-rodape type="button" class="botao principal" (click)="aberto.set(false)">Concluir</button>
+        <button modal-rodape type="button" class="botao principal" (click)="aberto.set(false)">
+          Concluir
+        </button>
       </app-modal>
     }
   `,
@@ -41,5 +45,7 @@ export class TextoRicoCaixa {
   readonly valor = model('');
 
   protected readonly aberto = signal(false);
-  protected readonly temTexto = computed(() => htmlParaTexto(this.valor()) !== '' || /<img/i.test(this.valor()));
+  protected readonly temTexto = computed(
+    () => htmlParaTexto(this.valor()) !== '' || /<img/i.test(this.valor()),
+  );
 }

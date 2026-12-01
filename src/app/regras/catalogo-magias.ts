@@ -54,12 +54,6 @@ export function semAcentos(texto: string): string {
   return texto.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/['’]/g, '').toLowerCase().trim();
 }
 
-/** A classe da ficha ("Mago", "Clérigo da Vida", "Guerreiro/Mago") que tem lista de magias, se houver. */
-export function classeDaFicha(texto: string): string {
-  const t = semAcentos(texto);
-  return CLASSES_COM_MAGIA.find((c) => t.includes(semAcentos(c))) ?? '';
-}
-
 export interface FiltroDeMagias {
   texto: string;
   /** null = todos os níveis. */

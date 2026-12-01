@@ -62,20 +62,13 @@
   } @else {
     <div class="ativar-rolagens">
       <span class="ativar-titulo">Sua cor no chat</span>
-      <div class="cores" role="radiogroup" aria-label="Sua cor nas rolagens">
-        @for (c of CORES; track c.id) {
-          <button
-            type="button"
-            role="radio"
-            class="cor"
-            [attr.data-cor]="c.id"
-            [attr.aria-checked]="corAtual() === c.id"
-            [attr.aria-label]="c.nome"
-            [title]="c.nome"
-            (click)="escolherCor(c.id)"
-          ></button>
-        }
-      </div>
+      <app-seletor-cor
+        [cor]="corAtual() ?? ''"
+        (corChange)="escolherCor($event)"
+        [permitirPadrao]="false"
+        nomePadrao="Escolha"
+        rotulo="Sua cor nas rolagens"
+      />
       <button
         type="button"
         class="botao principal"

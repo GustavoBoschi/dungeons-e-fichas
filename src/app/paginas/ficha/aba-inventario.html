@@ -1,0 +1,240 @@
+<div class="aba-conteudo inventario">
+  <!-- Moedas (com o total em ouro) e a carga contra a Força. -->
+  <div class="inv-topo">
+    <div class="inv-moedas">
+      @for (m of MOEDAS; track m.id) {
+        <label class="inv-moeda" [attr.data-moeda]="m.id" [title]="m.titulo">
+          <i aria-hidden="true">{{ m.nome }}</i>
+          <input
+            type="number"
+            min="0"
+            [(ngModel)]="p.moedas[m.id]"
+            placeholder="0"
+            [attr.aria-label]="m.titulo"
+          />
+        </label>
+      }
+      <span class="inv-total"
+        >em ouro <b>{{ totalEmOuro() }}</b></span
+      >
+    </div>
+    <div
+      class="inv-carga"
+      [class.pesado]="carga() > capacidade()"
+      title="Capacidade de carga: Força × 7,5 kg. As moedas contam (50 moedas = meio quilo)."
+    >
+      <span>carga</span>
+      <span class="inv-carga-barra"><i [style.width.%]="porcentagemDaCarga()"></i></span>
+      <b>{{ peso(carga()) }}</b> de {{ peso(capacidade()) }}
+    </div>
+  </div>
+
+  <div class="inv-cabeca">
+    <h3>Itens</h3>
+    @if (p.itens.length) {
+      <small>{{ p.itens.length }} {{ p.itens.length === 1 ? 'item' : 'itens' }}</small>
+    }
+    <button type="button" class="botao principal" (click)="adicionando.set(true)">+ Item</button>
+  </div>
+
+  <section class="inv-lista">
+    @for (c of categoriasComItens(); track c) {
+      <h5 class="inv-categoria" [style.--cor-item]="corDa(c)">
+        <span class="inv-ponto" aria-hidden="true"></span>
+        {{ TITULOS[c] }}
+        <small>{{ peso(pesoDaCategoria(c)) }}</small>
+      </h5>
+      <!-- Arrastar muda a ordem dentro da categoria (no toque, segurar um instante). -->
+      <ul
+        class="inv-itens"
+        cdkDropList
+        [cdkDropListData]="itensDa(c)"
+        (cdkDropListDropped)="soltar($event)"
+      >
+        @for (i of itensDa(c); track i.id) {
+          <li
+            class="inv-linha"
+            cdkDrag
+            [cdkDragData]="i"
+            cdkDragPreviewContainer="parent"
+            [cdkDragStartDelay]="ATRASO_DO_ARRASTE"
+            [style.--cor-item]="corDa(i.categoria)"
+            [class.zerado]="i.quantidade === 0"
+          >
+            <button type="button" class="inv-abrir" (click)="abrir(i)" [title]="'Editar ' + i.nome">
+              <svg viewBox="0 0 512 512" aria-hidden="true"><path [attr.d]="icone(i.icone)" /></svg>
+              <span class="item-textos">
+                <b>{{ i.nome }}</b>
+                @if (i.nota) {
+                  <small>{{ i.nota }}</small>
+                }
+              </span>
+            </button>
+            <span class="item-qtd" role="group" [attr.aria-label]="'Quantidade de ' + i.nome">
+              <button type="button" (click)="mudarQuantidade(i, -1)" aria-label="Um a menos">
+                −
+              </button>
+              <span>{{ i.quantidade }}</span>
+              <button type="button" (click)="mudarQuantidade(i, 1)" aria-label="Um a mais">
+                +
+              </button>
+            </span>
+            <span class="inv-peso">{{ i.peso ? peso(pesoDoItem(i)) : '—' }}</span>
+            @if (vestivel(i)) {
+              <button
+                type="button"
+                class="inv-vestir"
+                [attr.aria-pressed]="i.equipado"
+                (click)="alternarVestido(i)"
+                [title]="i.equipado ? 'Guardar' : 'Vestir ou empunhar'"
+              >
+                {{ i.equipado ? 'vestido' : 'guardado' }}
+              </button>
+            } @else {
+              <span></span>
+            }
+          </li>
+        }
+      </ul>
+    } @empty {
+      <p class="inv-vazio">
+        Nenhum item ainda. Use "+ Item" para escolher um do livro (as armas também entram em
+        Combate) ou criar o seu.
+      </p>
+    }
+  </section>
+
+  <!-- Anotações livres (o equipamento escrito antes da lista de itens continua aqui). -->
+  <section class="secao inv-notas">
+    <div class="secao-topo"><h3>Anotações</h3></div>
+    <textarea
+      class="texto-alto"
+      [(ngModel)]="p.equipamento"
+      placeholder="O que não cabe numa linha: dívidas, recados, o que ficou na taverna…"
+      aria-label="Anotações do inventário"
+    ></textarea>
+    @if (p.detalhes.tesouro) {
+      <span class="inv-notas-rotulo">Tesouro</span>
+      <textarea
+        class="texto-alto"
+        [(ngModel)]="p.detalhes.tesouro"
+        aria-label="Tesouro (anotação)"
+      ></textarea>
+    }
+  </section>
+</div>
+
+@if (adicionando()) {
+  <app-escolher-item
+    [naFicha]="nomesNaFicha()"
+    (criar)="criarEmBranco()"
+    (escolher)="escolherDoLivro($event)"
+    (fechar)="adicionando.set(false)"
+  />
+}
+
+@if (aberto(); as i) {
+  <app-modal [titulo]="i.nome || 'Novo item'" [largo]="true" (fechar)="fechar()">
+    <div class="formulario item-form" [style.--cor-item]="corDa(i.categoria)">
+      <div class="campo campo-largo item-cabeca">
+        <button
+          type="button"
+          class="item-selo"
+          [attr.aria-expanded]="escolhendoIcone()"
+          (click)="escolhendoIcone.set(!escolhendoIcone())"
+          title="Trocar o ícone"
+        >
+          <svg viewBox="0 0 512 512" aria-hidden="true"><path [attr.d]="icone(i.icone)" /></svg>
+        </button>
+        <label class="campo item-nome">
+          <span>Nome</span>
+          <input [(ngModel)]="i.nome" placeholder="Ex.: Espada longa" />
+        </label>
+      </div>
+      @if (escolhendoIcone()) {
+        <div class="campo campo-largo">
+          <div class="galeria-icones" role="listbox" aria-label="Ícones">
+            @for (ic of ICONES; track ic.id) {
+              <button
+                type="button"
+                role="option"
+                class="icone-opcao"
+                [attr.aria-selected]="i.icone === ic.id"
+                (click)="escolherIcone(i, ic.id)"
+                [title]="ic.nome"
+              >
+                <svg viewBox="0 0 512 512" aria-hidden="true"><path [attr.d]="ic.d" /></svg>
+                <small>{{ ic.nome }}</small>
+              </button>
+            }
+          </div>
+        </div>
+      }
+      <label class="campo">
+        <span>Quantidade</span>
+        <input type="number" min="0" [(ngModel)]="i.quantidade" />
+      </label>
+      <label class="campo">
+        <span>Peso de cada um (kg)</span>
+        <input
+          inputmode="decimal"
+          [value]="pesoEscrito(i)"
+          (input)="definirPeso(i, $any($event.target).value)"
+          placeholder="Ex.: 1,5"
+        />
+      </label>
+      @if (vestivel(i)) {
+        <div class="campo">
+          <span>Na ficha</span>
+          <button
+            type="button"
+            class="inv-vestir"
+            [attr.aria-pressed]="i.equipado"
+            (click)="i.equipado = !i.equipado"
+          >
+            {{ i.equipado ? 'vestido' : 'guardado' }}
+          </button>
+        </div>
+      }
+      <div class="campo campo-largo">
+        <span>Categoria</span>
+        <div class="item-categorias" role="radiogroup" aria-label="Categoria">
+          @for (c of CATEGORIAS; track c.id) {
+            <button
+              type="button"
+              role="radio"
+              class="item-categoria"
+              [style.--cor-item]="corDa(c.id)"
+              [attr.aria-checked]="i.categoria === c.id"
+              (click)="i.categoria = c.id"
+            >
+              {{ c.nome }}
+            </button>
+          }
+        </div>
+      </div>
+      <label class="campo campo-largo">
+        <span>Anotação</span>
+        <textarea
+          [(ngModel)]="i.nota"
+          rows="3"
+          placeholder="Ex.: 1d8 cortante; vale 250 po; presente do barão"
+        ></textarea>
+      </label>
+    </div>
+    <div modal-rodape class="rodape-acoes">
+      @if (confirmandoExclusao()) {
+        <span class="aviso-excluir">Excluir este item?</span>
+        <button type="button" class="botao perigo" (click)="excluir()">Excluir</button>
+        <button type="button" class="botao" (click)="confirmandoExclusao.set(false)">
+          Cancelar
+        </button>
+      } @else {
+        <button type="button" class="botao perigo" (click)="confirmandoExclusao.set(true)">
+          Excluir
+        </button>
+        <button type="button" class="botao principal" (click)="fechar()">Concluir</button>
+      }
+    </div>
+  </app-modal>
+}

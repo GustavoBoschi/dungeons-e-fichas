@@ -25,7 +25,7 @@ const ORIGENS: readonly { id: OrigemHabilidade | ''; nome: string }[] = [
 /**
  * Adicionar habilidade: primeiro a escolha entre pegar uma do livro ou criar uma em branco. O livro é uma mesa de
  * cartas numa janela ampla: origem no alto (com raça ou classe marcada, também as raças ou classes, na cor de cada
- * uma), "da ficha" e a busca; a carta escolhida abre à direita. Não mexe na ficha: avisa o que foi escolhido.
+ * uma), "da ficha" (opcional) e a busca; a carta escolhida abre à direita. Não mexe na ficha: avisa o que foi escolhido.
  */
 @Component({
   selector: 'app-escolher-habilidade',
@@ -212,7 +212,7 @@ const ORIGENS: readonly { id: OrigemHabilidade | ''; nome: string }[] = [
   `,
 })
 export class EscolherHabilidade implements OnInit {
-  /** Classes e raças da ficha (de `gruposDaFicha`); com alguma, o catálogo abre mostrando só o que vale para elas. */
+  /** Classes e raças da ficha (de `gruposDaFicha`), para a opção "Da ficha" do filtro. */
   readonly gruposDaFicha = input<readonly string[]>([]);
   /** Ids do catálogo que a ficha já tem. */
   readonly conhecidas = input<readonly string[]>([]);
@@ -266,8 +266,8 @@ export class EscolherHabilidade implements OnInit {
     return (o === 'raca' ? RACAS : CLASSES).filter((g) => presentes.has(g));
   });
 
+  // O catálogo abre com tudo: origem em "todas" e todas as classes e raças.
   ngOnInit(): void {
-    this.daFicha.set(this.gruposDaFicha().length > 0);
     // Começa a carregar já na primeira tela: quando a pessoa escolher o livro, a lista costuma estar pronta.
     carregarCatalogoDeHabilidades().then(
       (lista) => this.catalogo.set(lista),

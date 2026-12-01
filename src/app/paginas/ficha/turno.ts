@@ -1,4 +1,7 @@
+import { CdkDrag, CdkDragDrop, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ATRASO_DO_ARRASTE } from '../../componentes/arrastar';
+import { juntarOrdem, ordenarPorChave } from '../../regras/ordem';
 import { Personagem } from '../../modelos/personagem';
 import {
   metrosDeDeslocamento,
@@ -16,7 +19,7 @@ import {
 import { NgTemplateOutlet } from '@angular/common';
 import { Modal } from '../../componentes/modal';
 import { ICONES_DAS_REGRAS } from '../../componentes/icones-regras';
-import { iconeDaEscola } from '../../componentes/icones-magias';
+import { iconeDaMagia } from '../../componentes/icones-magias';
 import { tipoDeDano } from '../../componentes/seletor-tipo-dano';
 import { EstadoFicha } from '../../servicos/estado-ficha.service';
 
@@ -39,7 +42,7 @@ const ORIGEM: Record<OpcaoDoTurno['origem'], string> = {
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-turno',
-  imports: [Modal, NgTemplateOutlet],
+  imports: [Modal, NgTemplateOutlet, CdkDropList, CdkDrag],
   template: `
     <section class="secao turno">
       <svg class="turno-defs" aria-hidden="true" focusable="false">
@@ -170,9 +173,21 @@ const ORIGEM: Record<OpcaoDoTurno['origem'], string> = {
           } @else {
             @let daFicha = opcoes(tipo, false);
             @if (daFicha.length) {
-              <ul class="turno-opcoes">
+              <!-- Arrastar um cartão muda a ordem (no toque, segurar um instante antes). -->
+              <ul
+                class="turno-opcoes"
+                cdkDropList
+                cdkDropListOrientation="mixed"
+                [cdkDropListData]="daFicha"
+                (cdkDropListDropped)="soltar($event)"
+              >
                 @for (o of daFicha; track o.chave) {
-                  <li class="turno-item">
+                  <li
+                    class="turno-item"
+                    cdkDrag
+                    cdkDragPreviewContainer="parent"
+                    [cdkDragStartDelay]="ATRASO_DO_ARRASTE"
+                  >
                     <!-- Bloco como no livro: título gótico na cor, os números com rótulo e o texto embaixo. -->
                     <button
                       type="button"
@@ -190,7 +205,7 @@ const ORIGEM: Record<OpcaoDoTurno['origem'], string> = {
                               o.aparencia
                                 ? iconeDeHabilidade(o.aparencia.icone, o.aparencia.origem).d
                                 : o.magia
-                                  ? iconeDaEscola(o.magia.escola)
+                                  ? iconeDaMagia(o.magia.icone, o.magia.escola)
                                   : ICONES[o.origem === 'regra' ? 'habilidade' : o.origem]
                             "
                           />
@@ -344,11 +359,12 @@ export class Turno {
   private readonly estado = inject(EstadoFicha);
 
   protected readonly TIPOS = TIPOS_DE_ACAO;
+  protected readonly ATRASO_DO_ARRASTE = ATRASO_DO_ARRASTE;
   protected readonly ORIGEM = ORIGEM;
   protected readonly ICONES = ICONES_DO_TURNO;
   protected readonly tipoDeDano = tipoDeDano;
   protected readonly iconeDeHabilidade = iconeDeHabilidade;
-  protected readonly iconeDaEscola = iconeDaEscola;
+  protected readonly iconeDaMagia = iconeDaMagia;
   protected readonly ICONES_DAS_REGRAS = ICONES_DAS_REGRAS;
   /** A opção cuja descrição completa está aberta. */
   protected readonly lendo = signal<OpcaoDoTurno | null>(null);
@@ -375,7 +391,17 @@ export class Turno {
 
   /** As da ficha (ataques, magias, habilidades) ou só as regras básicas. Recalculado a cada verificação da tela. */
   protected opcoes(tipo: TipoAcao, regras: boolean): OpcaoDoTurno[] {
-    return opcoesDoTurno(this.p, tipo).filter((o) => (o.origem === 'regra') === regras);
+    const lista = opcoesDoTurno(this.p, tipo).filter((o) => (o.origem === 'regra') === regras);
+    return regras ? lista : ordenarPorChave(lista, (o) => o.chave, this.p.ordemDoTurno);
+  }
+
+  /** Soltar um cartão arrastado: guarda a nova ordem das opções daquele tipo de ação. */
+  protected soltar(e: CdkDragDrop<OpcaoDoTurno[]>): void {
+    if (e.previousIndex === e.currentIndex) return;
+    const chaves = e.container.data.map((o) => o.chave);
+    moveItemInArray(chaves, e.previousIndex, e.currentIndex);
+    this.p.ordemDoTurno = juntarOrdem(this.p.ordemDoTurno, chaves);
+    this.estado.salvarDepois();
   }
 
   protected escolhida(o: OpcaoDoTurno): boolean {

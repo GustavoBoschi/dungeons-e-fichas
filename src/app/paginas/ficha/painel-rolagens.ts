@@ -11,12 +11,13 @@ import {
 } from '@angular/core';
 import { ItemRolagem } from '../../componentes/item-rolagem';
 import { CORES_DAS_ROLAGENS } from '../../modelos/personagem';
+import { SeletorCor } from '../../componentes/seletor-cor';
 import { EstadoFicha } from '../../servicos/estado-ficha.service';
 import { RolagensService } from '../../servicos/rolagens.service';
 
 @Component({
   selector: 'app-painel-rolagens',
-  imports: [ItemRolagem],
+  imports: [ItemRolagem, SeletorCor],
   templateUrl: './painel-rolagens.html',
 })
 export class PainelRolagens {

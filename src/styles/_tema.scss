@@ -31,6 +31,23 @@
   --rt-verde: #5ed491;
   --rt-azul: #74a6f1;
   --rt-roxo: #be83d8;
+  // O resto da paleta das cores escolhidas (ataques, habilidades, magias, rolagens), no tom para fundo escuro.
+  --pal-carmim: #e0475f;
+  --pal-coral: #ff7f6b;
+  --pal-salmao: #f7a08f;
+  --pal-ambar: #f2b24b;
+  --pal-oliva: #bcbf52;
+  --pal-lima: #a3d95d;
+  --pal-esmeralda: #3dcb9e;
+  --pal-turquesa: #46cbc6;
+  --pal-ciano: #55c4ea;
+  --pal-celeste: #86bdf7;
+  --pal-anil: #8f92f2;
+  --pal-violeta: #ad8df6;
+  --pal-ameixa: #cb76b6;
+  --pal-magenta: #ea63d3;
+  --pal-marrom: #cc9462;
+  --pal-ardosia: #93a7bc;
 
   --sombra: 0 1px 2px rgba(0, 0, 0, 0.5), 0 16px 40px -16px rgba(0, 0, 0, 0.8);
   color-scheme: dark;
@@ -119,6 +136,23 @@
   --rt-verde: #1e8449;
   --rt-azul: #2e5fa8;
   --rt-roxo: #7d3c98;
+  // O resto da paleta das cores escolhidas, no tom para o fundo claro.
+  --pal-carmim: #9b1f3a;
+  --pal-coral: #c24a35;
+  --pal-salmao: #a94c3f;
+  --pal-ambar: #a3620a;
+  --pal-oliva: #666a10;
+  --pal-lima: #4b7a12;
+  --pal-esmeralda: #0e7659;
+  --pal-turquesa: #0f7471;
+  --pal-ciano: #0d6a8c;
+  --pal-celeste: #2b68a8;
+  --pal-anil: #463ca6;
+  --pal-violeta: #653bad;
+  --pal-ameixa: #843670;
+  --pal-magenta: #9e278b;
+  --pal-marrom: #7a4c27;
+  --pal-ardosia: #4b5e70;
 
   --sombra: 0 1px 2px rgba(20, 20, 30, 0.06), 0 12px 30px -14px rgba(20, 20, 30, 0.22);
   color-scheme: light;
@@ -177,8 +211,9 @@
 
 // Paladino Infernal: cinza prateado (mais claro que os outros temas escuros), com vermelho infernal e dourado.
 :root[data-tema='paladino-infernal'] {
-  --destaque-3: #7d9cc4;
-  --destaque-3-texto: #a6c0e0;
+  // A terceira cor do catálogo é a segunda que o tema já tem.
+  --destaque-3: var(--destaque-2);
+  --destaque-3-texto: var(--destaque-2-texto);
   --mesa: #26282d;
   --barra: #2e3036;
   --papel: #363940;
@@ -203,8 +238,9 @@
 
 // Prodígio Mágico: marrom escuro, com dois azuis (um royal e um celeste).
 :root[data-tema='prodigio-magico'] {
-  --destaque-3: #e0a040;
-  --destaque-3-texto: #f2c06c;
+  // A terceira cor do catálogo é a segunda que o tema já tem.
+  --destaque-3: var(--destaque-2);
+  --destaque-3-texto: var(--destaque-2-texto);
   --mesa: #170f0a;
   --barra: #1f150e;
   --papel: #261a12;
@@ -229,8 +265,9 @@
 
 // Lagarto Curioso: preto de tema escuro com um fundo levemente avermelhado, com vermelho vivo e amarelo.
 :root[data-tema='lagarto-curioso'] {
-  --destaque-3: #4fb865;
-  --destaque-3-texto: #78d68a;
+  // A terceira cor do catálogo é a segunda que o tema já tem.
+  --destaque-3: var(--destaque-2);
+  --destaque-3-texto: var(--destaque-2-texto);
   --mesa: #0e0b0b;
   --barra: #141010;
   --papel: #191414;
@@ -255,8 +292,9 @@
 
 // Inseto Oculto: bege bem escuro e apagado, com roxo e verde.
 :root[data-tema='inseto-oculto'] {
-  --destaque-3: #c9a03a;
-  --destaque-3-texto: #e0be62;
+  // A terceira cor do catálogo é a segunda que o tema já tem.
+  --destaque-3: var(--destaque-2);
+  --destaque-3-texto: var(--destaque-2-texto);
   --mesa: #191712;
   --barra: #211e18;
   --papel: #28251e;

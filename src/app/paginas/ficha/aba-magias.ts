@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { CdkDrag, CdkDragDrop, CdkDropList } from '@angular/cdk/drag-drop';
 import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { EditorRico } from '../../componentes/editor-rico';
@@ -6,9 +7,10 @@ import { IconeDado, iconeDoDado } from '../../componentes/icone-dado';
 import {
   ICONE_DE_CONCENTRACAO,
   ICONE_DE_RITUAL,
-  iconeDaEscola,
+  iconeDaMagia,
 } from '../../componentes/icones-magias';
 import { Modal } from '../../componentes/modal';
+import { SeletorAparencia } from '../../componentes/seletor-aparencia';
 import { EscolherMagia } from './escolher-magia';
 import { SeletorDano } from '../../componentes/seletor-dano';
 import { SeletorTipoDano, tipoDeDano } from '../../componentes/seletor-tipo-dano';
@@ -23,7 +25,7 @@ import { corEscolhida } from '../../componentes/icones-habilidades';
 import { corDaMagia as corDaMagiaOuEscola } from '../../regras/cores-padrao';
 import { ATRIBUTOS } from '../../regras/atributos';
 import { ataqueDeMagia, cdDeMagia, formatarBonus } from '../../regras/calculos';
-import { classeDaFicha, magiaDoCatalogo, MagiaDoLivro } from '../../regras/catalogo-magias';
+import { magiaDoCatalogo, MagiaDoLivro } from '../../regras/catalogo-magias';
 import { dadoPrincipal } from '../../regras/dados';
 import {
   contarPreparadas,
@@ -33,7 +35,6 @@ import {
   livresDe,
   niveisParaConjurar,
   nomeDoNivel,
-  ordenarMagias,
   preparadasMaximas,
   REGRAS_DE_PREPARADAS,
   ROMANOS,
@@ -42,6 +43,8 @@ import {
 import { htmlParaTexto, resumir } from '../../regras/texto-rico';
 import { efeitoNoCartao, TIPOS_DE_ACAO, tipoDaMagia } from '../../regras/turno';
 import { EstadoFicha } from '../../servicos/estado-ficha.service';
+import { ATRASO_DO_ARRASTE } from '../../componentes/arrastar';
+import { reordenar } from '../../regras/ordem';
 import { RolagensService } from '../../servicos/rolagens.service';
 
 const NIVEIS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
@@ -72,6 +75,9 @@ interface Fileira {
     SeletorTipoDano,
     IconeDado,
     EscolherMagia,
+    SeletorAparencia,
+    CdkDropList,
+    CdkDrag,
   ],
   templateUrl: './aba-magias.html',
 })
@@ -94,12 +100,13 @@ export class AbaMagias {
   protected readonly livresDe = livresDe;
   protected readonly totalDe = totalDe;
   protected readonly niveisParaConjurar = niveisParaConjurar;
-  protected readonly iconeDaEscola = iconeDaEscola;
+  protected readonly iconeDaMagia = iconeDaMagia;
   protected readonly tipoDaMagia = tipoDaMagia;
   protected readonly tipoDeDano = tipoDeDano;
   protected readonly contarPreparadas = contarPreparadas;
   protected readonly preparadasMaximas = preparadasMaximas;
   protected readonly CORES = CORES_DAS_ROLAGENS;
+  protected readonly ATRASO_DO_ARRASTE = ATRASO_DO_ARRASTE;
 
   /** Mostra os campos de quantidade de espaços por nível e o limite de preparadas. */
   protected readonly configurando = signal(false);
@@ -128,7 +135,8 @@ export class AbaMagias {
    * escrever os espaços).
    */
   protected fileiras(): Fileira[] {
-    const lista = ordenarMagias(this.m.conhecidas).filter(
+    // Dentro de cada nível, a ordem é a da ficha (a que a pessoa arrumou arrastando).
+    const lista = this.m.conhecidas.filter(
       (mg) => !this.soPreparadas() || mg.nivel === 0 || mg.preparada,
     );
     return NIVEIS.filter(
@@ -137,6 +145,16 @@ export class AbaMagias {
         lista.some((mg) => mg.nivel === n) ||
         (n > 0 && totalDe(this.m.espacos[n - 1]) > 0),
     ).map((nivel) => ({ nivel, magias: lista.filter((mg) => mg.nivel === nivel) }));
+  }
+
+  /** Soltar um ícone arrastado na fileira: a magia vai para o lugar da que estava ali. */
+  protected soltarMagia(e: CdkDragDrop<Magia[]>): void {
+    const lista = e.container.data;
+    const item = lista[e.previousIndex];
+    const alvo = lista[e.currentIndex];
+    if (!item || !alvo || item === alvo) return;
+    this.m.conhecidas = reordenar(this.m.conhecidas, item, alvo);
+    this.estado.salvarDepois();
   }
 
   protected gemas(e: EspacoMagia): number[] {
@@ -251,11 +269,6 @@ export class AbaMagias {
 
   protected pedirNova(nivel: number | null): void {
     this.adicionando.set({ nivel });
-  }
-
-  /** A classe da ficha que tem lista de magias, para o catálogo já abrir filtrado por ela. */
-  protected classeParaFiltro(): string {
-    return classeDaFicha(this.m.classe) || classeDaFicha(this.p.classe);
   }
 
   /** Ids do catálogo das magias que a ficha já tem. */

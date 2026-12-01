@@ -64,7 +64,6 @@
 .entrada,
 .campo-bloco textarea,
 .cartao-texto textarea,
-.personalidade textarea,
 .aliados textarea {
   width: 100%;
   padding: 7px 10px !important;
@@ -1479,112 +1478,124 @@ textarea {
   }
 }
 
-// Inventário
-.moedas {
+// Personagem: retrato fixo à esquerda e o resto ao lado.
+.dossie {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 10px;
+  grid-template-columns: 280px minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
 }
 
-.moeda {
+.dossie-corpo {
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  padding: 10px 6px;
-  border-top: 3px solid var(--cor-moeda);
-  border-radius: 8px;
-  background: var(--campo);
-  input {
-    text-align: center;
-    font-size: 24px;
-    font-weight: 800;
+  gap: 14px;
+}
+
+.dossie .retrato-cartao {
+  position: sticky;
+  top: 12px;
+}
+
+.retrato-fisico {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 12px;
+  label {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
   }
   span {
     font-family: var(--fonte-versalete);
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 700;
     text-transform: lowercase;
     color: var(--tinta-suave);
   }
-  &[data-moeda='pc'] {
-    --cor-moeda: #b87333;
-  }
-  &[data-moeda='pp'] {
-    --cor-moeda: #b8bcc6;
-  }
-  &[data-moeda='pe'] {
-    --cor-moeda: #cdbf7d;
-  }
-  &[data-moeda='po'] {
-    --cor-moeda: #e2b33c;
-  }
-  &[data-moeda='pl'] {
-    --cor-moeda: #dfe3ea;
+  // Parece texto até receber o foco: o retrato fica limpo, mas tudo se edita ali.
+  input {
+    width: 100%;
+    margin-left: -6px;
+    padding: 2px 6px !important;
+    border: 1px solid transparent !important;
+    border-radius: 5px;
+    background: none !important;
+    font-weight: 700;
+    &:hover {
+      border-color: var(--linha-fina) !important;
+    }
+    &:focus {
+      border-color: var(--destaque) !important;
+      background: var(--campo) !important;
+    }
   }
 }
 
-// Personagem
-.personalidade {
+.retrato-link {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  textarea {
-    flex: 1;
-    min-height: 170px;
-  }
-}
-
-.alternador {
-  display: flex;
-  align-items: center;
   gap: 4px;
-}
-
-.alternador-titulo {
-  flex: 1;
-  margin: 0;
-  font-family: var(--fonte-titulo);
-  font-size: 24px;
-  font-weight: 600;
-  text-align: center;
-}
-
-// Um ponto por campo: cheio = já tem texto; contorno no destaque = o que está aberto.
-.alternador-pontos {
-  display: flex;
-  gap: 7px;
-  margin-left: 6px;
-}
-
-.ponto {
-  width: 9px;
-  height: 9px;
-  border: 1.5px solid var(--tinta-suave) !important;
-  border-radius: 50%;
-  &.escrito {
-    background: var(--tinta-suave) !important;
+  padding-top: 10px;
+  border-top: 1px solid var(--linha-fina);
+  span {
+    font-family: var(--fonte-versalete);
+    font-size: 12.5px;
+    font-weight: 700;
+    text-transform: lowercase;
+    color: var(--tinta-suave);
   }
-  &[aria-selected='true'] {
-    border-color: var(--destaque) !important;
-    transform: scale(1.3);
-  }
-  &[aria-selected='true'].escrito {
-    background: var(--destaque) !important;
+  .entrada {
+    font-size: 13.5px;
   }
 }
 
-.fisico {
+.persona-grade {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  margin-bottom: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.persona {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--cor-item);
+  border-radius: 6px;
+  background: var(--painel);
+  span {
+    font-family: var(--fonte-versalete);
+    font-size: 13.5px;
+    font-weight: 700;
+    text-transform: lowercase;
+    color: var(--cor-item);
+  }
+  // A caixa cresce com o texto (field-sizing), a partir de três linhas.
+  textarea {
+    min-height: 4.8em;
+    padding: 4px 6px !important;
+    margin: 0 -6px;
+    border: 1px solid transparent !important;
+    border-radius: 5px;
+    background: none !important;
+    resize: none;
+    field-sizing: content;
+    &:hover {
+      border-color: var(--linha-fina) !important;
+    }
+    &:focus {
+      border-color: var(--cor-item) !important;
+      background: var(--campo) !important;
+    }
+  }
 }
 
 .aliados {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 150px;
-  gap: 10px;
+  grid-template-columns: 130px minmax(0, 1fr);
+  gap: 12px;
   textarea {
     min-height: 190px;
   }
@@ -1593,21 +1604,49 @@ textarea {
 .simbolo {
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 6px;
 }
 
-.simbolo-imagem {
-  height: 112px;
+// O símbolo como emblema redondo, no anel da terceira cor do tema.
+.emblema-grande {
+  width: 104px;
+  height: 104px;
   display: grid;
   place-items: center;
   overflow: hidden;
-  border-radius: 8px;
-  background: var(--campo);
+  border: 2px solid var(--destaque-3);
+  border-radius: 50%;
+  background: var(--painel);
   color: var(--tinta-suave);
+  font-family: var(--fonte-versalete);
+  font-size: 13px;
+  text-transform: lowercase;
   img {
-    max-width: 100%;
-    max-height: 100%;
-    object-fit: contain;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+@media (max-width: 860px) {
+  .dossie {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dossie .retrato-cartao {
+    position: static;
+  }
+  .dossie .retrato-quadro {
+    max-width: 200px;
+    width: 100%;
+    margin: 0 auto;
+  }
+}
+
+@media (max-width: 560px) {
+  .persona-grade,
+  .aliados {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

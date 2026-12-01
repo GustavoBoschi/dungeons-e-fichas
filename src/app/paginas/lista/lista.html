@@ -25,22 +25,42 @@
     <p class="lista-erro" role="alert">{{ erro() }}</p>
   }
 
-  <ul class="registro">
+  <!-- Cada ficha como o retrato da aba Personagem: a imagem (ou a inicial), o nome, a linha de raça e classe. -->
+  <ul class="fichas-grade">
     @for (p of fichas.fichas(); track p.id) {
-      <li class="registro-linha">
-        <a class="registro-corpo" [routerLink]="['/ficha', p.id]">
-          <span class="registro-nome">{{ p.nome || 'Sem nome' }}</span>
-          <span class="registro-resumo">{{ resumo(p) }}</span>
+      <li class="retrato-cartao ficha-cartao">
+        <a class="ficha-abrir" [routerLink]="['/ficha', p.id]">
+          <span class="retrato-quadro">
+            @if (p.detalhes.aparenciaImagem) {
+              <img [src]="p.detalhes.aparenciaImagem" alt="" />
+            } @else {
+              <span class="retrato-letra" aria-hidden="true">{{ inicial(p) }}</span>
+            }
+          </span>
+          <span class="retrato-nome">{{ p.nome || 'Sem nome' }}</span>
+          <span class="ficha-quem">{{ racaEClasse(p) || 'Ficha em branco' }}</span>
+          <!-- Nível, CA e PV em caixinhas iguais; a barrinha mostra quanto da vida resta. -->
+          <span class="ficha-numeros">
+            <span>
+              <small>nível</small>
+              <b>{{ p.nivel || '—' }}</b>
+            </span>
+            <span>
+              <small>CA</small>
+              <b>{{ caDoPersonagem(p) }}</b>
+            </span>
+            <span>
+              <small>PV</small>
+              <b>{{ p.pvMax ? (p.pvAtual ?? p.pvMax) + '/' + p.pvMax : '—' }}</b>
+              @if (vida(p); as v) {
+                <i class="ficha-vida" [class.baixa]="v <= 30" aria-hidden="true"
+                  ><i [style.width.%]="v"></i
+                ></i>
+              }
+            </span>
+          </span>
         </a>
-        <span class="registro-numeros">
-          <span title="Classe de armadura"><small>CA</small> {{ caDoPersonagem(p) }}</span>
-          @if (p.pvMax) {
-            <span title="Pontos de vida"
-              ><small>PV</small> {{ p.pvAtual ?? p.pvMax }}/{{ p.pvMax }}</span
-            >
-          }
-        </span>
-        <div class="registro-acoes">
+        <div class="ficha-acoes">
           @if (confirmando() === p.id) {
             <span class="aviso-excluir">Excluir {{ p.nome || 'esta ficha' }}?</span>
             <button type="button" class="botao perigo" (click)="excluir(p.id)">Excluir</button>

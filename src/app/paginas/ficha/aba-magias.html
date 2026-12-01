@@ -195,46 +195,58 @@
           </div>
 
           <div class="ladrilhos">
-            @for (mg of f.magias; track mg.id) {
-              @let tipo = tipoDaMagia(mg);
-              <button
-                type="button"
-                class="ladrilho"
-                [style.--cor-mg]="corDaMagia(mg)"
-                [class.apagado]="mg.nivel > 0 && !mg.preparada"
-                [class.aberto]="selecionada() === mg.id"
-                [attr.aria-pressed]="selecionada() === mg.id"
-                [title]="tituloDoLadrilho(mg)"
-                (click)="selecionar(mg)"
-                (contextmenu)="alternarPreparada(mg, $event)"
-              >
-                <span class="ladrilho-icone">
-                  <svg class="ladrilho-escola" viewBox="0 0 512 512" aria-hidden="true">
-                    <path [attr.d]="iconeDaEscola(mg.escola)" />
-                  </svg>
-                  @if (tipo) {
-                    <ng-container
-                      *ngTemplateOutlet="
-                        simbolo;
-                        context: { $implicit: tipo, classe: 'ladrilho-acao' }
-                      "
-                    />
-                  }
-                  @if (mg.concentracao) {
-                    <span
-                      class="ladrilho-canto"
-                      [class.ativa]="m.concentrando === mg.id"
-                      title="Concentração"
-                    >
-                      <svg viewBox="0 0 512 512" aria-hidden="true">
-                        <path [attr.d]="ICONE_DE_CONCENTRACAO" />
-                      </svg>
-                    </span>
-                  }
-                </span>
-                <span class="ladrilho-nome">{{ mg.nome || 'Sem nome' }}</span>
-              </button>
-            }
+            <!-- Arrastar um ícone muda a ordem das magias dentro do nível. -->
+            <div
+              class="ladrilhos-lista"
+              cdkDropList
+              cdkDropListOrientation="mixed"
+              [cdkDropListData]="f.magias"
+              (cdkDropListDropped)="soltarMagia($event)"
+            >
+              @for (mg of f.magias; track mg.id) {
+                @let tipo = tipoDaMagia(mg);
+                <button
+                  type="button"
+                  cdkDrag
+                  cdkDragPreviewContainer="parent"
+                  [cdkDragStartDelay]="ATRASO_DO_ARRASTE"
+                  class="ladrilho"
+                  [style.--cor-mg]="corDaMagia(mg)"
+                  [class.apagado]="mg.nivel > 0 && !mg.preparada"
+                  [class.aberto]="selecionada() === mg.id"
+                  [attr.aria-pressed]="selecionada() === mg.id"
+                  [title]="tituloDoLadrilho(mg)"
+                  (click)="selecionar(mg)"
+                  (contextmenu)="alternarPreparada(mg, $event)"
+                >
+                  <span class="ladrilho-icone">
+                    <svg class="ladrilho-escola" viewBox="0 0 512 512" aria-hidden="true">
+                      <path [attr.d]="iconeDaMagia(mg.icone, mg.escola)" />
+                    </svg>
+                    @if (tipo) {
+                      <ng-container
+                        *ngTemplateOutlet="
+                          simbolo;
+                          context: { $implicit: tipo, classe: 'ladrilho-acao' }
+                        "
+                      />
+                    }
+                    @if (mg.concentracao) {
+                      <span
+                        class="ladrilho-canto"
+                        [class.ativa]="m.concentrando === mg.id"
+                        title="Concentração"
+                      >
+                        <svg viewBox="0 0 512 512" aria-hidden="true">
+                          <path [attr.d]="ICONE_DE_CONCENTRACAO" />
+                        </svg>
+                      </span>
+                    }
+                  </span>
+                  <span class="ladrilho-nome">{{ mg.nome || 'Sem nome' }}</span>
+                </button>
+              }
+            </div>
             <button
               type="button"
               class="ladrilho ladrilho-novo"
@@ -277,7 +289,7 @@
         @let tipo = tipoDaMagia(mg);
         <div class="carta-topo">
           <svg class="carta-escola" viewBox="0 0 512 512" aria-hidden="true">
-            <path [attr.d]="iconeDaEscola(mg.escola)" />
+            <path [attr.d]="iconeDaMagia(mg.icone, mg.escola)" />
           </svg>
           <div class="carta-titulo">
             <h4>{{ mg.nome || 'Sem nome' }}</h4>
@@ -480,7 +492,6 @@
 @if (adicionando(); as a) {
   <app-escolher-magia
     [nivel]="a.nivel"
-    [classeInicial]="classeParaFiltro()"
     [conhecidas]="doCatalogo()"
     (criar)="criarEmBranco($event)"
     (escolher)="escolherDoLivro($event)"
@@ -489,151 +500,163 @@
 }
 
 @if (aberta(); as mg) {
-  <app-modal [titulo]="mg.nome || 'Nova magia'" [largo]="true" (fechar)="fechar()">
+  <app-modal
+    [titulo]="mg.nome || 'Nova magia'"
+    [largo]="!editando()"
+    [amplo]="editando()"
+    (fechar)="fechar()"
+  >
     @if (editando()) {
-      <div class="formulario">
-        <label class="campo campo-largo">
-          <span>Nome</span>
-          <input [(ngModel)]="mg.nome" placeholder="Ex.: Bola de Fogo" />
-        </label>
-        <label class="campo">
-          <span>Nível</span>
-          <select [(ngModel)]="mg.nivel">
-            @for (n of NIVEIS; track n) {
-              <option [ngValue]="n">{{ n === 0 ? 'Truque' : n + 'º nível' }}</option>
-            }
-          </select>
-        </label>
-        <label class="campo">
-          <span>Escola</span>
-          <select [(ngModel)]="mg.escola">
-            <option ngValue="">—</option>
-            @for (e of ESCOLAS; track e) {
-              <option [ngValue]="e">{{ e }}</option>
-            }
-          </select>
-        </label>
-        <label class="campo">
-          <span>Tempo de conjuração</span>
-          <input [(ngModel)]="mg.tempo" placeholder="1 ação" list="tempos-de-conjuracao" />
-          <datalist id="tempos-de-conjuracao">
-            @for (t of TEMPOS; track t) {
-              <option [value]="t"></option>
-            }
-          </datalist>
-        </label>
-        <label class="campo">
-          <span>Alcance</span>
-          <input [(ngModel)]="mg.alcance" placeholder="18 metros" />
-        </label>
-        <label class="campo">
-          <span>Componentes</span>
-          <input [(ngModel)]="mg.componentes" placeholder="V, S, M" />
-        </label>
-        <label class="campo">
-          <span>Duração</span>
-          <input [(ngModel)]="mg.duracao" placeholder="Instantânea" />
-        </label>
-        <div class="campo campo-cor">
-          <span>Cor</span>
-          <div class="cores-hab" role="radiogroup" aria-label="Cor da magia">
-            <button
-              type="button"
-              role="radio"
-              class="cor-hab cor-da-origem"
-              [style.--cor-hab]="corDaEscola(mg)"
-              [attr.aria-checked]="!mg.cor"
-              (click)="mg.cor = ''"
-              title="A cor da escola"
-              aria-label="A cor da escola"
-            ></button>
-            @for (c of CORES; track c.id) {
-              <button
-                type="button"
-                role="radio"
-                class="cor-hab"
-                [style.--cor-hab]="corDaCor(c.id)"
-                [attr.aria-checked]="mg.cor === c.id"
-                (click)="mg.cor = c.id"
-                [title]="c.nome"
-                [attr.aria-label]="c.nome"
-              ></button>
-            }
-          </div>
-        </div>
-        <div class="campo campo-largo campo-checks">
-          <label><input type="checkbox" [(ngModel)]="mg.concentracao" /> Concentração</label>
-          <label><input type="checkbox" [(ngModel)]="mg.ritual" /> Ritual</label>
-          @if (mg.nivel > 0) {
-            <label><input type="checkbox" [(ngModel)]="mg.preparada" /> Preparada</label>
-          }
-        </div>
-
-        <!-- Efeito: o que a carta e o turno mostram e o que dá para rolar. -->
-        <div class="campo campo-largo efeito-campos">
-          <span>Efeito</span>
-          <div class="efeito-linha">
-            <select [(ngModel)]="mg.efeito" aria-label="Como a magia acerta">
-              <option ngValue="">Sem rolagem</option>
-              <option ngValue="ataque">Ataque de magia</option>
-              <option ngValue="resistencia">Teste de resistência</option>
-              <option ngValue="dano">Dano sem teste</option>
-              <option ngValue="cura">Cura</option>
-            </select>
-            @if (mg.efeito === 'resistencia') {
-              <select [(ngModel)]="mg.resistencia" aria-label="Atributo do teste de resistência">
-                <option ngValue="">Atributo…</option>
-                @for (a of ATRIBUTOS; track a.id) {
-                  <option [ngValue]="a.id">{{ a.nome }}</option>
+      <!-- Edição: a aparência à esquerda, o formulário em blocos à direita. -->
+      <div class="editor-amplo">
+        <aside class="editor-lado">
+          <app-seletor-aparencia
+            [(icone)]="mg.icone"
+            [(cor)]="mg.cor"
+            [corPadrao]="corDaEscola(mg)"
+            [iconePadrao]="iconeDaMagia('', mg.escola)"
+            nomePadrao="Da escola"
+          />
+        </aside>
+        <div class="editor-form">
+          <section class="editor-bloco">
+            <h4>O essencial</h4>
+            <label class="campo editor-largo">
+              <span>Nome</span>
+              <input [(ngModel)]="mg.nome" placeholder="Ex.: Bola de Fogo" />
+            </label>
+            <label class="campo">
+              <span>Nível</span>
+              <select [(ngModel)]="mg.nivel">
+                @for (n of NIVEIS; track n) {
+                  <option [ngValue]="n">{{ n === 0 ? 'Truque' : n + 'º nível' }}</option>
                 }
               </select>
-              <label class="efeito-check"
-                ><input type="checkbox" [(ngModel)]="mg.metade" /> Metade se passar</label
-              >
+            </label>
+            <label class="campo">
+              <span>Escola</span>
+              <select [(ngModel)]="mg.escola">
+                <option ngValue="">—</option>
+                @for (e of ESCOLAS; track e) {
+                  <option [ngValue]="e">{{ e }}</option>
+                }
+              </select>
+            </label>
+            @if (mg.nivel > 0) {
+              <div class="campo">
+                <span>Na ficha</span>
+                <label class="editor-marca"
+                  ><input type="checkbox" [(ngModel)]="mg.preparada" /> Preparada</label
+                >
+              </div>
             }
-          </div>
-          @if (mg.efeito) {
-            <div class="efeito-linha">
-              <span class="efeito-rotulo">{{ mg.efeito === 'cura' ? 'Cura' : 'Dano' }}</span>
-              <app-seletor-dano [(valor)]="mg.dano" [nomeDoAtaque]="mg.nome" />
-              @if (mg.efeito !== 'cura') {
-                <app-seletor-tipo-dano [(valor)]="mg.tipoDano" [nomeDoAtaque]="mg.nome" />
-              }
-              <label class="efeito-check"
-                ><input type="checkbox" [(ngModel)]="mg.somarMod" /> Soma o modificador de
-                conjuração</label
-              >
-            </div>
-            <div class="efeito-linha">
-              <span class="efeito-rotulo">{{
-                mg.nivel === 0 ? 'A mais nos níveis 5, 11 e 17' : 'A mais por nível acima'
-              }}</span>
-              <app-seletor-dano [(valor)]="mg.danoPorNivel" [nomeDoAtaque]="mg.nome" />
-              @if (mg.danoPorNivel) {
-                <button type="button" class="botao-texto" (click)="mg.danoPorNivel = ''">
-                  tirar
-                </button>
-              }
-            </div>
-          }
-        </div>
+          </section>
 
-        <label class="campo campo-largo">
-          <span
-            >Descrição breve
-            <small>(aparece na carta; vazia, usa o começo da descrição)</small></span
-          >
-          <input
-            [(ngModel)]="mg.resumo"
-            placeholder="Ex.: Esfera de 6 m de raio explode em chamas"
-          />
-        </label>
-        <div class="campo campo-largo">
-          <span>Descrição completa</span>
-          <app-editor-rico
-            [(valor)]="mg.descricao"
-            placeholder="Cole ou escreva o texto da magia"
-          />
+          <section class="editor-bloco">
+            <h4>Conjuração</h4>
+            <label class="campo">
+              <span>Tempo</span>
+              <input [(ngModel)]="mg.tempo" placeholder="1 ação" list="tempos-de-conjuracao" />
+              <datalist id="tempos-de-conjuracao">
+                @for (t of TEMPOS; track t) {
+                  <option [value]="t"></option>
+                }
+              </datalist>
+            </label>
+            <label class="campo">
+              <span>Alcance</span>
+              <input [(ngModel)]="mg.alcance" placeholder="18 metros" />
+            </label>
+            <label class="campo">
+              <span>Duração</span>
+              <input [(ngModel)]="mg.duracao" placeholder="Instantânea" />
+            </label>
+            <label class="campo editor-dois">
+              <span>Componentes</span>
+              <input [(ngModel)]="mg.componentes" placeholder="V, S, M" />
+            </label>
+            <div class="campo">
+              <span>Marcas</span>
+              <div class="editor-marcas">
+                <label class="editor-marca"
+                  ><input type="checkbox" [(ngModel)]="mg.concentracao" /> Concentração</label
+                >
+                <label class="editor-marca"
+                  ><input type="checkbox" [(ngModel)]="mg.ritual" /> Ritual</label
+                >
+              </div>
+            </div>
+          </section>
+
+          <!-- Efeito: o que a carta e o turno mostram e o que dá para rolar. -->
+          <section class="editor-bloco efeito-campos">
+            <h4>Efeito</h4>
+            <div class="efeito-linha editor-largo">
+              <select [(ngModel)]="mg.efeito" aria-label="Como a magia acerta">
+                <option ngValue="">Sem rolagem</option>
+                <option ngValue="ataque">Ataque de magia</option>
+                <option ngValue="resistencia">Teste de resistência</option>
+                <option ngValue="dano">Dano sem teste</option>
+                <option ngValue="cura">Cura</option>
+              </select>
+              @if (mg.efeito === 'resistencia') {
+                <select [(ngModel)]="mg.resistencia" aria-label="Atributo do teste de resistência">
+                  <option ngValue="">Atributo…</option>
+                  @for (a of ATRIBUTOS; track a.id) {
+                    <option [ngValue]="a.id">{{ a.nome }}</option>
+                  }
+                </select>
+                <label class="efeito-check"
+                  ><input type="checkbox" [(ngModel)]="mg.metade" /> Metade se passar</label
+                >
+              }
+            </div>
+            @if (mg.efeito) {
+              <div class="efeito-linha editor-largo">
+                <span class="efeito-rotulo">{{ mg.efeito === 'cura' ? 'Cura' : 'Dano' }}</span>
+                <app-seletor-dano [(valor)]="mg.dano" [nomeDoAtaque]="mg.nome" />
+                @if (mg.efeito !== 'cura') {
+                  <app-seletor-tipo-dano [(valor)]="mg.tipoDano" [nomeDoAtaque]="mg.nome" />
+                }
+                <label class="efeito-check"
+                  ><input type="checkbox" [(ngModel)]="mg.somarMod" /> Soma o modificador de
+                  conjuração</label
+                >
+              </div>
+              <div class="efeito-linha editor-largo">
+                <span class="efeito-rotulo">{{
+                  mg.nivel === 0 ? 'A mais nos níveis 5, 11 e 17' : 'A mais por nível acima'
+                }}</span>
+                <app-seletor-dano [(valor)]="mg.danoPorNivel" [nomeDoAtaque]="mg.nome" />
+                @if (mg.danoPorNivel) {
+                  <button type="button" class="botao-texto" (click)="mg.danoPorNivel = ''">
+                    tirar
+                  </button>
+                }
+              </div>
+            }
+          </section>
+
+          <section class="editor-bloco">
+            <h4>Texto</h4>
+            <label class="campo editor-largo">
+              <span
+                >Descrição breve
+                <small>(aparece na carta; vazia, usa o começo da descrição)</small></span
+              >
+              <input
+                [(ngModel)]="mg.resumo"
+                placeholder="Ex.: Esfera de 6 m de raio explode em chamas"
+              />
+            </label>
+            <div class="campo editor-largo">
+              <span>Descrição completa</span>
+              <app-editor-rico
+                [(valor)]="mg.descricao"
+                placeholder="Cole ou escreva o texto da magia"
+              />
+            </div>
+          </section>
         </div>
       </div>
     } @else {

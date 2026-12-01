@@ -1,9 +1,20 @@
-<!-- Cartas com selo: o símbolo (e a cor) de cada habilidade num selo no alto, a origem escrita ao lado. -->
+<!--
+  Cartas com selo: o símbolo (e a cor) de cada habilidade num selo no alto, a origem escrita ao lado. Arrastar uma
+  carta muda a ordem (no toque, segurar um instante antes de arrastar).
+-->
 <div class="aba-conteudo habilidades">
-  <div class="cartas-hab">
-    @for (h of ordenadas(); track h.id) {
+  <div
+    class="cartas-hab"
+    cdkDropList
+    cdkDropListOrientation="mixed"
+    (cdkDropListDropped)="soltar($event)"
+  >
+    @for (h of p.habilidades; track h.id) {
       <div
         class="carta-hab"
+        cdkDrag
+        cdkDragPreviewContainer="parent"
+        [cdkDragStartDelay]="ATRASO_DO_ARRASTE"
         role="button"
         tabindex="0"
         [attr.data-origem]="h.origem"
@@ -44,7 +55,14 @@
         }
       </div>
     }
-    <button type="button" class="carta-nova" (click)="adicionando.set(true)">
+    <!-- Fica parado no fim: as cartas passam por ele, mas a ordem nunca o coloca no meio. -->
+    <button
+      type="button"
+      class="carta-nova"
+      cdkDrag
+      cdkDragDisabled
+      (click)="adicionando.set(true)"
+    >
       + Nova habilidade
     </button>
   </div>
@@ -61,145 +79,101 @@
 }
 
 @if (aberta(); as h) {
-  <app-modal [titulo]="h.nome || 'Nova habilidade'" [largo]="true" (fechar)="fechar()">
+  <app-modal
+    [titulo]="h.nome || 'Nova habilidade'"
+    [largo]="!editando()"
+    [amplo]="editando()"
+    (fechar)="fechar()"
+  >
     @if (editando()) {
-      <div class="formulario">
-        <label class="campo campo-largo">
-          <span>Nome</span>
-          <input [(ngModel)]="h.nome" placeholder="Ex.: Fúria" />
-        </label>
-        <label class="campo">
-          <span>Origem</span>
-          <select [(ngModel)]="h.origem">
-            @for (o of ORIGENS; track o.id) {
-              <option [ngValue]="o.id">{{ o.singular }}</option>
-            }
-          </select>
-        </label>
-
-        <!-- Ícone e cor da carta (e do cartão no turno); sem escolha, valem os da origem. -->
-        <div class="campo campo-icone">
-          <span>Ícone</span>
-          <button
-            type="button"
-            class="icone-atual"
-            [attr.data-origem]="h.origem"
-            [style.--cor-hab]="corDaHabilidade(h.origem, h.cor)"
-            [attr.aria-expanded]="escolhendoIcone()"
-            (click)="escolhendoIcone.set(!escolhendoIcone())"
-          >
-            <svg viewBox="0 0 512 512" aria-hidden="true"><path [attr.d]="icone(h).d" /></svg>
-            {{ h.icone ? icone(h).nome : 'Padrão da origem' }}
-          </button>
-        </div>
-        <div class="campo campo-cor">
-          <span>Cor</span>
-          <div class="cores-hab" role="radiogroup" aria-label="Cor da habilidade">
-            <button
-              type="button"
-              role="radio"
-              class="cor-hab cor-da-origem"
-              [style.--cor-hab]="corDaHabilidade(h.origem, '')"
-              [attr.aria-checked]="!h.cor"
-              (click)="h.cor = ''"
-              title="A cor da origem"
-              aria-label="A cor da origem"
-            ></button>
-            @for (c of CORES; track c.id) {
-              <button
-                type="button"
-                role="radio"
-                class="cor-hab"
-                [style.--cor-hab]="corDaHabilidade(h.origem, c.id)"
-                [attr.aria-checked]="h.cor === c.id"
-                (click)="h.cor = c.id"
-                [title]="c.nome"
-                [attr.aria-label]="c.nome"
-              ></button>
-            }
-          </div>
-        </div>
-        @if (escolhendoIcone()) {
-          <div class="campo campo-largo">
-            <div class="galeria-icones" role="listbox" aria-label="Ícones">
-              <button
-                type="button"
-                role="option"
-                class="icone-opcao"
-                [attr.aria-selected]="!h.icone"
-                (click)="escolherIcone(h, '')"
-              >
-                <svg viewBox="0 0 512 512" aria-hidden="true">
-                  <path [attr.d]="iconeDaOrigem(h.origem).d" />
-                </svg>
-                <small>Padrão</small>
-              </button>
-              @for (i of ICONES; track i.id) {
-                <button
-                  type="button"
-                  role="option"
-                  class="icone-opcao"
-                  [attr.aria-selected]="h.icone === i.id"
-                  (click)="escolherIcone(h, i.id)"
-                  [title]="i.nome"
-                >
-                  <svg viewBox="0 0 512 512" aria-hidden="true"><path [attr.d]="i.d" /></svg>
-                  <small>{{ i.nome }}</small>
-                </button>
-              }
-            </div>
-          </div>
-        }
-
-        <label class="campo">
-          <span>Usos</span>
-          <select
-            [(ngModel)]="h.usosRegra"
-            title="Escreva o número ou use uma regra (ela acompanha a ficha)"
-          >
-            @for (r of REGRAS_DE_USOS; track r.id) {
-              <option [ngValue]="r.id">{{ r.nome }}</option>
-            }
-          </select>
-        </label>
-        @if (!h.usosRegra) {
-          <label class="campo">
-            <span>Quantos usos</span>
-            <input
-              type="number"
-              min="0"
-              max="20"
-              [(ngModel)]="h.usosMax"
-              placeholder="Sem limite"
-            />
-          </label>
-        } @else {
-          <div class="campo">
-            <span>Quantos usos <small>(pela ficha)</small></span>
-            <output class="usos-calculados">{{ usosMaximos(p, h) }}</output>
-          </div>
-        }
-        <label class="campo">
-          <span>Recupera em</span>
-          <select [(ngModel)]="h.recarga" [disabled]="!usosMaximos(p, h)">
-            <option ngValue="">Não recupera sozinha</option>
-            <option ngValue="curto">Descanso curto</option>
-            <option ngValue="longo">Descanso longo</option>
-          </select>
-        </label>
-        <label class="campo campo-largo">
-          <span
-            >Descrição breve
-            <small>(aparece no cartão; vazia, usa o começo da descrição)</small></span
-          >
-          <input [(ngModel)]="h.resumo" placeholder="Ex.: +2 de dano e resistência a dano físico" />
-        </label>
-        <div class="campo campo-largo">
-          <span>Descrição completa</span>
-          <app-editor-rico
-            [(valor)]="h.descricao"
-            placeholder="Cole ou escreva o texto da habilidade"
+      <!-- Edição: a aparência à esquerda, o formulário em blocos à direita. -->
+      <div class="editor-amplo">
+        <aside class="editor-lado">
+          <app-seletor-aparencia
+            [(icone)]="h.icone"
+            [(cor)]="h.cor"
+            [corPadrao]="corDaHabilidade(h.origem, '')"
+            [iconePadrao]="iconeDaOrigem(h.origem).d"
+            nomePadrao="Da origem"
           />
+        </aside>
+        <div class="editor-form">
+          <section class="editor-bloco">
+            <h4>O essencial</h4>
+            <label class="campo editor-dois">
+              <span>Nome</span>
+              <input [(ngModel)]="h.nome" placeholder="Ex.: Fúria" />
+            </label>
+            <label class="campo">
+              <span>Origem</span>
+              <select [(ngModel)]="h.origem">
+                @for (o of ORIGENS; track o.id) {
+                  <option [ngValue]="o.id">{{ o.singular }}</option>
+                }
+              </select>
+            </label>
+          </section>
+
+          <section class="editor-bloco">
+            <h4>Usos</h4>
+            <label class="campo">
+              <span>De onde vêm</span>
+              <select
+                [(ngModel)]="h.usosRegra"
+                title="Escreva o número ou use uma regra (ela acompanha a ficha)"
+              >
+                @for (r of REGRAS_DE_USOS; track r.id) {
+                  <option [ngValue]="r.id">{{ r.nome }}</option>
+                }
+              </select>
+            </label>
+            @if (!h.usosRegra) {
+              <label class="campo">
+                <span>Quantos</span>
+                <input
+                  type="number"
+                  min="0"
+                  max="20"
+                  [(ngModel)]="h.usosMax"
+                  placeholder="Sem limite"
+                />
+              </label>
+            } @else {
+              <div class="campo">
+                <span>Quantos <small>(pela ficha)</small></span>
+                <output class="usos-calculados">{{ usosMaximos(p, h) }}</output>
+              </div>
+            }
+            <label class="campo">
+              <span>Recupera em</span>
+              <select [(ngModel)]="h.recarga" [disabled]="!usosMaximos(p, h)">
+                <option ngValue="">Não recupera sozinha</option>
+                <option ngValue="curto">Descanso curto</option>
+                <option ngValue="longo">Descanso longo</option>
+              </select>
+            </label>
+          </section>
+
+          <section class="editor-bloco">
+            <h4>Texto</h4>
+            <label class="campo editor-largo">
+              <span
+                >Descrição breve
+                <small>(aparece no cartão; vazia, usa o começo da descrição)</small></span
+              >
+              <input
+                [(ngModel)]="h.resumo"
+                placeholder="Ex.: +2 de dano e resistência a dano físico"
+              />
+            </label>
+            <div class="campo editor-largo">
+              <span>Descrição completa</span>
+              <app-editor-rico
+                [(valor)]="h.descricao"
+                placeholder="Cole ou escreva o texto da habilidade"
+              />
+            </div>
+          </section>
         </div>
       </div>
     } @else {
