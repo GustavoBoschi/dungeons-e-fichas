@@ -170,8 +170,8 @@ Como funciona:
   dela. A junção das fichas do navegador com as da nuvem está em `regras/juntar-fichas.ts` (testada).
 - **O link é a chave entre contas.** As regras pedem conta para tudo; os ids são aleatórios e ninguém lista as fichas ou
   as mesas dos outros (só o dono lista as dele). Quem tem conta e o link de uma ficha pode ler e editar aquela ficha (é
-  assim que o mestre a acompanha), então o link deve ir só para o mestre; excluir uma ficha com dono, ou trocar o dono, só
-  o dono.
+  assim que o mestre a acompanha), então o link deve ir só para o mestre. Toda ficha e mesa nasce com o dono (quem a criou), que
+  nunca muda; excluir, só o dono.
 - **Ao vivo.** A ficha aberta escuta o banco: o que o mestre mudar aparece na tela do jogador, e vice-versa. Se os dois mudam a
   ficha no mesmo instante, as mudanças se juntam campo a campo; no mesmo campo, vence quem gravou por último.
 - **Rolagens por ficha.** Cada ficha tem o próprio histórico na nuvem. O painel da ficha mostra o dela; a mesa junta o de todas.

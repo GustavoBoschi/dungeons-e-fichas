@@ -16,7 +16,8 @@ const CHAVE = 'fichas.mesas';
  *
  * Sem conta, a lista é deste navegador e, em outro computador, o mestre abre a mesa pelo link. Com conta, as mesas
  * criadas por ela (`minhas`, com dono) vêm da nuvem em qualquer computador; as abertas pelo link de outro mestre
- * ficam na lista da conta neste navegador. Ao entrar, as mesas da lista sem conta passam para a conta.
+ * ficam na lista da conta neste navegador. Ao entrar, a lista que estava neste navegador sem conta passa para a da
+ * conta (só a lista: a mesa continua de quem a criou).
  */
 @Injectable({ providedIn: 'root' })
 export class MesasService {
@@ -65,7 +66,6 @@ export class MesasService {
     this.conhecidas.set([...daConta, ...soltas]);
     this.gravar();
     apagarLocal(CHAVE);
-    for (const m of soltas) this.nuvem.reivindicarMesa(m.id, uid);
     this.ouvirConta(uid);
   }
 

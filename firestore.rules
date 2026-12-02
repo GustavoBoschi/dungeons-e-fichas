@@ -2,9 +2,9 @@ rules_version = '2';
 
 // Regras do banco da mesa online. Cole no Console do Firebase: Firestore Database → Regras → Publicar.
 //
-// Tudo pede conta (o site só abre depois de entrar). A ficha ou mesa leva `dono` (o uid de quem a criou): o dono
-// lista as suas (é assim que elas abrem em outro computador) e só ele exclui; o dono não muda depois de marcado. Uma
-// ficha ou mesa sem dono (feita antes das contas) ganha dono uma vez, o de quem entra com ela no navegador.
+// Tudo pede conta (o site só abre depois de entrar). Toda ficha e mesa nasce com `dono` (o uid de quem a criou), que
+// nunca muda: o dono lista as suas (é assim que elas abrem em outro computador) e só ele exclui. Não há como uma
+// conta tomar para si uma ficha ou mesa que já existe, nem pelo link.
 //
 // O link é a chave entre contas: os ids são aleatórios (UUID) e ninguém lista as fichas ou mesas dos outros; quem tem
 // conta e o link de uma ficha lê e edita aquela ficha (é assim que o mestre a acompanha), quem tem o da mesa a vê.
@@ -20,15 +20,14 @@ service cloud.firestore {
       return resource.data.get('dono', null);
     }
 
-    // Criar: sem dono, ou com a própria conta como dono.
+    // Criar: só com a própria conta como dono.
     function donoAoCriar() {
-      return !('dono' in request.resource.data) || request.resource.data.dono == request.auth.uid;
+      return request.resource.data.get('dono', null) == request.auth.uid;
     }
 
-    // Editar: o dono fica como está, ou entra (uma vez) a própria conta numa que não tinha.
+    // Editar (quem tem o link): o dono fica como está.
     function donoAoEditar() {
-      return request.resource.data.get('dono', null) == donoAtual()
-        || (donoAtual() == null && request.resource.data.dono == request.auth.uid);
+      return request.resource.data.get('dono', null) == donoAtual();
     }
 
     function ehDoDono() {
@@ -54,8 +53,7 @@ service cloud.firestore {
       allow list: if request.auth != null && ehDoDono();
       allow create: if idValido(ficha) && fichaValida() && donoAoCriar();
       allow update: if idValido(ficha) && fichaValida() && donoAoEditar();
-      // Sem dono (feita antes das contas), quem tem o link exclui; com dono, só ele.
-      allow delete: if idValido(ficha) && (resource == null || donoAtual() == null || ehDoDono());
+      allow delete: if idValido(ficha) && (resource == null || ehDoDono());
 
       match /rolagens/{rolagem} {
         allow read: if idValido(ficha);

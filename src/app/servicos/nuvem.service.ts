@@ -92,9 +92,8 @@ const CONFIGURACAO: FirebaseOptions | null = EMULADOR
  * `fichas/{id}` também guarda `mesa` quando o mestre põe a ficha numa mesa; por isso a ficha é gravada com
  * `merge` (o jogador salvando não apaga a mesa).
  *
- * Com conta, `fichas/{id}` e `mesas/{id}` levam `dono` (o uid de quem as criou). O dono lista as suas pelo
- * `dono`; os outros só abrem pelo link. O dono de uma ficha sem dono pode ser marcado uma vez (a ficha criada
- * antes de entrar na conta), e depois não muda.
+ * `fichas/{id}` e `mesas/{id}` nascem com `dono` (o uid de quem as criou), que não muda. O dono lista as suas pelo
+ * `dono`; os outros só abrem pelo link.
  *
  * Os ids são aleatórios e as regras não deixam listar as coleções: quem tem o link lê e edita.
  */
@@ -186,7 +185,10 @@ export class NuvemService {
 
   // Fichas --------------------------------------------------------------------------
 
-  /** `dono`: o uid da conta, só nas fichas da própria pessoa (a ficha de outro jogador nunca ganha dono aqui). */
+  /**
+   * `dono`: o uid da conta, nas fichas da própria pessoa (as regras exigem o dono ao criar e não deixam trocá-lo). Na
+   * ficha de outro jogador vai sem dono, e o `merge` mantém o que ela tem.
+   */
   gravarFicha(p: Personagem, dono: string | null = null): Promise<void> {
     return this.gravar(({ fs, db }) =>
       fs.setDoc(
@@ -336,22 +338,6 @@ export class NuvemService {
         (e) => this.falhou(e),
       ),
     );
-  }
-
-  /**
-   * Marca a conta como dona de uma mesa que ainda não tem dono (criada antes de entrar). A mesa de outro mestre é
-   * recusada pelas regras, e isso não é erro: ela só continua sem dono aqui.
-   */
-  async reivindicarMesa(id: string, uid: string): Promise<void> {
-    if (!this.ativa) return;
-    try {
-      const { fs, db } = await this.conectar();
-      const ref = fs.doc(db, 'mesas', id);
-      const snap = await fs.getDoc(ref);
-      if (snap.exists() && !snap.data()['dono']) await fs.updateDoc(ref, { dono: uid });
-    } catch {
-      // Sem permissão ou sem internet: tenta de novo na próxima vez que entrar.
-    }
   }
 
   /** Apaga tudo o que é da conta (fichas e mesas), antes de excluir a conta. */
