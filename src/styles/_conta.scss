@@ -1,0 +1,384 @@
+// Contas: tela de entrar (com criar conta e esqueci a senha), "Sua conta" e o botão da barra.
+
+// Tela de entrar: o título e o cartão do formulário, numa coluna no meio da página.
+.entrar-pagina {
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 56px 20px 80px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.entrar-convite {
+  text-align: center;
+  h1 {
+    margin: 0;
+    font-family: var(--fonte-titulo);
+    font-size: 48px;
+    font-weight: 600;
+    line-height: 0.95;
+  }
+  > p {
+    margin: 10px 0 0;
+    color: var(--tinta-suave);
+  }
+}
+
+.entrar-cartao {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px;
+  border: 1px solid var(--linha);
+  border-top: 3px solid var(--destaque-3);
+  border-radius: 10px;
+  background: var(--papel);
+  h2 {
+    margin: 0;
+    font-family: var(--fonte-titulo);
+    font-size: 28px;
+    font-weight: 600;
+  }
+}
+
+// Entrar | Criar conta: duas metades, a escolhida com o traço da terceira cor do tema.
+.entrar-abas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: -4px 0 2px;
+  border-bottom: 1px solid var(--linha-fina);
+  button {
+    position: relative;
+    padding: 8px 0 10px;
+    border: 0;
+    background: none;
+    color: var(--tinta-suave);
+    font-family: var(--fonte-titulo);
+    font-size: 21px;
+    font-weight: 600;
+    cursor: pointer;
+    &[aria-selected='true'] {
+      color: var(--tinta);
+      &::after {
+        content: '';
+        position: absolute;
+        left: 18%;
+        right: 18%;
+        bottom: -1px;
+        height: 3px;
+        background: var(--destaque-3);
+      }
+    }
+  }
+}
+
+.entrar-largo {
+  justify-content: center;
+  width: 100%;
+  padding-block: 10px;
+  font-size: 15px;
+}
+
+.entrar-google svg {
+  width: 18px;
+  height: 18px;
+}
+
+.entrar-ou {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--tinta-suave);
+  font-family: var(--fonte-versalete);
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: lowercase;
+  &::before,
+  &::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--linha-fina);
+  }
+}
+
+.entrar-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.entrar-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  > span:first-child {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    font-family: var(--fonte-versalete);
+    font-size: 13.5px;
+    font-weight: 700;
+    text-transform: lowercase;
+    color: var(--tinta-suave);
+  }
+  input {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1.5px solid var(--linha-fina);
+    border-radius: 4px;
+    background: var(--campo);
+    color: var(--tinta);
+    font: inherit;
+    font-size: 15.5px;
+    &:focus {
+      outline: none;
+      border-color: var(--destaque-3);
+    }
+  }
+}
+
+// O olho fica dentro do campo da senha, à direita.
+.entrar-senha {
+  position: relative;
+  input {
+    padding-right: 42px;
+  }
+}
+
+.entrar-olho {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  transform: translateY(-50%);
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--tinta-suave);
+  cursor: pointer;
+  svg {
+    width: 19px;
+    height: 19px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+  }
+  &:hover {
+    color: var(--tinta);
+  }
+}
+
+.entrar-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--destaque-3-texto);
+  font: inherit;
+  font-family: var(--fonte-texto);
+  font-size: 13.5px;
+  text-transform: none;
+  cursor: pointer;
+  text-underline-offset: 3px;
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.entrar-nota {
+  margin: 0;
+  color: var(--tinta-suave);
+}
+
+.entrar-erro,
+.entrar-aviso {
+  margin: 0;
+  padding: 8px 12px;
+  border-left: 3px solid var(--perigo);
+  background: var(--painel);
+  font-weight: 700;
+}
+
+.entrar-aviso {
+  border-left-color: var(--vida-cheia);
+  font-weight: 400;
+}
+
+@media (max-width: 560px) {
+  .entrar-pagina {
+    padding-top: 28px;
+  }
+  .entrar-convite h1 {
+    font-size: 38px;
+  }
+}
+
+// Sua conta ------------------------------------------------------------------------------
+
+.conta-pagina {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 52px 20px 80px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.conta-topo {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  h1 {
+    margin: 0;
+    font-family: var(--fonte-titulo);
+    font-size: 48px;
+    font-weight: 600;
+    line-height: 1;
+    overflow-wrap: anywhere;
+  }
+  .lista-sub {
+    margin-top: 6px;
+  }
+}
+
+.conta-avatar {
+  flex: none;
+  width: 76px;
+  height: 76px;
+  display: grid;
+  place-items: center;
+  border: 3px solid var(--destaque-2);
+  border-radius: 50%;
+  background: var(--painel);
+  color: var(--destaque-2-texto);
+  font-family: var(--fonte-titulo);
+  font-size: 42px;
+  font-weight: 600;
+}
+
+.conta-resumo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 18px;
+  padding: 12px 16px;
+  border: 1px solid var(--linha-fina);
+  border-top: 3px solid var(--destaque-3);
+  border-radius: 10px;
+  background: var(--papel);
+  color: var(--tinta-suave);
+  a {
+    color: var(--tinta);
+    text-decoration: none;
+    &:hover {
+      color: var(--destaque-texto);
+    }
+  }
+  b {
+    font-size: 22px;
+    font-variant-numeric: lining-nums;
+  }
+  span {
+    font-size: 14px;
+  }
+}
+
+.conta-bloco {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 16px 18px;
+  border: 1px solid var(--linha-fina);
+  border-radius: 10px;
+  background: var(--papel);
+  h2 {
+    margin: 0;
+    font-family: var(--fonte-titulo);
+    font-size: 24px;
+    font-weight: 600;
+  }
+}
+
+.conta-linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.conta-senha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  width: 100%;
+  max-width: 360px;
+}
+
+.conta-ok {
+  color: var(--vida-cheia);
+  font-weight: 700;
+}
+
+.conta-nota {
+  margin: 0;
+  max-width: 60ch;
+  color: var(--tinta-suave);
+}
+
+.conta-perigo {
+  border-color: color-mix(in srgb, var(--perigo) 45%, var(--linha-fina));
+  h2 {
+    color: var(--perigo);
+  }
+}
+
+.conta-confirmar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 360px;
+}
+
+@media (max-width: 560px) {
+  .conta-topo h1 {
+    font-size: 36px;
+  }
+  .conta-avatar {
+    width: 60px;
+    height: 60px;
+    font-size: 32px;
+  }
+}
+
+// Botão da conta na barra: a inicial num círculo e o primeiro nome.
+.botao-conta {
+  padding-block: 4px;
+}
+
+.conta-mini {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid var(--destaque-2);
+  border-radius: 50%;
+  color: var(--destaque-2-texto);
+  font-family: var(--fonte-titulo);
+  font-size: 16px;
+  line-height: 1;
+}
+
+@media (max-width: 760px) {
+  .botao-conta .conta-mini {
+    font-size: 16px;
+  }
+}

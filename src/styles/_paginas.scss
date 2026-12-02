@@ -328,6 +328,22 @@
   }
 }
 
+// O nome, com o subtítulo pequeno embaixo.
+.marca-nome {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+  small {
+    margin-top: 3px;
+    font-family: var(--fonte-versalete);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: lowercase;
+    color: var(--tinta-suave);
+  }
+}
+
 .marca-dado {
   color: var(--destaque);
   --face: 0.45;

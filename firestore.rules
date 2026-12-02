@@ -2,21 +2,60 @@ rules_version = '2';
 
 // Regras do banco da mesa online. Cole no Console do Firebase: Firestore Database → Regras → Publicar.
 //
-// O site não tem login: o link é a chave. Os ids das fichas e das mesas são aleatórios (UUID), e ninguém pode
-// listar as coleções; quem tem o link de uma ficha lê e edita aquela ficha, quem tem o link da mesa vê a mesa.
+// Tudo pede conta (o site só abre depois de entrar). A ficha ou mesa leva `dono` (o uid de quem a criou): o dono
+// lista as suas (é assim que elas abrem em outro computador) e só ele exclui; o dono não muda depois de marcado. Uma
+// ficha ou mesa sem dono (feita antes das contas) ganha dono uma vez, o de quem entra com ela no navegador.
+//
+// O link é a chave entre contas: os ids são aleatórios (UUID) e ninguém lista as fichas ou mesas dos outros; quem tem
+// conta e o link de uma ficha lê e edita aquela ficha (é assim que o mestre a acompanha), quem tem o da mesa a vê.
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // Toda regra abaixo começa por aqui: sem conta, nada passa.
     function idValido(id) {
-      return id.size() >= 8 && id.size() <= 64;
+      return request.auth != null && id.size() >= 8 && id.size() <= 64;
+    }
+
+    function donoAtual() {
+      return resource.data.get('dono', null);
+    }
+
+    // Criar: sem dono, ou com a própria conta como dono.
+    function donoAoCriar() {
+      return !('dono' in request.resource.data) || request.resource.data.dono == request.auth.uid;
+    }
+
+    // Editar: o dono fica como está, ou entra (uma vez) a própria conta numa que não tinha.
+    function donoAoEditar() {
+      return request.resource.data.get('dono', null) == donoAtual()
+        || (donoAtual() == null && request.resource.data.dono == request.auth.uid);
+    }
+
+    function ehDoDono() {
+      return donoAtual() == request.auth.uid;
+    }
+
+    function fichaValida() {
+      return request.resource.data.keys().hasOnly(['json', 'nome', 'sessao', 'atualizadoEm', 'mesa', 'dono'])
+        && request.resource.data.json is string
+        && request.resource.data.json.size() < 900000;
+    }
+
+    function mesaValida() {
+      return request.resource.data.keys().hasOnly(['nome', 'fichas', 'criadaEm', 'dono'])
+        && request.resource.data.nome is string
+        && request.resource.data.nome.size() <= 80
+        && request.resource.data.fichas is list
+        && request.resource.data.fichas.size() <= 30;
     }
 
     match /fichas/{ficha} {
-      allow get, delete: if idValido(ficha);
-      allow create, update: if idValido(ficha)
-        && request.resource.data.keys().hasOnly(['json', 'nome', 'sessao', 'atualizadoEm', 'mesa'])
-        && request.resource.data.json is string
-        && request.resource.data.json.size() < 900000;
+      allow get: if idValido(ficha);
+      allow list: if request.auth != null && ehDoDono();
+      allow create: if idValido(ficha) && fichaValida() && donoAoCriar();
+      allow update: if idValido(ficha) && fichaValida() && donoAoEditar();
+      // Sem dono (feita antes das contas), quem tem o link exclui; com dono, só ele.
+      allow delete: if idValido(ficha) && (resource == null || donoAtual() == null || ehDoDono());
 
       match /rolagens/{rolagem} {
         allow read: if idValido(ficha);
@@ -30,12 +69,10 @@ service cloud.firestore {
 
     match /mesas/{mesa} {
       allow get: if idValido(mesa);
-      allow create, update: if idValido(mesa)
-        && request.resource.data.keys().hasOnly(['nome', 'fichas', 'criadaEm'])
-        && request.resource.data.nome is string
-        && request.resource.data.nome.size() <= 80
-        && request.resource.data.fichas is list
-        && request.resource.data.fichas.size() <= 30;
+      allow list: if request.auth != null && ehDoDono();
+      allow create: if idValido(mesa) && mesaValida() && donoAoCriar();
+      allow update: if idValido(mesa) && mesaValida() && donoAoEditar();
+      allow delete: if idValido(mesa) && resource != null && ehDoDono();
 
       // Câmeras: quem está na chamada. O vídeo em si vai direto entre os navegadores, nunca passa pelo banco.
       match /camera/{participante} {

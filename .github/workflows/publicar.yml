@@ -31,6 +31,6 @@ jobs:
       - run: npm run build
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: dist/fichas-dinamicas/browser
+          path: dist/dungeons-e-fichas/browser
       - id: deploy
         uses: actions/deploy-pages@v5

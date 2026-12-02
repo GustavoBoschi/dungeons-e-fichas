@@ -2,10 +2,10 @@
 <div class="lista-pagina">
   <header class="lista-topo">
     <h1>Personagens</h1>
-    @if (nuvem.ativa) {
+    @if (conta.usuario()) {
       <p class="lista-sub">
-        Guardados neste navegador e na nuvem. Copie o link de uma ficha para o mestre acompanhá-la
-        na mesa.
+        Guardados na sua conta: abrem em qualquer computador em que você entrar. Copie o link de uma
+        ficha para o mestre acompanhá-la na mesa.
       </p>
     } @else {
       <p class="lista-sub">

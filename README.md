@@ -1,6 +1,6 @@
-# Ficha Dinâmica de D&D
+# Dungeons & Fichas
 
-Site de fichas de personagem de D&D 5e, no estilo das fichas online: a tela inteira é a ficha, com cabeçalho do personagem,
+**Fichas Dinâmicas para DnD.** Site de fichas de personagem de D&D 5e, no estilo das fichas online: a tela inteira é a ficha, com cabeçalho do personagem,
 faixa de atributos, perícias e seções em abas (Combate, Habilidades, Magias, Inventário, Personagem).
 
 A página inicial pergunta quem está usando: **Jogador** (as fichas dos seus personagens) ou **Mestre** (as mesas). Com a mesa
@@ -143,8 +143,8 @@ própria ficha, que aparece assim que o mestre põe a ficha na mesa. A chamada c
 - **Layout:** `_ficha.scss` usa container queries (a largura da própria ficha), porque o painel de rolagens aberto ao lado tira
   espaço dela: três colunas, depois duas (perícias | abas) e por fim uma.
 
-Sem o Firebase configurado, as fichas e as rolagens ficam **no navegador** de quem usa (localStorage), e Exportar/Importar leva uma
-ficha para outro computador. A visão do mestre só funciona com a mesa online.
+Sem o Firebase configurado (só no computador de quem desenvolve), não há contas: as fichas e as rolagens ficam **no navegador**
+(localStorage), e Exportar/Importar leva uma ficha para outro computador. A visão do mestre só funciona com a mesa online.
 
 ## Mesa online (Firebase)
 
@@ -153,14 +153,25 @@ Uma vez, por quem cuida do site (o plano gratuito Spark basta para uma mesa):
 1. Em <https://console.firebase.google.com>, crie um projeto (o Google Analytics pode ficar desligado).
 2. **Build → Firestore Database → Criar banco de dados**, no modo de produção, na região mais próxima (ex.: `southamerica-east1`).
 3. Na aba **Regras** do Firestore, apague o que houver, cole o conteúdo de [`firestore.rules`](firestore.rules) e clique em **Publicar**.
-4. Em **Configurações do projeto → Seus apps**, adicione um app **Web** (`</>`). Copie o objeto `firebaseConfig` que aparece e cole
+4. **Criação → Authentication → Vamos começar.** Na aba **Método de login**, ligue **E-mail/senha** e **Google** (o Google pede
+   um e-mail de suporte: o seu). Em **Configurações → Domínios autorizados**, adicione o domínio do site
+   (`gustavoboschi.github.io`); `localhost` já vem na lista.
+5. Em **Configurações do projeto → Seus apps**, adicione um app **Web** (`</>`). Copie o objeto `firebaseConfig` que aparece e cole
    em [`src/app/firebase.config.ts`](src/app/firebase.config.ts), no lugar do `null`.
-5. `npm start` para testar; `git push` para publicar.
+6. `npm start` para testar; `git push` para publicar.
 
 Como funciona:
 
-- **Sem login.** O link é a chave: os ids são aleatórios e as regras não deixam ninguém listar as fichas ou as mesas. Quem tem o link
-  de uma ficha pode ler e editar aquela ficha, então ele deve ir só para o mestre.
+- **Conta obrigatória.** Com o Firebase configurado, toda página pede a conta (`exigirConta`, nas rotas): quem não entrou
+  vai para a tela de entrar (e-mail e senha, "Esqueci a senha" ou Google) e volta para a página que pediu. "Sua conta", pelo
+  nome na barra, troca o nome e a senha, sai e exclui a conta. As fichas e as mesas levam `dono` no banco e abrem em
+  qualquer computador em que a pessoa entrar, ao vivo; as fichas que já estavam no navegador antes das contas passam para a
+  conta na primeira vez, e ao sair a cópia da conta sai do navegador. Excluir a conta apaga da nuvem as fichas e as mesas
+  dela. A junção das fichas do navegador com as da nuvem está em `regras/juntar-fichas.ts` (testada).
+- **O link é a chave entre contas.** As regras pedem conta para tudo; os ids são aleatórios e ninguém lista as fichas ou
+  as mesas dos outros (só o dono lista as dele). Quem tem conta e o link de uma ficha pode ler e editar aquela ficha (é
+  assim que o mestre a acompanha), então o link deve ir só para o mestre; excluir uma ficha com dono, ou trocar o dono, só
+  o dono.
 - **Ao vivo.** A ficha aberta escuta o banco: o que o mestre mudar aparece na tela do jogador, e vice-versa. Se os dois mudam a
   ficha no mesmo instante, as mudanças se juntam campo a campo; no mesmo campo, vence quem gravou por último.
 - **Rolagens por ficha.** Cada ficha tem o próprio histórico na nuvem. O painel da ficha mostra o dela; a mesa junta o de todas.
@@ -168,6 +179,14 @@ Como funciona:
 - **Sem internet** a ficha continua abrindo pelo cache do Firestore, e as mudanças sobem quando a conexão voltar.
 - O SDK do Firebase só é baixado quando a mesa online está ligada: sem configuração, o site continua do mesmo tamanho.
 - Fichas criadas antes de ligar o Firebase sobem sozinhas na primeira vez que são abertas (ou ao clicar em "Copiar link").
+
+### Testar contas e regras sem um projeto
+
+Com os emuladores do Firebase (precisam do Java 11 ou mais novo): `npx firebase-tools emulators:start --only auth,firestore
+--project demo-fichas` na pasta do projeto (o `firebase.json` aponta as regras). Com `npm start` rodando, abra
+`http://localhost:4200/?emulador=1#/entrar`: o site passa a usar os emuladores (Firestore na porta 8080,
+Authentication na 9099), mesmo sem `firebase.config.ts`, e lembra disso neste navegador. Fora de `localhost` isso não faz
+nada. Para voltar ao normal, abra com `?emulador=0`.
 
 ### Câmeras
 
@@ -186,7 +205,7 @@ passa pelo Firebase (ele só ajuda os navegadores a se acharem, em `mesas/{id}/c
 npm install      # uma vez
 npm start        # http://localhost:4200
 npm test         # testes das regras (Vitest)
-npm run build    # gera dist/fichas-dinamicas/browser
+npm run build    # gera dist/dungeons-e-fichas/browser
 ```
 
 Precisa do Node 20.19 ou mais novo.
@@ -202,15 +221,15 @@ O site usa base relativa (`<base href="./">`) e rotas com `#`, então funciona e
 
 ## Como o código está organizado
 
-| Pasta                                   | O que tem                                                                                                                                                                                                                                                                     |
-| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/app/regras/`                       | Lógica pura e testada: atributos e perícias (`atributos.ts`), cálculos (`calculos.ts`), dados (`dados.ts`).                                                                                                                                                                   |
-| `src/app/modelos/personagem.ts`         | O formato da ficha, a ficha vazia e `normalizarPersonagem`, que completa dados antigos ou importados.                                                                                                                                                                         |
-| `src/app/regras/links.ts`, `mesclar.ts` | Links de ficha e de mesa; a mescla campo a campo das edições simultâneas.                                                                                                                                                                                                     |
-| `src/app/servicos/`                     | `FichasService` (onde as fichas ficam guardadas), `RolagensService`, `MesasService`, `NuvemService` (o único que fala com o Firestore), `ChamadaService` (as câmeras, WebRTC), `TemaService` e `EstadoFicha` (a ficha aberta, o salvamento automático e a sincronia ao vivo). |
-| `src/app/paginas/`                      | `inicio` (mestre ou jogador), `lista` (personagens do jogador), `mestre/` (mesas e a mesa aberta) e a ficha: `cabecalho`, `atributos`, `pericias`, `sentidos`, as abas (`aba-*`, `painel-habilidades`) e o painel de rolagens.                                                |
-| `src/app/componentes/`                  | Barra do site, seletor de tema, modal, editor de texto rico, o item de rolagem (usado no painel e na mesa) e as câmeras.                                                                                                                                                      |
-| `src/styles/`                           | Todo o visual. As cores ficam só em `_tema.scss`, como variáveis; cada tema troca os valores.                                                                                                                                                                                 |
+| Pasta                                   | O que tem                                                                                                                                                                                                                                                                                                                |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/app/regras/`                       | Lógica pura e testada: atributos e perícias (`atributos.ts`), cálculos (`calculos.ts`), dados (`dados.ts`).                                                                                                                                                                                                              |
+| `src/app/modelos/personagem.ts`         | O formato da ficha, a ficha vazia e `normalizarPersonagem`, que completa dados antigos ou importados.                                                                                                                                                                                                                    |
+| `src/app/regras/links.ts`, `mesclar.ts` | Links de ficha e de mesa; a mescla campo a campo das edições simultâneas.                                                                                                                                                                                                                                                |
+| `src/app/servicos/`                     | `FichasService` (onde as fichas ficam guardadas), `RolagensService`, `MesasService`, `NuvemService` (o único que fala com o Firebase), `ContaService` (entrar, criar conta, sair), `ChamadaService` (as câmeras, WebRTC), `TemaService` e `EstadoFicha` (a ficha aberta, o salvamento automático e a sincronia ao vivo). |
+| `src/app/paginas/`                      | `inicio` (mestre ou jogador), `lista` (personagens do jogador), `mestre/` (mesas e a mesa aberta) e a ficha: `cabecalho`, `atributos`, `pericias`, `sentidos`, as abas (`aba-*`, `painel-habilidades`) e o painel de rolagens.                                                                                           |
+| `src/app/componentes/`                  | Barra do site, seletor de tema, modal, editor de texto rico, o item de rolagem (usado no painel e na mesa) e as câmeras.                                                                                                                                                                                                 |
+| `src/styles/`                           | Todo o visual. As cores ficam só em `_tema.scss`, como variáveis; cada tema troca os valores.                                                                                                                                                                                                                            |
 
 Regras para quem for mexer:
 

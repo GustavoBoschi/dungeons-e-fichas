@@ -1,35 +1,115 @@
-import { inject, Injectable, signal } from '@angular/core';
+import { effect, inject, Injectable, signal } from '@angular/core';
 import { normalizarPersonagem, novoId, Personagem, personagemVazio } from '../modelos/personagem';
-import { gravarLocal, lerLocal } from './armazenamento';
+import { chaveDaConta } from '../regras/conta';
+import { juntarFichas } from '../regras/juntar-fichas';
+import { apagarLocal, gravarLocal, lerLocal } from './armazenamento';
+import { ContaService } from './conta.service';
 import { Cancelar, FichaRemota, NuvemService } from './nuvem.service';
 
 const CHAVE = 'fichas.personagens';
+/** Ids das fichas da conta que a nuvem já confirmou ter (ver `juntarFichas`). */
+const VISTAS = 'fichas.vistas';
+
+/** O que muda numa lista de fichas, para não regravar nem redesenhar à toa. */
+function marca(lista: readonly Personagem[]): string {
+  return lista.map((p) => `${p.id}:${p.atualizadoEm}`).join('|');
+}
 
 /**
  * Onde as fichas ficam guardadas. As páginas não sabem de localStorage nem de Firebase.
  *
- * `fichas` são as fichas deste navegador (as do jogador). Com a nuvem ligada, cada uma também vai para o banco,
- * e qualquer ficha (inclusive de outro jogador, aberta pelo mestre) pode ser lida e editada pelo id.
+ * `fichas` são as fichas da pessoa (as do jogador):
+ * - sem conta, as deste navegador; com a nuvem ligada, cada uma também vai para o banco, sem dono;
+ * - com conta, as da conta: a lista vem da nuvem (`dono`) e fica copiada neste navegador, numa chave só da conta,
+ *   para abrir na hora. Ao entrar, as fichas que estavam neste navegador sem conta passam para a conta; ao sair,
+ *   a cópia da conta sai deste navegador (elas continuam na nuvem).
+ *
+ * Qualquer ficha (inclusive de outro jogador, aberta pelo mestre) pode ser lida e editada pelo id.
  */
 @Injectable({ providedIn: 'root' })
 export class FichasService {
   private readonly nuvem = inject(NuvemService);
-  readonly fichas = signal<Personagem[]>(this.carregar());
+  private readonly conta = inject(ContaService);
+  /** A conta cujas fichas estão na lista; null = sem conta. */
+  private uid: string | null = this.conta.usuario()?.uid ?? null;
+  readonly fichas = signal<Personagem[]>(this.carregar(this.uid));
+  private pararDeOuvir: Cancelar | undefined;
 
-  private carregar(): Personagem[] {
-    const salvas = lerLocal<unknown[]>(CHAVE);
+  constructor() {
+    if (this.uid) this.entrarNaConta(this.uid);
+    effect(() => this.trocarConta(this.conta.usuario()?.uid ?? null));
+  }
+
+  private carregar(uid: string | null): Personagem[] {
+    const salvas = lerLocal<unknown[]>(chaveDaConta(CHAVE, uid));
     return Array.isArray(salvas) ? salvas.map(normalizarPersonagem) : [];
   }
 
   private gravar(): void {
-    gravarLocal(CHAVE, this.fichas());
+    gravarLocal(chaveDaConta(CHAVE, this.uid), this.fichas());
+  }
+
+  /** Entrou, saiu ou trocou de conta. */
+  private trocarConta(uid: string | null): void {
+    if (uid === this.uid) return;
+    this.pararDeOuvir?.();
+    this.pararDeOuvir = undefined;
+    if (this.uid) {
+      apagarLocal(chaveDaConta(CHAVE, this.uid));
+      apagarLocal(chaveDaConta(VISTAS, this.uid));
+    }
+    this.uid = uid;
+    if (!uid) {
+      this.fichas.set(this.carregar(null));
+      return;
+    }
+    this.entrarNaConta(uid);
+  }
+
+  /**
+   * Passa para a conta o que estava neste navegador sem conta e começa a ouvir a nuvem. Vale ao entrar e ao abrir o
+   * site já com a conta (o serviço pode nascer depois do login).
+   */
+  private entrarNaConta(uid: string): void {
+    // As fichas feitas neste navegador sem conta passam para a conta.
+    const daConta = this.carregar(uid);
+    const soltas = this.carregar(null).filter((p) => !daConta.some((x) => x.id === p.id));
+    this.fichas.set([...daConta, ...soltas]);
+    this.gravar();
+    apagarLocal(CHAVE);
+    for (const p of soltas) this.nuvem.gravarFicha(p, uid);
+    this.ouvirConta(uid);
+  }
+
+  private ouvirConta(uid: string): void {
+    this.pararDeOuvir = this.nuvem.observarFichasDoDono(uid, (remotas, doServidor) => {
+      if (this.uid !== uid) return;
+      const chaveVistas = chaveDaConta(VISTAS, uid);
+      const j = juntarFichas(
+        this.fichas(),
+        remotas,
+        lerLocal<string[]>(chaveVistas) ?? [],
+        doServidor,
+      );
+      gravarLocal(chaveVistas, j.vistas);
+      for (const p of j.subir) this.nuvem.gravarFicha(p, uid);
+      if (marca(j.lista) !== marca(this.fichas())) {
+        this.fichas.set(j.lista);
+        this.gravar();
+      }
+    });
+  }
+
+  /** O dono a gravar na nuvem: a conta, se a ficha é da pessoa; nenhum, se é de outro jogador. */
+  private donoDe(id: string): string | null {
+    return this.uid && this.ehLocal(id) ? this.uid : null;
   }
 
   obter(id: string): Personagem | undefined {
     return this.fichas().find((p) => p.id === id);
   }
 
-  /** A ficha é deste navegador (aparece na lista do jogador). */
+  /** A ficha é da pessoa (aparece na lista do jogador). */
   ehLocal(id: string): boolean {
     return this.obter(id) !== undefined;
   }
@@ -38,18 +118,18 @@ export class FichasService {
     const p = personagemVazio();
     this.fichas.update((lista) => [...lista, p]);
     this.gravar();
-    this.nuvem.gravarFicha(p);
+    this.nuvem.gravarFicha(p, this.uid);
     return p;
   }
 
-  /** Grava a ficha: na lista deste navegador (se for dele) e na nuvem. */
+  /** Grava a ficha: na lista da pessoa (se for dela) e na nuvem. */
   salvar(p: Personagem): void {
     p.atualizadoEm = Date.now();
     this.atualizarLocal(p);
-    this.nuvem.gravarFicha(p);
+    this.nuvem.gravarFicha(p, this.donoDe(p.id));
   }
 
-  /** Troca a cópia deste navegador pela versão recebida, sem gravar de novo na nuvem. */
+  /** Troca a cópia guardada pela versão recebida, sem gravar de novo na nuvem. */
   atualizarLocal(p: Personagem): void {
     const i = this.fichas().findIndex((x) => x.id === p.id);
     if (i === -1) return;
@@ -59,7 +139,7 @@ export class FichasService {
 
   /** Garante que a ficha está na nuvem (antes de copiar o link dela). */
   publicar(p: Personagem): Promise<void> {
-    return this.nuvem.gravarFicha(p);
+    return this.nuvem.gravarFicha(p, this.donoDe(p.id));
   }
 
   observar(id: string, aoMudar: (ficha: FichaRemota | null) => void): Cancelar {
@@ -83,7 +163,7 @@ export class FichasService {
     p.atualizadoEm = Date.now();
     this.fichas.update((lista) => [...lista, p]);
     this.gravar();
-    this.nuvem.gravarFicha(p);
+    this.nuvem.gravarFicha(p, this.uid);
     return p;
   }
 

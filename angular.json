@@ -6,7 +6,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "fichas-dinamicas": {
+    "dungeons-e-fichas": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -59,10 +59,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "fichas-dinamicas:build:production"
+              "buildTarget": "dungeons-e-fichas:build:production"
             },
             "development": {
-              "buildTarget": "fichas-dinamicas:build:development"
+              "buildTarget": "dungeons-e-fichas:build:development"
             }
           },
           "defaultConfiguration": "development"

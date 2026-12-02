@@ -15,3 +15,11 @@ export function gravarLocal(chave: string, valor: unknown): void {
     // Armazenamento cheio ou bloqueado: a ficha continua aberta, só não fica guardada.
   }
 }
+
+export function apagarLocal(chave: string): void {
+  try {
+    localStorage.removeItem(chave);
+  } catch {
+    // Sem armazenamento: não há o que apagar.
+  }
+}

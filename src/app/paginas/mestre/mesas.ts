@@ -60,7 +60,21 @@ import { NuvemService } from '../../servicos/nuvem.service';
               </a>
               <span></span>
               <div class="registro-acoes">
-                @if (confirmando() === m.id) {
+                @if (confirmando() === m.id && mesas.minhas().has(m.id)) {
+                  <span class="aviso-excluir"
+                    >Excluir a mesa? (as fichas dos jogadores continuam)</span
+                  >
+                  <button
+                    type="button"
+                    class="botao perigo"
+                    (click)="mesas.excluir(m.id); confirmando.set(null)"
+                  >
+                    Excluir
+                  </button>
+                  <button type="button" class="botao-texto" (click)="confirmando.set(null)">
+                    Cancelar
+                  </button>
+                } @else if (confirmando() === m.id) {
                   <span class="aviso-excluir"
                     >Tirar da lista? (a mesa continua abrindo pelo link)</span
                   >
@@ -76,7 +90,7 @@ import { NuvemService } from '../../servicos/nuvem.service';
                   </button>
                 } @else {
                   <button type="button" class="botao-texto" (click)="confirmando.set(m.id)">
-                    Tirar da lista
+                    {{ mesas.minhas().has(m.id) ? 'Excluir' : 'Tirar da lista' }}
                   </button>
                 }
               </div>

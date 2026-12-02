@@ -6,6 +6,7 @@ import { caDoPersonagem } from '../../regras/calculos';
 import { linkDaFicha } from '../../regras/links';
 import { inicialDoNome, porcentagemDaVida, racaEClasse } from '../../regras/retrato';
 import { FichasService } from '../../servicos/fichas.service';
+import { ContaService } from '../../servicos/conta.service';
 import { NuvemService } from '../../servicos/nuvem.service';
 
 @Component({
@@ -16,6 +17,7 @@ import { NuvemService } from '../../servicos/nuvem.service';
 export class ListaPagina {
   protected readonly fichas = inject(FichasService);
   protected readonly nuvem = inject(NuvemService);
+  protected readonly conta = inject(ContaService);
   protected readonly caDoPersonagem = caDoPersonagem;
   /** Id da ficha cujo link acabou de ser copiado. */
   protected readonly copiada = signal<string | null>(null);

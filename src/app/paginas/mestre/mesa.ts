@@ -101,7 +101,7 @@ export class MesaPagina {
 
     effect(() => {
       const m = this.mesa();
-      titulo.setTitle(m?.nome ? `${m.nome} | Mesa` : 'Mesa | Ficha Dinâmica de D&D');
+      titulo.setTitle(m?.nome ? `${m.nome} | Mesa` : 'Mesa | Dungeons & Fichas');
     });
 
     // Mensagem nova leva a lista até o fim.

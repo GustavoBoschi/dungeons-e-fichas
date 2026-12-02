@@ -131,7 +131,7 @@ export class FichaPagina {
     });
     effect(() => {
       const p = this.estado.personagem();
-      titulo.setTitle(p?.nome ? `${p.nome} | Ficha Dinâmica de D&D` : 'Ficha Dinâmica de D&D');
+      titulo.setTitle(p?.nome ? `${p.nome} | Dungeons & Fichas` : 'Dungeons & Fichas');
     });
     // Os dados só rolam com o painel de Rolagens aberto (onde o resultado aparece).
     effect(() => this.rolagens.painelAberto.set(this.painelAberto()));
