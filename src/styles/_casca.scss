@@ -1,0 +1,621 @@
+// Moldura das páginas "de casa" (Início, Personagens, Mesas, Sua conta) e o Início.
+
+// A lateral fica parada enquanto o conteúdo rola.
+.casca {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  min-height: 100vh;
+  &.recolhida {
+    grid-template-columns: 68px minmax(0, 1fr);
+  }
+}
+
+.lateral {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 18px 12px 14px;
+  background: var(--barra);
+  border-right: 1px solid var(--linha-fina);
+  // Acima do conteúdo: o menu de temas sai da lateral por cima da página.
+  z-index: 30;
+}
+
+.lateral-topo {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  margin: 0 0 18px 6px;
+  .lateral-marca {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+  }
+}
+
+.lateral-recolher {
+  flex: none;
+  margin-top: 2px;
+}
+
+// Recolhida: só os ícones, um embaixo do outro, com o nome no title.
+.casca.recolhida {
+  .lateral {
+    padding-inline: 10px;
+  }
+  .lateral-topo {
+    flex-direction: column;
+    align-items: center;
+    margin-left: 0;
+    .lateral-marca {
+      flex: none;
+    }
+  }
+  .marca-nome,
+  .lateral .nav-texto,
+  .nav-n,
+  .lateral-mesas {
+    display: none;
+  }
+  .nav,
+  .lateral-conta {
+    justify-content: center;
+    padding-inline: 0;
+  }
+  .lateral-pe {
+    flex-direction: column;
+    padding-inline: 0;
+    .opcoes {
+      margin-left: 0;
+    }
+    .botao-barra {
+      gap: 0;
+      font-size: 0;
+      padding: 8px;
+    }
+  }
+}
+
+.lateral-marca {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 6px 18px;
+  color: var(--tinta);
+  font-family: var(--fonte-titulo);
+  font-size: 22px;
+  font-weight: 600;
+  text-decoration: none;
+  svg {
+    width: 28px;
+    height: 31px;
+    flex: 0 0 28px;
+  }
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  color: var(--tinta-suave);
+  font-weight: 700;
+  text-decoration: none;
+  svg {
+    width: 19px;
+    height: 19px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  &:hover {
+    color: var(--tinta);
+    background: var(--destaque-fundo);
+  }
+  &[aria-current='page'] {
+    color: var(--tinta);
+    background: var(--destaque-fundo);
+    box-shadow: inset 3px 0 0 var(--destaque-3);
+  }
+}
+
+.nav-n {
+  margin-left: auto;
+  font-size: 12.5px;
+  opacity: 0.8;
+}
+
+// As mesas da pessoa embaixo de "Mesas", com o papel em cada uma.
+.lateral-mesas {
+  list-style: none;
+  max-height: 34vh;
+  overflow-y: auto;
+  margin: 2px 0 4px 22px;
+  padding: 0;
+  border-left: 1px solid var(--linha-fina);
+  a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 10px;
+    color: var(--tinta-suave);
+    font-size: 13.5px;
+    text-decoration: none;
+    span {
+      min-width: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    &:hover {
+      color: var(--tinta);
+    }
+  }
+}
+
+// Mestre ou jogador: na terceira cor do tema e no azul da paleta.
+.papel {
+  flex: none;
+  margin-left: auto;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-family: var(--fonte-versalete);
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: lowercase;
+  &.mestre {
+    background: color-mix(in srgb, var(--destaque-3) 20%, transparent);
+    color: var(--destaque-3-texto);
+  }
+  &.jogador {
+    background: color-mix(in srgb, var(--rt-azul) 20%, transparent);
+    color: var(--rt-azul);
+  }
+}
+
+.lateral-sep {
+  height: 1px;
+  margin: 10px 8px;
+  background: var(--linha-fina);
+}
+
+.lateral-pe {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 4px 0;
+  border-top: 1px solid var(--linha-fina);
+  // O menu de temas abre para cima, a partir do pé da lateral.
+  .opcoes-painel {
+    top: auto;
+    bottom: calc(100% + 6px);
+    right: auto;
+    left: 0;
+  }
+  .opcoes {
+    margin-left: auto;
+  }
+}
+
+.lateral-conta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 6px 8px;
+  border-radius: 8px;
+  color: var(--tinta);
+  text-decoration: none;
+  b,
+  small {
+    display: block;
+  }
+  small {
+    color: var(--tinta-suave);
+    font-size: 12.5px;
+  }
+  &:hover,
+  &[aria-current='page'] {
+    background: var(--destaque-fundo);
+  }
+}
+
+.casca-conteudo {
+  min-width: 0;
+}
+
+.abas-celular {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .casca {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lateral {
+    display: none;
+  }
+  .casca-conteudo {
+    padding-bottom: 72px;
+  }
+  // A lateral vira uma barra de abas fixa embaixo.
+  .abas-celular {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-top: 1px solid var(--linha-fina);
+    background: var(--barra);
+    a {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 8px 0 10px;
+      color: var(--tinta-suave);
+      font-size: 11.5px;
+      font-weight: 700;
+      text-decoration: none;
+      &.ativa {
+        color: var(--destaque-texto);
+      }
+    }
+    svg {
+      width: 22px;
+      height: 22px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .conta-mini {
+      width: 22px;
+      height: 22px;
+      font-size: 13px;
+    }
+  }
+}
+
+// Início ---------------------------------------------------------------------------------
+
+.inicio {
+  max-width: 1260px;
+  margin: 0 auto;
+  padding: 34px 36px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.inicio-cab {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 14px;
+  h1 {
+    margin: 0;
+    font-family: var(--fonte-titulo);
+    font-size: 48px;
+    font-weight: 600;
+    line-height: 1;
+  }
+  .lista-sub {
+    margin: 6px 0 0;
+  }
+}
+
+.inicio-cab-acoes {
+  margin-left: auto;
+  display: flex;
+  gap: 10px;
+}
+
+// "Continuar de onde parou": a última ficha aberta, de ponta a ponta.
+.continuar {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 22px;
+  padding: 18px;
+  border: 1px solid var(--linha);
+  border-top: 3px solid var(--destaque-3);
+  border-radius: 12px;
+  background: linear-gradient(
+    110deg,
+    color-mix(in srgb, var(--destaque) 12%, var(--papel)),
+    var(--papel) 55%
+  );
+  color: inherit;
+  text-decoration: none;
+  &:hover .continuar-nome {
+    color: var(--destaque-texto);
+  }
+}
+
+.continuar-retrato {
+  aspect-ratio: 4 / 3;
+  .retrato-letra {
+    font-size: 64px;
+  }
+}
+
+.continuar-texto {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.continuar-rotulo {
+  font-family: var(--fonte-versalete);
+  font-size: 12.5px;
+  font-weight: 700;
+  text-transform: lowercase;
+  color: var(--tinta-suave);
+}
+
+.continuar-nome {
+  font-family: var(--fonte-titulo);
+  font-size: 38px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.ficha-vida.continuar-vida {
+  position: static;
+  display: block;
+  width: min(280px, 100%);
+  height: 6px;
+  margin: 8px 0 2px;
+  border-radius: 3px;
+}
+
+.inicio-colunas {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+
+.inicio-sec {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 12px;
+  h2 {
+    margin: 0;
+    font-family: var(--fonte-titulo);
+    font-size: 27px;
+    font-weight: 600;
+  }
+}
+
+.inicio-ver {
+  margin-left: auto;
+  color: var(--tinta-suave);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  &:hover {
+    color: var(--tinta);
+  }
+}
+
+// Os cartões dos personagens, todos do mesmo tamanho (com o de criar).
+.inicio-fichas {
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  grid-auto-rows: 1fr;
+}
+
+.inicio-nova {
+  display: flex;
+  button {
+    flex: 1;
+    min-height: 120px;
+    border: 1.5px dashed var(--linha);
+    border-radius: 10px;
+    background: none;
+    color: var(--tinta-suave);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    &:hover {
+      color: var(--tinta);
+      border-color: var(--destaque-3);
+    }
+  }
+}
+
+.inicio-mesas {
+  list-style: none;
+  margin: 0;
+  padding: 4px;
+  border: 1px solid var(--linha-fina);
+  border-radius: 10px;
+  background: var(--papel);
+  li + li {
+    border-top: 1px solid var(--linha-fina);
+  }
+  a {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 2px 10px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    color: inherit;
+    text-decoration: none;
+    &:hover {
+      background: var(--destaque-fundo);
+    }
+  }
+  small {
+    grid-column: 1;
+  }
+  .papel {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    font-size: 12.5px;
+    padding: 2px 10px;
+  }
+}
+
+.inicio-mesa-nome {
+  font-family: var(--fonte-titulo);
+  font-size: 21px;
+  font-weight: 600;
+}
+
+.inicio-vazio {
+  margin: 0;
+  padding: 16px;
+  border: 1.5px dashed var(--linha);
+  border-radius: 10px;
+  color: var(--tinta-suave);
+}
+
+@media (max-width: 1100px) {
+  .inicio-colunas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .inicio {
+    padding: 20px 16px 30px;
+  }
+  .inicio-cab h1 {
+    font-size: 34px;
+  }
+  .inicio-cab-acoes {
+    margin-left: 0;
+  }
+  .continuar {
+    grid-template-columns: 84px minmax(0, 1fr);
+    gap: 12px;
+    padding: 12px;
+    > .botao {
+      grid-column: 1 / -1;
+      justify-content: center;
+    }
+  }
+  .continuar-retrato .retrato-letra {
+    font-size: 40px;
+  }
+  .continuar-nome {
+    font-size: 26px;
+  }
+  .inicio-fichas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.mesa-convite-manual {
+  max-width: none;
+  width: 100%;
+  margin: 0 0 16px;
+}
+
+// Página do convite: os personagens como cartões para escolher.
+.convite {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 40px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  h1 {
+    margin: 0;
+    font-family: var(--fonte-titulo);
+    font-size: 50px;
+    font-weight: 600;
+    line-height: 1;
+  }
+  > .botao {
+    align-self: flex-start;
+  }
+}
+
+.convite-rotulo {
+  font-family: var(--fonte-versalete);
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: lowercase;
+  color: var(--destaque-3-texto);
+}
+
+.convite-fichas {
+  margin-top: 10px;
+  grid-auto-rows: 1fr;
+  > li {
+    display: flex;
+  }
+}
+
+.convite-ficha {
+  flex: 1;
+  width: 100%;
+  text-align: left;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  &:hover {
+    border-color: var(--destaque-3);
+  }
+  &[aria-checked='true'] {
+    border-color: var(--destaque-3);
+    box-shadow: 0 0 0 2px var(--destaque-3);
+  }
+}
+
+.convite-situacao {
+  color: var(--destaque-3-texto);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.convite-nova {
+  flex: 1;
+  min-height: 140px;
+  border: 1.5px dashed var(--linha);
+  border-radius: 10px;
+  background: none;
+  color: var(--tinta-suave);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  &:hover {
+    color: var(--tinta);
+    border-color: var(--destaque-3);
+  }
+}
+
+.convite-pe {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  justify-content: flex-end;
+  padding: 14px 0;
+  background: linear-gradient(transparent, var(--mesa) 30%);
+}
+
+@media (max-width: 760px) {
+  .convite {
+    padding: 22px 16px;
+    h1 {
+      font-size: 36px;
+    }
+  }
+}

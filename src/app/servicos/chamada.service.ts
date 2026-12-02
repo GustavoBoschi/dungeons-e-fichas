@@ -8,6 +8,25 @@ const PULSO_MS = 15_000;
 const SEM_SINAL_MS = 50_000;
 /** Presença com relógio tão antigo é lixo de uma aba que fechou sem avisar. */
 const PRESENCA_VELHA_MS = 10 * 60_000;
+/**
+ * Identifica esta aba nas presenças (ver `PresencaRemota.aparelho`). Fica no armazenamento da aba: sobrevive a
+ * recarregar a página (o caso que deixa presenças velhas), e duas abas do mesmo navegador continuam sendo duas
+ * pessoas na chamada.
+ */
+const CHAVE_APARELHO = 'fichas.aparelho';
+
+function idDoAparelho(): string {
+  try {
+    const salvo = sessionStorage.getItem(CHAVE_APARELHO);
+    if (salvo) return salvo;
+    const novo = novoId();
+    sessionStorage.setItem(CHAVE_APARELHO, novo);
+    return novo;
+  } catch {
+    return novoId();
+  }
+}
+
 /** Tempo para outra tela com câmeras abrir (troca de página) antes de sair da chamada. */
 const ESPERA_PARA_SAIR_MS = 2_000;
 
@@ -19,10 +38,13 @@ export interface Participante {
   local: boolean;
   stream: MediaStream | null;
   conectado: boolean;
+  /** Ficha de quem entrou por ela; '' = o mestre ou sem ficha. */
+  ficha: string;
 }
 
 interface Remoto {
   nome: string;
+  ficha: string;
   camera: boolean;
   stream: MediaStream | null;
   conectado: boolean;
@@ -57,6 +79,7 @@ export class ChamadaService {
   private readonly local = signal<MediaStream | null>(null);
   private readonly remotos = signal<Record<string, Remoto>>({});
   private readonly meuNome = signal('');
+  private readonly minhaFicha = signal('');
 
   readonly participantes = computed<Participante[]>(() => {
     if (!this.mesa()) return [];
@@ -68,6 +91,7 @@ export class ChamadaService {
       local: true,
       stream: local,
       conectado: true,
+      ficha: this.minhaFicha(),
     };
     const outros = Object.entries(this.remotos())
       .map(([id, r]) => ({ id, ...r, local: false }))
@@ -78,6 +102,7 @@ export class ChamadaService {
   readonly temCamera = computed(() => !!this.local());
 
   private meuId = '';
+  private readonly aparelho = idDoAparelho();
   private readonly pares = new Map<string, Par>();
   /** Caminhos de rede de quem ainda não mandou a oferta. */
   private readonly iceAntecipados = new Map<string, RTCIceCandidateInit[]>();
@@ -102,10 +127,11 @@ export class ChamadaService {
     };
   }
 
-  async entrar(mesaId: string, nome: string, comCamera: boolean): Promise<void> {
-    if (this.mesa()) this.sair();
+  /** `ficha`: a ficha por onde a pessoa entrou (a mesa do mestre põe a câmera no lugar dela). */
+  async entrar(mesaId: string, nome: string, comCamera: boolean, ficha = ''): Promise<void> {
     this.erro.set('');
     this.entrando.set(true);
+    // A câmera é aberta antes de sair de uma chamada: se o navegador negar, a pessoa continua onde estava.
     let stream: MediaStream | null = null;
     if (comCamera) {
       try {
@@ -123,8 +149,10 @@ export class ChamadaService {
         return;
       }
     }
+    if (this.mesa()) this.sair();
     this.meuId = novoId();
     this.meuNome.set(nome || 'Sem nome');
+    this.minhaFicha.set(ficha);
     this.local.set(stream);
     this.pausada.set(false);
     this.remotos.set({});
@@ -162,6 +190,21 @@ export class ChamadaService {
     this.nuvem.removerPresenca(mesa, this.meuId);
   }
 
+  /**
+   * Liga a câmera no meio da chamada. Quem entrou só assistindo tem as conexões montadas só para receber, então
+   * volta para a chamada já com a câmera (os outros o veem sair e entrar em poucos segundos); quem só pausou, volta
+   * a mostrar a imagem.
+   */
+  async ligarCamera(): Promise<void> {
+    const mesa = this.mesa();
+    if (!mesa) return;
+    if (this.local()) {
+      if (this.pausada()) this.alternarPausa();
+      return;
+    }
+    await this.entrar(mesa, this.meuNome(), true, this.minhaFicha());
+  }
+
   /** Pausa a imagem sem desconectar (os outros veem o nome no lugar do vídeo). */
   alternarPausa(): void {
     const track = this.local()?.getVideoTracks()[0];
@@ -179,6 +222,8 @@ export class ChamadaService {
         this.meuId,
         this.meuNome(),
         !!this.local() && !this.pausada(),
+        this.minhaFicha(),
+        this.aparelho,
       );
   }
 
@@ -189,8 +234,22 @@ export class ChamadaService {
     const mesa = this.mesa();
     if (!mesa) return;
     const presentes = new Set<string>();
+    // De cada aparelho vale só a presença mais nova: a mesma pessoa que entrou de novo (ligou a câmera depois,
+    // recarregou a página) deixa a antiga para trás até ela ser apagada. As velhas deste aparelho, apaga aqui.
+    const maisNova = new Map<string, PresencaRemota>();
+    for (const p of lista) {
+      if (!p.aparelho || p.id === this.meuId) continue;
+      if (p.aparelho === this.aparelho) {
+        this.nuvem.removerPresenca(mesa, p.id);
+        continue;
+      }
+      const atual = maisNova.get(p.aparelho);
+      if (!atual || p.vivo > atual.vivo) maisNova.set(p.aparelho, p);
+    }
     for (const p of lista) {
       if (p.id === this.meuId) continue;
+      if (p.aparelho === this.aparelho) continue;
+      if (p.aparelho && maisNova.get(p.aparelho)?.id !== p.id) continue;
       if (agora - p.vivo > PRESENCA_VELHA_MS) {
         this.nuvem.removerPresenca(mesa, p.id);
         continue;
@@ -205,6 +264,7 @@ export class ChamadaService {
           conectado: r[p.id]?.conectado ?? false,
           nome: p.nome || 'Sem nome',
           camera: p.camera,
+          ficha: p.ficha,
         },
       }));
       if (!this.pares.has(p.id) && this.meuId < p.id) this.chamar(p.id);

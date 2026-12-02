@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { idDaFichaNoTexto, idDaMesaNoTexto, linkDaFicha, linkDaMesa } from './links';
+import { idDaFichaNoTexto, idDaMesaNoTexto, linkDaFicha, linkDaMesa, linkDoConvite } from './links';
 
 const ID = '3f2c1a9e-7b4d-4c1e-9a2f-0d8e6b5c4a31';
 
@@ -10,6 +10,9 @@ describe('links', () => {
     );
     expect(linkDaMesa(ID, 'http://localhost:4200/')).toBe(
       `http://localhost:4200/#/mestre/mesa/${ID}`,
+    );
+    expect(linkDoConvite(ID, 'https://ana.github.io/fichas/')).toBe(
+      `https://ana.github.io/fichas/#/convite/${ID}`,
     );
   });
 

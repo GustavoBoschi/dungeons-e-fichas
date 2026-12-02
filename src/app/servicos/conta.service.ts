@@ -149,6 +149,28 @@ export class ContaService {
   }
 
   /**
+   * Cria uma senha para quem entra com o Google: a conta passa a entrar também com e-mail e senha. O Firebase pede
+   * para confirmar com o Google antes, se o login for antigo.
+   */
+  async criarSenha(nova: string): Promise<void> {
+    const { fa, auth } = await this.nuvem.conectarContas();
+    const u = auth.currentUser;
+    if (!u?.email) return;
+    const credencial = fa.EmailAuthProvider.credential(u.email, nova);
+    try {
+      await fa.linkWithCredential(u, credencial);
+    } catch (e) {
+      if ((e as { code?: string })?.code !== 'auth/requires-recent-login') {
+        throw new ErroDeConta(mensagemDoErro((e as { code?: string })?.code));
+      }
+      await this.tentar(() => fa.reauthenticateWithPopup(u, new fa.GoogleAuthProvider()));
+      await this.tentar(() => fa.linkWithCredential(u, credencial));
+    }
+    await this.tentar(() => fa.reload(u));
+    this.definir(auth.currentUser);
+  }
+
+  /**
    * Exclui a conta e tudo o que é dela na nuvem (fichas e mesas). Pede a senha de novo (ou a janela do Google)
    * antes, como o Firebase exige.
    */

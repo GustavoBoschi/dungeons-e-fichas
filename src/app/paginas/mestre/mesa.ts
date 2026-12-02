@@ -10,20 +10,28 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { BarraApp } from '../../componentes/barra-app';
-import { Cameras } from '../../componentes/cameras';
+import { Cameras, FluxoVideo } from '../../componentes/cameras';
+import { corEscolhida } from '../../componentes/icones-habilidades';
 import { ItemRolagem } from '../../componentes/item-rolagem';
-import { Personagem } from '../../modelos/personagem';
-import { caDoPersonagem, percepcaoPassiva } from '../../regras/calculos';
-import { idDaFichaNoTexto, linkDaMesa } from '../../regras/links';
+import { CORES_DAS_ROLAGENS, Personagem } from '../../modelos/personagem';
+import { caDoPersonagem, cdDeMagia, percepcaoPassiva } from '../../regras/calculos';
+import { linkDoConvite } from '../../regras/links';
+import { inicialDoNome } from '../../regras/retrato';
 import { estadoDaVida, porcentagemDaVida, porcentagemTemporaria } from '../../regras/vida';
 import { gravarLocal, lerLocal } from '../../servicos/armazenamento';
+import { ChamadaService, Participante } from '../../servicos/chamada.service';
 import { FichasService } from '../../servicos/fichas.service';
 import { MesasService } from '../../servicos/mesas.service';
 import { Cancelar, MesaRemota, NuvemService } from '../../servicos/nuvem.service';
 import { Rolagem } from '../../servicos/rolagens.service';
+
+/** Palco (a câmera de cada jogador com a ficha embaixo) ou Escudo (cartões grandes, câmeras numa faixa). */
+type Vista = 'palco' | 'escudo';
+const CHAVE_VISTA = 'fichas.mesaVista';
 
 /** Mensagens mostradas de uma vez: as mais recentes de todas as fichas juntas. */
 const MAX_MENSAGENS = 200;
@@ -34,12 +42,15 @@ interface Observada {
 }
 
 /**
- * A mesa do mestre: as fichas dos jogadores ao vivo (vida, CA, percepção) e as mensagens de todas elas
- * (rolagens, magias, descansos, dano). Cada ficha abre para edição ao vivo pela própria página da ficha.
+ * A mesa do mestre: as fichas dos jogadores ao vivo (vida, CA, percepção) e as mensagens de todas elas (rolagens,
+ * magias, descansos, dano). Dois jeitos de ver: **Palco** (padrão), em que o mestre e cada jogador são um lugar do
+ * mesmo tamanho, com a câmera em cima (a do jogador vem pela ficha por onde ele entrou na chamada) e a ficha embaixo,
+ * e **Escudo**, com os cartões grandes e as câmeras numa faixa. Cada ficha abre para edição ao vivo pela própria
+ * página da ficha; a mesa não muda a ficha.
  */
 @Component({
   selector: 'app-mesa',
-  imports: [RouterLink, BarraApp, ItemRolagem, Cameras],
+  imports: [RouterLink, NgTemplateOutlet, BarraApp, ItemRolagem, Cameras, FluxoVideo],
   templateUrl: './mesa.html',
 })
 export class MesaPagina {
@@ -57,9 +68,15 @@ export class MesaPagina {
   private readonly rolagens = signal<Record<string, Rolagem[]>>({});
   /** Id da ficha cujas mensagens aparecem; '' = todas. */
   protected readonly filtro = signal('');
-  protected readonly erroLink = signal('');
   protected readonly confirmando = signal<string | null>(null);
-  protected readonly copiado = signal(false);
+  protected readonly conviteCopiado = signal(false);
+  protected readonly linkDoConvite = linkDoConvite;
+  protected readonly vista = signal<Vista>(
+    lerLocal<Vista>(CHAVE_VISTA) === 'escudo' ? 'escudo' : 'palco',
+  );
+  /** O link do convite à mostra (quando o navegador não deixa copiar). */
+  protected readonly conviteManual = signal(false);
+  protected readonly chamada = inject(ChamadaService);
   /** Mensagens até este momento ficam escondidas nesta mesa (o "Limpar" do mestre, só na vista dele). */
   private readonly limpoAte = signal(0);
   private readonly lista = viewChild<ElementRef<HTMLElement>>('lista');
@@ -80,6 +97,20 @@ export class MesaPagina {
   protected readonly estadoDaVida = estadoDaVida;
   protected readonly percepcaoPassiva = percepcaoPassiva;
   protected readonly caDoPersonagem = caDoPersonagem;
+  protected readonly cdDeMagia = cdDeMagia;
+  protected readonly inicial = inicialDoNome;
+
+  /** Quem está na chamada sem ficha desta mesa (outro mestre, alguém que entrou por outra ficha). */
+  protected readonly semFicha = computed(() => {
+    const fichas = this.mesa()?.fichas ?? [];
+    return this.chamada.participantes().filter((c) => !c.local && !fichas.includes(c.ficha));
+  });
+
+  /** O mestre na chamada (o primeiro lugar do palco). */
+  protected readonly eu = computed(() => this.chamada.participantes().find((c) => c.local));
+  /** O painel de câmeras escondido do palco, que vai para a janela à parte ao desencaixar. */
+  protected readonly camerasJanela = viewChild<Cameras>('painelDaJanela');
+  protected readonly podeDesencaixar = true;
 
   private pararMesa: Cancelar | undefined;
   private readonly observadas = new Map<string, Observada>();
@@ -111,7 +142,12 @@ export class MesaPagina {
       if (el) setTimeout(() => (el.scrollTop = el.scrollHeight));
     });
 
-    inject(DestroyRef).onDestroy(() => this.fecharTudo());
+    // A mesa é uma tela de câmeras: a chamada continua enquanto ela estiver aberta.
+    const cancelarRegistro = this.chamada.registrarTela();
+    inject(DestroyRef).onDestroy(() => {
+      this.fecharTudo();
+      cancelarRegistro();
+    });
   }
 
   protected limparMensagens(): void {
@@ -171,40 +207,82 @@ export class MesaPagina {
     if (m && nome.trim() !== m.nome) this.mesas.renomear(m.id, nome.trim());
   }
 
-  protected adicionar(campo: HTMLInputElement): void {
-    const m = this.mesa();
-    if (!m) return;
-    const id = idDaFichaNoTexto(campo.value);
-    if (!id) {
-      this.erroLink.set(
-        'Isso não parece o link de uma ficha. Peça ao jogador o link do botão "Copiar link" da ficha.',
-      );
-      return;
-    }
-    if (m.fichas.includes(id)) {
-      this.erroLink.set('Essa ficha já está na mesa.');
-      return;
-    }
-    this.mesas.adicionarFicha(m.id, id);
-    campo.value = '';
-    this.erroLink.set('');
-  }
-
   protected remover(fichaId: string): void {
     const m = this.mesa();
     if (m) this.mesas.removerFicha(m.id, fichaId);
     this.confirmando.set(null);
   }
 
-  protected async copiarLink(): Promise<void> {
-    const link = linkDaMesa(this.id());
+  protected async copiarConvite(mesaId: string): Promise<void> {
+    const link = linkDoConvite(mesaId);
     try {
       await navigator.clipboard.writeText(link);
-      this.copiado.set(true);
-      setTimeout(() => this.copiado.set(false), 2000);
+      this.conviteCopiado.set(true);
+      setTimeout(() => this.conviteCopiado.set(false), 2000);
     } catch {
-      prompt('Copie o link da mesa:', link);
+      this.conviteManual.set(true);
     }
+  }
+
+  protected mudarVista(vista: Vista): void {
+    this.vista.set(vista);
+    gravarLocal(CHAVE_VISTA, vista);
+  }
+
+  protected entrarNaChamada(mesaId: string, comCamera: boolean): void {
+    this.chamada.entrar(mesaId, 'Mestre', comCamera);
+  }
+
+  /** A câmera de quem entrou na chamada pela ficha. */
+  protected cameraDa(fichaId: string): Participante | undefined {
+    return this.chamada.participantes().find((c) => !c.local && c.ficha === fichaId);
+  }
+
+  /** A cor que o jogador escolheu para o chat de rolagens; sem escolha, uma da paleta pela ordem na mesa. */
+  protected corDe(p: Personagem): string {
+    if (p.corRolagens) return corEscolhida(p.corRolagens, '--destaque');
+    const i = (this.mesa()?.fichas ?? []).indexOf(p.id);
+    const reserva = ['vermelho', 'azul', 'verde', 'dourado', 'roxo', 'turquesa', 'laranja', 'rosa'];
+    const cor = CORES_DAS_ROLAGENS.find((c) => c.id === reserva[Math.max(0, i) % reserva.length]);
+    return corEscolhida(cor?.id ?? 'vermelho', '--destaque');
+  }
+
+  protected textoDaVida(p: Personagem): string {
+    const atual = p.pvAtual ?? p.pvMax;
+    if (atual === null || atual === undefined) return '–';
+    return `${atual}${p.pvMax ? '/' + p.pvMax : ''}${p.pvTemp ? ' +' + p.pvTemp : ''}`;
+  }
+
+  /** "Maga 5, Ana, concentrando": a linha curta do palco. */
+  protected linhaCurta(p: Personagem): string {
+    const classe = [p.classe, p.nivel || ''].filter(Boolean).join(' ');
+    return [classe, p.jogador, this.concentrandoEm(p) ? 'concentrando' : '']
+      .filter(Boolean)
+      .join(', ');
+  }
+
+  /** "Alto Elfo, Maga 5, jogado por Ana": a linha do cartão do Escudo. */
+  protected linhaLonga(p: Personagem): string {
+    const classe = [p.classe, p.nivel || ''].filter(Boolean).join(' ');
+    return [p.raca, classe, p.jogador ? 'jogado por ' + p.jogador : ''].filter(Boolean).join(', ');
+  }
+
+  /** O nome da magia em concentração; '' = nenhuma. */
+  protected concentrandoEm(p: Personagem): string {
+    const id = p.magias.concentrando;
+    return id ? (p.magias.conhecidas.find((m) => m.id === id)?.nome ?? '') : '';
+  }
+
+  protected alternarJanela(): void {
+    const cameras = this.camerasJanela();
+    if (!cameras) return;
+    if (cameras.desencaixada()) cameras.encaixar();
+    else cameras.desencaixar();
+  }
+
+  protected sairDaChamada(): void {
+    this.camerasJanela()?.encaixar();
+    this.chamada.sair();
   }
 
   protected resumo(p: Personagem): string {

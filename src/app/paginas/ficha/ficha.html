@@ -132,7 +132,7 @@
                       lado === 0 ? 'Seções da ficha' : 'Seções da ficha, à direita'
                     "
                   >
-                    @for (a of ABAS; track a.id) {
+                    @for (a of abas(); track a.id) {
                       <button
                         type="button"
                         role="tab"
@@ -189,6 +189,16 @@
                       @case ('personagem') {
                         <app-aba-personagem />
                       }
+                      @case ('cameras') {
+                        @if (mesaDasCameras(); as mesaId) {
+                          <app-cameras
+                            class="cameras-na-aba"
+                            [mesa]="mesaId"
+                            [nome]="nomeNasCameras()"
+                            [ficha]="mesa() ? '' : (estado.personagem()?.id ?? '')"
+                          />
+                        }
+                      }
                     }
                   </div>
                 </div>
@@ -229,12 +239,14 @@
     }
   </div>
 
-  @if (camerasVisiveis() && mesaDasCameras(); as mesaId) {
+  @if (camerasVisiveis() && !abaDasCameras() && mesaDasCameras(); as mesaId) {
     <app-cameras
       [mesa]="mesaId"
       [nome]="nomeNasCameras()"
+      [ficha]="mesa() ? '' : (estado.personagem()?.id ?? '')"
       [flutuante]="true"
       (fechar)="camerasAbertas.set(false)"
+      (porNasAbas)="camerasNasAbas()"
     />
   }
 

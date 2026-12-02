@@ -3,10 +3,22 @@
 **Fichas Dinâmicas para DnD.** Site de fichas de personagem de D&D 5e, no estilo das fichas online: a tela inteira é a ficha, com cabeçalho do personagem,
 faixa de atributos, perícias e seções em abas (Combate, Habilidades, Magias, Inventário, Personagem).
 
-A página inicial pergunta quem está usando: **Jogador** (as fichas dos seus personagens) ou **Mestre** (as mesas). Com a mesa
-online ligada (Firebase, veja abaixo), o jogador copia o link da ficha e o mestre cola na mesa: dali ele vê a vida, a CA e a
+As páginas "de casa" (Início, Personagens, Mesas e Sua conta) têm uma **lateral** fixa (no celular, abas embaixo) com as mesas
+da pessoa, marcando em cada uma se ela é **mestre** ou **jogador**, os livros, a conta e o tema. Ela recolhe para só os ícones
+(a escolha fica guardada), e o menu de temas abre por cima da página. O **Início** saúda pelo nome, oferece
+"continuar de onde parou" (a última ficha aberta) e mostra os personagens em cartões e as mesas com o papel. Com a mesa
+online ligada (Firebase, veja abaixo), o mestre manda o **convite** da mesa (botão "Convidar jogadores"): o jogador abre o
+link, escolhe qual personagem entra (ou cria um novo) e a ficha entra na mesa, saindo da mesa em que estava. O botão copia o
+link (se o navegador não deixar, o link aparece para copiar à mão). Dali o mestre vê a vida, a CA e a
 percepção passiva de todos ao vivo, abre qualquer ficha para ajustar junto com o jogador e acompanha as mensagens da mesa (rolagens,
 magias, descansos e dano de todos os personagens, com as rolagens feitas pelo mestre marcadas).
+
+A mesa tem dois jeitos de ver (a escolha fica guardada): **Palco**, o padrão, em que o mestre e cada jogador são lugares do
+mesmo tamanho na grade, com a câmera em cima (a do jogador vem pela ficha por onde ele entrou na chamada; sem ela, a inicial e
+"fora da chamada") e, embaixo, a ficha resumida (vida, CA, percepção) ou, no lugar do mestre, os controles da chamada em símbolos
+(entrar com a câmera, só assistir, ligar e desligar a câmera, desencaixar numa janela só com as câmeras, sair); e **Escudo**, com
+cartões grandes (vida em destaque, CA, percepção, CD de magia, concentração) e as câmeras numa faixa fina. A mesa só abre a
+ficha ou a tira da mesa (com confirmação): mudar a ficha é na própria ficha. As mensagens da mesa ficam à direita, iguais.
 
 **Livro de regras** em PDF: botão na página inicial e **Livro** na barra da ficha e da mesa, com o atalho **5e.tools** ao lado (abre numa aba nova, com a busca, o
 índice e o zoom do leitor de PDF do navegador). O livro tem direitos autorais, então **não vai junto com o site publicado**: cada
@@ -164,7 +176,7 @@ Como funciona:
 
 - **Conta obrigatória.** Com o Firebase configurado, toda página pede a conta (`exigirConta`, nas rotas): quem não entrou
   vai para a tela de entrar (e-mail e senha, "Esqueci a senha" ou Google) e volta para a página que pediu. "Sua conta", pelo
-  nome na barra, troca o nome e a senha, sai e exclui a conta. As fichas e as mesas levam `dono` no banco e abrem em
+  nome na barra, troca o nome e a senha (quem entra com o Google pode criar uma senha), sai e exclui a conta. As fichas e as mesas levam `dono` no banco e abrem em
   qualquer computador em que a pessoa entrar, ao vivo; as fichas que já estavam no navegador antes das contas passam para a
   conta na primeira vez, e ao sair a cópia da conta sai do navegador. Excluir a conta apaga da nuvem as fichas e as mesas
   dela. A junção das fichas do navegador com as da nuvem está em `regras/juntar-fichas.ts` (testada).
@@ -194,6 +206,18 @@ Feitas do zero com WebRTC, sem serviço de vídeo: cada par de pessoas tem uma c
 passa pelo Firebase (ele só ajuda os navegadores a se acharem, em `mesas/{id}/camera` e `mesas/{id}/sinais`).
 
 - Só imagem (640×480), sem áudio: a voz fica no programa que a mesa já usa.
+- Na ficha, quando o mestre a pôs numa mesa: o botão **Câmeras** abre o painel pequeno, que pode ir para as **abas** da ficha
+  (a aba **Câmeras** fica ao lado de Combate, Magias... e se arrasta para o outro lado da tela dividida, como as outras).
+- Na ficha e na mesa: entrar com a câmera ou só assistindo, e
+  ligar ou desligar a própria câmera a qualquer hora (quem entrou só assistindo volta à chamada já com a câmera, em poucos
+  segundos). Dois jeitos de ver: **grade** (todos iguais, com as colunas contadas para caber) e **destaque** (clicar numa
+  câmera a deixa grande, com as outras numa faixa). Na ficha, o painel flutuante pode ser **ampliado**.
+- **Desencaixar**: as câmeras vão para uma janela comum do navegador (dá para redimensionar, maximizar e levar a outro
+  monitor), só com elas, numa grade que divide a janela toda (grade ou destaque, e "Trazer de volta"; fechar a janela também
+  traz). Se o navegador bloquear a janela, cai na janelinha por cima de tudo (Chrome e Edge) ou no picture-in-picture do vídeo.
+- Cada presença na chamada leva o id da aba (`aparelho`, no armazenamento da aba): quem entra de novo (ligou a câmera
+  depois, recarregou a página) não aparece repetido, porque vale só a presença mais nova de cada aba e a própria aba apaga as
+  velhas.
 - Malha: cada câmera vai uma vez para cada participante; vai bem até umas 6 pessoas.
 - Precisa de https (o GitHub Pages já é) ou de localhost.
 - A maioria das redes conecta só com o STUN gratuito do Google. Se alguém nunca sair de "conectando…" (alguns 4G e redes de

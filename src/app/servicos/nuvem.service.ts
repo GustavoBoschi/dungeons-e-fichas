@@ -30,6 +30,10 @@ export interface PresencaRemota {
   camera: boolean;
   /** Relógio de quem gravou, renovado a cada poucos segundos enquanto a aba está aberta. */
   vivo: number;
+  /** Ficha de quem entrou pela ficha (a mesa põe a câmera no lugar dessa ficha); '' = o mestre ou sem ficha. */
+  ficha: string;
+  /** O navegador de onde veio: a mesma pessoa que entra de novo deixa presenças velhas, que ele identifica. */
+  aparelho: string;
 }
 
 export type TipoSinal = 'oferta' | 'resposta' | 'ice';
@@ -211,7 +215,7 @@ export class NuvemService {
    */
   observarFichasDoDono(
     uid: string,
-    aoMudar: (lista: Personagem[], doServidor: boolean) => void,
+    aoMudar: (lista: Personagem[], doServidor: boolean, mesas: Record<string, string>) => void,
   ): Cancelar {
     return this.ouvir(({ fs, db }) =>
       fs.onSnapshot(
@@ -219,14 +223,17 @@ export class NuvemService {
         { includeMetadataChanges: true },
         (snap) => {
           const lista: Personagem[] = [];
+          const mesas: Record<string, string> = {};
           for (const d of snap.docs) {
             try {
               lista.push(normalizarPersonagem(JSON.parse(d.data()['json'])));
+              const mesa = d.data()['mesa'];
+              if (typeof mesa === 'string' && mesa) mesas[d.id] = mesa;
             } catch {
               // Uma ficha estragada não derruba a lista.
             }
           }
-          aoMudar(lista, !snap.metadata.fromCache);
+          aoMudar(lista, !snap.metadata.fromCache, mesas);
         },
         (e) => this.falhou(e),
       ),
@@ -396,9 +403,22 @@ export class NuvemService {
   // O vídeo vai direto de navegador para navegador; o banco só serve para eles se acharem.
 
   /** Entra na chamada ou renova a presença (`vivo`). */
-  marcarPresenca(mesaId: string, id: string, nome: string, camera: boolean): Promise<void> {
+  marcarPresenca(
+    mesaId: string,
+    id: string,
+    nome: string,
+    camera: boolean,
+    ficha = '',
+    aparelho = '',
+  ): Promise<void> {
     return this.gravar(({ fs, db }) =>
-      fs.setDoc(fs.doc(db, 'mesas', mesaId, 'camera', id), { nome, camera, vivo: Date.now() }),
+      fs.setDoc(fs.doc(db, 'mesas', mesaId, 'camera', id), {
+        nome,
+        camera,
+        vivo: Date.now(),
+        ...(ficha ? { ficha } : {}),
+        ...(aparelho ? { aparelho } : {}),
+      }),
     );
   }
 
@@ -419,6 +439,8 @@ export class NuvemService {
                 nome: typeof x['nome'] === 'string' ? x['nome'] : '',
                 camera: x['camera'] === true,
                 vivo: typeof x['vivo'] === 'number' ? x['vivo'] : 0,
+                ficha: typeof x['ficha'] === 'string' ? x['ficha'] : '',
+                aparelho: typeof x['aparelho'] === 'string' ? x['aparelho'] : '',
               };
             }),
           ),

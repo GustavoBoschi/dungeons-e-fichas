@@ -1,136 +1,4 @@
-// Página inicial (mestre ou jogador) e visão do mestre: mesas e a mesa aberta.
-
-// Início ---------------------------------------------------------------------------
-
-// Tudo centrado: a escolha é a única coisa da página.
-.inicio-pagina {
-  max-width: 900px;
-  min-height: calc(100vh - 56px);
-  margin: 0 auto;
-  padding: 48px 20px 64px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  text-align: center;
-}
-
-.inicio-topo .lista-sub {
-  margin-inline: auto;
-}
-
-.inicio-topo h1 {
-  margin: 0;
-  font-family: var(--fonte-titulo);
-  font-size: 64px;
-  font-weight: 600;
-  line-height: 0.9;
-}
-
-.visoes {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
-  margin-top: 40px;
-}
-
-.visao {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 26px 26px 24px;
-  border: 1.5px solid var(--linha-fina);
-  border-radius: 10px;
-  background: var(--papel);
-  color: inherit;
-  text-decoration: none;
-  transition:
-    border-color 0.15s,
-    transform 0.15s;
-  svg {
-    width: 46px;
-    height: 46px;
-    margin-bottom: 6px;
-    fill: none;
-    stroke: var(--destaque);
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-  &:hover {
-    border-color: var(--destaque);
-    transform: translateY(-2px);
-    .visao-nome {
-      color: var(--destaque-texto);
-    }
-  }
-  // A última visão escolhida neste navegador.
-  &.ultima {
-    border-color: var(--linha);
-  }
-}
-
-.visao-nome {
-  font-family: var(--fonte-titulo);
-  font-size: 40px;
-  font-weight: 600;
-  line-height: 1;
-}
-
-.visao-texto {
-  color: var(--tinta-suave);
-}
-
-.visao-extra {
-  margin-top: auto;
-  padding-top: 10px;
-  font-family: var(--fonte-versalete);
-  font-size: 14px;
-  font-weight: 700;
-  text-transform: lowercase;
-  color: var(--destaque-texto);
-  &.aviso {
-    color: var(--perigo);
-  }
-}
-
-@media (max-width: 640px) {
-  .inicio-topo h1 {
-    font-size: 48px;
-  }
-  .visoes {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .visao,
-  .visao:hover {
-    transition: none;
-    transform: none;
-  }
-}
-
-.inicio-links {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 26px;
-}
-
-.inicio-livro {
-  padding: 9px 18px;
-  font-size: 15px;
-  svg {
-    width: 20px;
-    height: 20px;
-    fill: none;
-    stroke: var(--destaque);
-    stroke-width: 1.8;
-    stroke-linejoin: round;
-  }
-}
+// Visão do mestre (mesas e a mesa aberta), livro de regras e câmeras.
 
 // Livro de regras ----------------------------------------------------------------------
 
@@ -225,7 +93,44 @@
 }
 
 .mesa-topo {
-  margin-bottom: 22px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-bottom: 18px;
+  .mesa-nome {
+    flex: 1 1 320px;
+    width: auto;
+  }
+  .lista-erro {
+    flex-basis: 100%;
+  }
+}
+
+// Palco | Escudo: duas metades, a escolhida preenchida.
+.mesa-vistas {
+  display: flex;
+  border: 1.5px solid var(--linha);
+  border-radius: 3px;
+  overflow: hidden;
+  button {
+    padding: 6px 14px;
+    border: 0;
+    background: none;
+    color: var(--tinta-suave);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    &[aria-pressed='true'] {
+      background: var(--destaque-fundo);
+      color: var(--destaque-texto);
+    }
+  }
+}
+
+.mesa-adicionar {
+  margin: 0 0 16px;
 }
 
 // O nome é editável direto, sem cara de campo até receber o foco.
@@ -250,28 +155,9 @@
   }
 }
 
-.mesa-fichas {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 14px;
-  list-style: none;
-  margin: 24px 0 0;
-  padding: 0;
-  .registro-vazio {
-    grid-column: 1 / -1;
-  }
-}
-
-.mesa-ficha {
+// A cor da vida segue o estado (cheio, ferido, crítico, caído), nos dois jeitos de ver.
+.vida-barra[data-vida] {
   --cor-vida: var(--linha);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 16px 16px 12px;
-  border: 1px solid var(--linha-fina);
-  border-top: 3px solid var(--cor-vida);
-  border-radius: 8px;
-  background: var(--papel);
   &[data-vida='cheio'] {
     --cor-vida: var(--vida-cheia);
   }
@@ -282,19 +168,324 @@
   &[data-vida='caido'] {
     --cor-vida: var(--vida-critica);
   }
-  .registro-acoes {
-    flex-wrap: wrap;
-    margin-top: 2px;
+}
+
+// Todos os lugares do mesmo tamanho: colunas iguais e linhas da altura da maior.
+.palco {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 14px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.lugar {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  background: var(--papel);
+}
+
+.lugar-camera {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: radial-gradient(
+    circle at 50% 40%,
+    color-mix(in srgb, var(--cor-item, var(--destaque)) 22%, var(--painel)),
+    var(--painel) 72%
+  );
+  video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  &.sem-imagem video {
+    visibility: hidden;
   }
 }
 
-.mesa-ficha-corpo {
+.lugar-inicial {
+  position: absolute;
+  inset: 0;
+  display: none;
+  place-items: center;
+  font-family: var(--fonte-titulo);
+  font-size: 72px;
+  font-weight: 600;
+  color: var(--cor-item, var(--destaque-texto));
+  .sem-imagem & {
+    display: grid;
+  }
+}
+
+.lugar-pe {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 10px 12px 12px;
+  border-top: 3px solid var(--cor-item, var(--linha));
+  .vida-barra,
+  .mesa-acoes {
+    grid-column: 1 / -1;
+  }
+  .vida-barra {
+    height: 8px;
+  }
+}
+
+.lugar-nome,
+.pc-nome {
+  color: inherit;
+  font-family: var(--fonte-titulo);
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  &:hover {
+    color: var(--destaque-texto);
+  }
+}
+
+.lugar-nome {
+  font-size: 24px;
+}
+
+// O lugar do mestre: a terceira cor do tema e os controles da chamada no pé, em símbolos.
+.lugar-mestre {
+  --cor-item: var(--destaque-3);
+  .lugar-nome:hover {
+    color: inherit;
+  }
+}
+
+.lugar-controles {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 4px;
+  .botao-icone {
+    width: 38px;
+    height: 38px;
+    flex-basis: 38px;
+    border: 1px solid var(--linha-fina);
+  }
+  .botao-icone.ligada,
+  .botao-icone[aria-pressed='true'] {
+    color: var(--destaque-texto);
+    background: var(--destaque-fundo);
+  }
+  .botao-icone .cheio {
+    fill: currentColor;
+    stroke: none;
+  }
+  .botao-icone.sair:hover {
+    color: var(--perigo);
+  }
+}
+
+// A própria câmera em espelho, como num espelho de verdade.
+video.espelho {
+  transform: scaleX(-1);
+}
+
+// O painel de câmeras do palco só aparece na janela à parte (o palco dele é levado para lá).
+.cameras.cameras-so-janela {
+  display: none;
+}
+
+.lugar-numeros {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  display: flex;
+  gap: 6px;
+  span {
+    min-width: 52px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 4px 6px;
+    border-radius: 6px;
+    background: var(--painel);
+  }
+  small {
+    font-family: var(--fonte-versalete);
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: lowercase;
+    color: var(--tinta-suave);
+  }
+  b {
+    font-size: 16px;
+    font-weight: 800;
+    font-variant-numeric: lining-nums tabular-nums;
+    white-space: nowrap;
+  }
+}
+
+.lugar-linha {
+  grid-column: 1;
+  color: var(--tinta-suave);
+  font-size: 13.5px;
+}
+
+// Escudo: o grupo em cartões grandes, a vida em destaque.
+.escudo-grupo {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 14px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.pc {
+  height: 100%;
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  align-content: space-between;
+  gap: 12px 14px;
+  padding: 14px;
+  border: 1px solid var(--linha);
+  border-left: 4px solid var(--cor-item, var(--linha));
+  border-radius: 10px;
+  background: var(--papel);
+}
+
+.pc-retrato {
+  width: 76px;
+  height: 76px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 2px solid var(--cor-item, var(--destaque));
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 35%,
+    color-mix(in srgb, var(--cor-item, var(--destaque)) 25%, var(--painel)),
+    var(--painel) 70%
+  );
+  color: var(--cor-item, var(--destaque-texto));
+  font-family: var(--fonte-titulo);
+  font-size: 40px;
+  font-weight: 600;
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.pc-corpo {
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  color: inherit;
-  text-decoration: none;
-  &:hover .registro-nome {
-    color: var(--destaque-texto);
+  gap: 4px;
+}
+
+.pc-vazio {
+  grid-column: 1 / -1;
+}
+
+.pc-nome {
+  font-size: 26px;
+}
+
+.pc-linha {
+  color: var(--tinta-suave);
+  font-size: 13.5px;
+}
+
+.pc-vida {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  margin-top: 6px;
+  b {
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1;
+    font-variant-numeric: lining-nums;
+  }
+  span {
+    color: var(--tinta-suave);
+  }
+  .mesa-temp {
+    color: var(--vida-temp);
+  }
+}
+
+.pc-rodape {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  .mesa-acoes {
+    margin-left: auto;
+  }
+}
+
+// A CA num escudo, como no cabeçalho da ficha.
+.pc-escudo {
+  width: 42px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  padding-bottom: 6px;
+  background: var(--painel);
+  clip-path: polygon(50% 100%, 0 72%, 0 0, 100% 0, 100% 72%);
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.pc-caixa {
+  min-width: 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--painel);
+  small {
+    font-family: var(--fonte-versalete);
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: lowercase;
+    color: var(--tinta-suave);
+  }
+  b {
+    font-size: 16px;
+    font-weight: 800;
+  }
+}
+
+.chip-mesa {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--destaque-3) 18%, transparent);
+  color: var(--destaque-3-texto);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+// Dano e cura rápidos, abrir e tirar da mesa (iguais no Palco e no Escudo).
+.mesa-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  .botao {
+    padding: 4px 10px;
+    font-size: 13px;
   }
 }
 
@@ -362,14 +553,15 @@
     left: 16px;
     bottom: 16px;
     z-index: 25;
-    width: min(380px, calc(100vw - 32px));
+    width: min(400px, calc(100vw - 32px));
     max-height: calc(100vh - 90px);
     overflow-y: auto;
     margin: 0;
     box-shadow: var(--sombra);
-    .cameras-grade {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+  }
+  // Ampliada: grande o bastante para ver todo mundo, ainda deixando a ficha à vista em volta.
+  &.flutuante.ampliada {
+    width: min(980px, calc(100vw - 32px));
   }
 }
 
@@ -377,7 +569,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
   h2 {
     flex: 1;
     margin: 0;
@@ -388,10 +580,37 @@
   }
 }
 
+.cameras-controles {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  .botao-icone.ligada {
+    color: var(--destaque-texto);
+  }
+  .botao-icone .cheio {
+    fill: currentColor;
+    stroke: none;
+  }
+  .botao-icone[aria-pressed='true'] {
+    color: var(--destaque-texto);
+    background: var(--destaque-fundo);
+  }
+}
+
+.cameras-sair:hover:not(:disabled) {
+  color: var(--perigo);
+}
+
 .cameras-texto {
   margin: 0 0 10px;
   font-size: 14px;
   color: var(--tinta-suave);
+}
+
+.cameras-fora {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .cameras-acoes {
@@ -402,19 +621,56 @@
 
 .cameras-grade {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   gap: 10px;
   list-style: none;
   margin: 0;
   padding: 0;
+  // Na ficha e na janela à parte, colunas contadas para todos caberem.
+  .flutuante &,
+  .cameras-janela & {
+    grid-template-columns: repeat(var(--colunas, 2), minmax(0, 1fr));
+  }
+}
+
+// Destaque: uma câmera grande e as outras numa faixa embaixo.
+.camera-principal .camera {
+  aspect-ratio: 16 / 10;
+  // Em tela baixa, a faixa das outras câmeras continua à vista.
+  max-height: 58vh;
+}
+
+.cameras-faixa {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0 0 4px;
+  list-style: none;
+  overflow-x: auto;
+  li {
+    flex: 0 0 120px;
+  }
+  .camera-nome {
+    font-size: 11.5px;
+  }
+  .camera-inicial {
+    font-size: 30px;
+  }
 }
 
 .camera {
   position: relative;
+  display: block;
+  width: 100%;
   aspect-ratio: 4 / 3;
   overflow: hidden;
+  padding: 0;
+  border: 0;
   border-radius: 8px;
   background: var(--painel);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
   video {
     width: 100%;
     height: 100%;
@@ -426,6 +682,10 @@
   }
   &.sem-imagem video {
     visibility: hidden;
+  }
+  &:hover {
+    outline: 2px solid var(--destaque-3);
+    outline-offset: -2px;
   }
 }
 
@@ -462,5 +722,98 @@
     margin-left: 4px;
     font-weight: 400;
     opacity: 0.8;
+  }
+}
+
+// Faixa (mesa no modo Escudo): quadros pequenos lado a lado, os controles no topo.
+.cameras.faixa {
+  padding: 10px 12px;
+  margin-bottom: 16px;
+  .cameras-topo {
+    margin-bottom: 8px;
+    h2 {
+      font-size: 22px;
+    }
+  }
+  .cameras-texto {
+    margin-bottom: 8px;
+  }
+  .cameras-grade {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    li {
+      flex: 0 0 160px;
+    }
+  }
+  .camera-inicial {
+    font-size: 36px;
+  }
+}
+
+// A janela à parte: só as câmeras, ocupando a janela toda (as linhas dividem a altura, sem rolar); a barrinha de
+// grade ou destaque e trazer de volta flutua no canto de cima.
+.cameras-janela {
+  margin: 0;
+  height: 100vh;
+  padding: 8px;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: var(--mesa);
+  color: var(--tinta);
+  font-family: var(--fonte-texto);
+  .cameras-palco {
+    position: relative;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .palco-janela-barra {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 2;
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--papel) 85%, transparent);
+    .botao-icone {
+      border: 1px solid var(--linha-fina);
+    }
+  }
+  .cameras-grade {
+    flex: 1;
+    min-height: 0;
+    grid-template-columns: repeat(var(--colunas, 2), minmax(0, 1fr));
+    grid-auto-rows: minmax(0, 1fr);
+    li {
+      min-height: 0;
+    }
+  }
+  .camera {
+    height: 100%;
+    aspect-ratio: auto;
+  }
+  .camera-nome {
+    font-size: 15px;
+  }
+  .camera-inicial {
+    font-size: 80px;
+  }
+  .camera-principal {
+    flex: 1;
+    min-height: 0;
+    .camera {
+      max-height: none;
+      aspect-ratio: auto;
+    }
+  }
+  .cameras-faixa {
+    flex: none;
+    li {
+      flex-basis: 160px;
+    }
   }
 }

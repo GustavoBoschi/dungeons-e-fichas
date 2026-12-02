@@ -1,18 +1,4 @@
 <app-barra>
-  @if (mesa()) {
-    <button
-      type="button"
-      class="botao-barra"
-      (click)="copiarLink()"
-      title="Para abrir esta mesa em outro computador"
-    >
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" />
-        <path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
-      </svg>
-      {{ copiado() ? 'Link copiado' : 'Link da mesa' }}
-    </button>
-  }
   <a
     class="botao-barra"
     routerLink="/livro"
@@ -71,99 +57,358 @@
           (change)="renomear($any($event.target).value)"
           (keydown.enter)="$any($event.target).blur()"
         />
+        <div class="mesa-vistas" role="group" aria-label="Jeito de ver a mesa">
+          <button
+            type="button"
+            [attr.aria-pressed]="vista() === 'palco'"
+            (click)="mudarVista('palco')"
+          >
+            Palco
+          </button>
+          <button
+            type="button"
+            [attr.aria-pressed]="vista() === 'escudo'"
+            (click)="mudarVista('escudo')"
+          >
+            Escudo
+          </button>
+        </div>
+        <button
+          type="button"
+          class="botao principal"
+          (click)="copiarConvite(m.id)"
+          title="Copia o link do convite: cada jogador abre, escolhe o personagem e entra na mesa"
+        >
+          {{ conviteCopiado() ? 'Convite copiado' : 'Convidar jogadores' }}
+        </button>
         @if (nuvem.erro()) {
           <p class="lista-erro" role="alert">{{ nuvem.erro() }}</p>
         }
       </header>
 
-      <app-cameras [mesa]="m.id" nome="Mestre" />
-
-      <form class="lista-acoes" (submit)="$event.preventDefault(); adicionar(link)">
+      @if (conviteManual()) {
+        <!-- Sem acesso à área de transferência: o link fica à mostra para copiar à mão. -->
         <input
-          #link
-          class="campo-linha"
-          placeholder="Cole o link da ficha de um jogador"
-          aria-label="Link da ficha"
-          (input)="erroLink.set('')"
+          class="campo-linha mesa-convite-manual"
+          readonly
+          [value]="linkDoConvite(m.id)"
+          aria-label="Link do convite"
+          (focus)="$any($event.target).select()"
         />
-        <button type="submit" class="botao principal">Pôr na mesa</button>
-      </form>
-      @if (erroLink()) {
-        <p class="lista-erro" role="alert">{{ erroLink() }}</p>
       }
 
-      <ul class="mesa-fichas">
-        @for (fid of m.fichas; track fid) {
-          @let p = fichas()[fid];
-          <li class="mesa-ficha" [attr.data-vida]="p ? estadoDaVida(p) : null">
-            @if (p) {
-              <a
-                class="mesa-ficha-corpo"
-                [routerLink]="['/ficha', fid]"
-                [queryParams]="{ mesa: m.id }"
-                title="Abrir a ficha para ver e editar ao vivo"
-              >
-                <span class="registro-nome">{{ p.nome || 'Sem nome' }}</span>
-                <span class="registro-resumo"
-                  >{{ resumo(p) }}
-                  @if (p.jogador) {
-                    · {{ p.jogador }}
-                  }
-                </span>
-              </a>
-              <div class="registro-numeros">
-                <span title="Classe de armadura"><small>CA</small> {{ caDoPersonagem(p) }}</span>
-                <span title="Percepção passiva"
-                  ><small>Perc.</small> {{ percepcaoPassiva(p) }}</span
-                >
-                <span title="Pontos de vida">
-                  <small>PV</small> {{ p.pvAtual ?? p.pvMax ?? '–' }}
-                  @if (p.pvMax) {
-                    /{{ p.pvMax }}
-                  }
-                  @if (p.pvTemp) {
-                    <span class="mesa-temp">+{{ p.pvTemp }}</span>
-                  }
-                </span>
-              </div>
-              <div class="vida-barra" aria-hidden="true">
-                <span class="vida-preenchida" [style.width.%]="porcentagemDaVida(p)"></span>
-                <span class="vida-temporaria" [style.width.%]="porcentagemTemporaria(p)"></span>
-              </div>
-            } @else if (p === undefined) {
-              <span class="registro-resumo">Carregando a ficha…</span>
-            } @else {
-              <span class="registro-resumo"
-                >Ficha não encontrada: foi excluída pelo jogador ou o link estava errado.</span
-              >
-            }
-            <div class="registro-acoes">
-              @if (confirmando() === fid) {
-                <span class="aviso-excluir">Tirar da mesa?</span>
-                <button type="button" class="botao perigo" (click)="remover(fid)">Tirar</button>
-                <button type="button" class="botao-texto" (click)="confirmando.set(null)">
-                  Cancelar
-                </button>
-              } @else {
-                @if (p) {
-                  <a class="botao" [routerLink]="['/ficha', fid]" [queryParams]="{ mesa: m.id }"
-                    >Abrir ficha</a
-                  >
-                }
-                <button type="button" class="botao-texto" (click)="confirmando.set(fid)">
-                  Tirar da mesa
-                </button>
+      @if (vista() === 'palco') {
+        <!-- Palco: o mestre e cada jogador como "lugares à mesa", do mesmo tamanho: a câmera em cima e, embaixo, a
+             ficha do jogador (ou, no lugar do mestre, os controles da chamada). -->
+        <ul class="palco">
+          <li class="lugar lugar-mestre">
+            <div class="lugar-camera" [class.sem-imagem]="!eu()?.camera || !eu()?.stream">
+              @if (eu()?.stream) {
+                <video class="espelho" [appFluxo]="eu()!.stream" autoplay playsinline muted></video>
               }
+              <span class="lugar-inicial" aria-hidden="true">M</span>
+              <span class="camera-nome">
+                @if (!chamada.mesa()) {
+                  fora da chamada
+                } @else if (!eu()?.camera) {
+                  câmera desligada
+                } @else {
+                  Você
+                }
+              </span>
+            </div>
+            <div class="lugar-pe">
+              <span class="lugar-nome">Você, o mestre</span>
+              <span class="lugar-linha">
+                @if (chamada.erro()) {
+                  <span class="lista-erro" role="alert">{{ chamada.erro() }}</span>
+                } @else if (chamada.mesa()) {
+                  Na chamada: {{ chamada.participantes().length }}
+                  {{ chamada.participantes().length === 1 ? 'pessoa' : 'pessoas' }}
+                } @else {
+                  Câmeras: só imagem, sem som
+                }
+              </span>
+              <div class="lugar-controles">
+                @if (!chamada.mesa()) {
+                  <button
+                    type="button"
+                    class="botao-icone"
+                    [disabled]="chamada.entrando()"
+                    (click)="entrarNaChamada(m.id, true)"
+                    title="Entrar com a câmera"
+                    aria-label="Entrar na chamada com a câmera"
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <rect x="2.5" y="6" width="13" height="12" rx="2" />
+                      <path d="M15.5 10.5l6-3.5v10l-6-3.5z" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    class="botao-icone"
+                    [disabled]="chamada.entrando()"
+                    (click)="entrarNaChamada(m.id, false)"
+                    title="Só assistir"
+                    aria-label="Entrar na chamada só assistindo"
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                  </button>
+                } @else {
+                  @if (chamada.temCamera() && !chamada.pausada()) {
+                    <button
+                      type="button"
+                      class="botao-icone ligada"
+                      (click)="chamada.alternarPausa()"
+                      title="Desligar a minha câmera"
+                      aria-label="Desligar a minha câmera"
+                    >
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="2.5" y="6" width="13" height="12" rx="2" />
+                        <path d="M15.5 10.5l6-3.5v10l-6-3.5z" />
+                      </svg>
+                    </button>
+                  } @else {
+                    <button
+                      type="button"
+                      class="botao-icone"
+                      [disabled]="chamada.entrando()"
+                      (click)="chamada.ligarCamera()"
+                      title="Ligar a minha câmera"
+                      aria-label="Ligar a minha câmera"
+                    >
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="2.5" y="6" width="13" height="12" rx="2" />
+                        <path d="M15.5 10.5l6-3.5v10l-6-3.5zM3 3l18 18" />
+                      </svg>
+                    </button>
+                  }
+                  @if (podeDesencaixar) {
+                    <button
+                      type="button"
+                      class="botao-icone"
+                      [attr.aria-pressed]="camerasJanela()?.desencaixada()"
+                      (click)="alternarJanela()"
+                      [title]="
+                        camerasJanela()?.desencaixada()
+                          ? 'Trazer de volta'
+                          : 'Desencaixar as câmeras numa janela à parte'
+                      "
+                      [attr.aria-label]="
+                        camerasJanela()?.desencaixada()
+                          ? 'Trazer as câmeras de volta'
+                          : 'Desencaixar as câmeras'
+                      "
+                    >
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="3" y="5" width="18" height="14" rx="2" />
+                        <rect x="11" y="11" width="8" height="6" rx="1" class="cheio" />
+                      </svg>
+                    </button>
+                  }
+                  <button
+                    type="button"
+                    class="botao-icone sair"
+                    (click)="sairDaChamada()"
+                    title="Sair da chamada"
+                    aria-label="Sair da chamada"
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3M16 17l5-5-5-5M21 12H9" />
+                    </svg>
+                  </button>
+                }
+              </div>
             </div>
           </li>
-        } @empty {
-          <li class="registro-vazio">
-            Nenhuma ficha na mesa. Peça a cada jogador o link da ficha dele (botão "Copiar link", na
-            lista de personagens ou na própria ficha) e cole acima.
-          </li>
-        }
-      </ul>
+          @for (fid of m.fichas; track fid) {
+            @let p = fichas()[fid];
+            @let c = cameraDa(fid);
+            <li class="lugar" [style.--cor-item]="p ? corDe(p) : null">
+              <div class="lugar-camera" [class.sem-imagem]="!c || !c.camera || !c.stream">
+                @if (c?.stream) {
+                  <video [appFluxo]="c!.stream" autoplay playsinline muted></video>
+                }
+                <span class="lugar-inicial" aria-hidden="true">{{ inicial(p?.nome ?? '') }}</span>
+                <span class="camera-nome">
+                  @if (!c) {
+                    fora da chamada
+                  } @else if (!c.camera) {
+                    câmera desligada
+                  } @else if (!c.conectado) {
+                    conectando…
+                  } @else {
+                    {{ p?.jogador || c.nome }}
+                  }
+                </span>
+              </div>
+              @if (p) {
+                <div class="lugar-pe">
+                  <a
+                    class="lugar-nome"
+                    [routerLink]="['/ficha', fid]"
+                    [queryParams]="{ mesa: m.id }"
+                    title="Abrir a ficha para ver e editar ao vivo"
+                    >{{ p.nome || 'Sem nome' }}</a
+                  >
+                  <div class="lugar-numeros">
+                    <span title="Pontos de vida"
+                      ><small>PV</small><b>{{ textoDaVida(p) }}</b></span
+                    >
+                    <span title="Classe de armadura"
+                      ><small>CA</small><b>{{ caDoPersonagem(p) }}</b></span
+                    >
+                    <span title="Percepção passiva"
+                      ><small>Perc.</small><b>{{ percepcaoPassiva(p) }}</b></span
+                    >
+                  </div>
+                  <span class="lugar-linha">{{ linhaCurta(p) }}</span>
+                  <div class="vida-barra" aria-hidden="true" [attr.data-vida]="estadoDaVida(p)">
+                    <span class="vida-preenchida" [style.width.%]="porcentagemDaVida(p)"></span>
+                    <span class="vida-temporaria" [style.width.%]="porcentagemTemporaria(p)"></span>
+                  </div>
+                  <ng-container
+                    *ngTemplateOutlet="acoes; context: { $implicit: fid, p: p, mesaId: m.id }"
+                  />
+                </div>
+              } @else {
+                <div class="lugar-pe">
+                  <span class="lugar-linha">
+                    {{
+                      p === undefined
+                        ? 'Carregando a ficha…'
+                        : 'Ficha não encontrada: foi excluída ou o link estava errado.'
+                    }}
+                  </span>
+                  <ng-container
+                    *ngTemplateOutlet="acoes; context: { $implicit: fid, p: null, mesaId: m.id }"
+                  />
+                </div>
+              }
+            </li>
+          }
+          @for (c of semFicha(); track c.id) {
+            <li class="lugar lugar-extra">
+              <div class="lugar-camera" [class.sem-imagem]="!c.camera || !c.stream">
+                @if (c.stream) {
+                  <video [appFluxo]="c.stream" autoplay playsinline muted></video>
+                }
+                <span class="lugar-inicial" aria-hidden="true">{{ inicial(c.nome) }}</span>
+                <span class="camera-nome">{{ c.nome }}</span>
+              </div>
+            </li>
+          }
+        </ul>
+
+        <!-- Escondido: é o que vai para a janela à parte ao desencaixar (só as câmeras, em grade ou destaque). -->
+        <app-cameras #painelDaJanela class="cameras-so-janela" [mesa]="m.id" nome="Mestre" />
+      } @else {
+        <!-- Escudo: câmeras numa faixa fina e o grupo em cartões grandes, com a vida bem à vista. -->
+        <app-cameras [mesa]="m.id" nome="Mestre" [faixa]="true" />
+
+        <ul class="escudo-grupo">
+          @for (fid of m.fichas; track fid) {
+            @let p = fichas()[fid];
+            <li class="pc" [style.--cor-item]="p ? corDe(p) : null">
+              @if (p) {
+                <span class="pc-retrato">
+                  @if (p.detalhes.aparenciaImagem) {
+                    <img [src]="p.detalhes.aparenciaImagem" alt="" />
+                  } @else {
+                    {{ inicial(p.nome) }}
+                  }
+                </span>
+                <div class="pc-corpo">
+                  <a
+                    class="pc-nome"
+                    [routerLink]="['/ficha', fid]"
+                    [queryParams]="{ mesa: m.id }"
+                    title="Abrir a ficha para ver e editar ao vivo"
+                    >{{ p.nome || 'Sem nome' }}</a
+                  >
+                  <span class="pc-linha">{{ linhaLonga(p) }}</span>
+                  <div class="pc-vida">
+                    <b>{{ p.pvAtual ?? p.pvMax ?? '–' }}</b>
+                    @if (p.pvMax) {
+                      <span>de {{ p.pvMax }} PV</span>
+                    }
+                    @if (p.pvTemp) {
+                      <span class="mesa-temp">+{{ p.pvTemp }} temporários</span>
+                    }
+                  </div>
+                  <div class="vida-barra" aria-hidden="true" [attr.data-vida]="estadoDaVida(p)">
+                    <span class="vida-preenchida" [style.width.%]="porcentagemDaVida(p)"></span>
+                    <span class="vida-temporaria" [style.width.%]="porcentagemTemporaria(p)"></span>
+                  </div>
+                </div>
+                <div class="pc-rodape">
+                  <span class="pc-escudo" title="Classe de armadura">{{ caDoPersonagem(p) }}</span>
+                  <span class="pc-caixa" title="Percepção passiva"
+                    ><small>percepção</small><b>{{ percepcaoPassiva(p) }}</b></span
+                  >
+                  @if (cdDeMagia(p); as cd) {
+                    <span class="pc-caixa" title="CD de resistência das magias"
+                      ><small>cd magia</small><b>{{ cd }}</b></span
+                    >
+                  }
+                  @if (concentrandoEm(p); as magia) {
+                    <span class="chip-mesa" [title]="'Concentrando em ' + magia">concentrando</span>
+                  }
+                  <ng-container
+                    *ngTemplateOutlet="acoes; context: { $implicit: fid, p: p, mesaId: m.id }"
+                  />
+                </div>
+              } @else {
+                <div class="pc-corpo pc-vazio">
+                  <span class="pc-linha">
+                    {{
+                      p === undefined
+                        ? 'Carregando a ficha…'
+                        : 'Ficha não encontrada: foi excluída ou o link estava errado.'
+                    }}
+                  </span>
+                  <ng-container
+                    *ngTemplateOutlet="acoes; context: { $implicit: fid, p: null, mesaId: m.id }"
+                  />
+                </div>
+              }
+            </li>
+          }
+        </ul>
+      }
+
+      @if (m.fichas.length === 0) {
+        <p class="registro-vazio">
+          Nenhuma ficha na mesa ainda. Use "Convidar jogadores" e mande o link: cada jogador escolhe
+          o personagem e entra.
+        </p>
+      }
     </section>
+
+    <!-- Ações de cada ficha, iguais nos dois jeitos de ver: abrir e tirar da mesa (com confirmação). -->
+    <ng-template #acoes let-fid let-p="p" let-mesaId="mesaId">
+      <div class="mesa-acoes">
+        @if (confirmando() === fid) {
+          <span class="aviso-excluir">Tirar da mesa?</span>
+          <button type="button" class="botao perigo" (click)="remover(fid)">Tirar</button>
+          <button type="button" class="botao-texto" (click)="confirmando.set(null)">
+            Cancelar
+          </button>
+        } @else {
+          @if (p) {
+            <a class="botao" [routerLink]="['/ficha', fid]" [queryParams]="{ mesa: mesaId }"
+              >Abrir a ficha</a
+            >
+          }
+          <button type="button" class="botao-texto" (click)="confirmando.set(fid)">
+            Tirar da mesa
+          </button>
+        }
+      </div>
+    </ng-template>
 
     <aside class="painel-rolagens mesa-mensagens" aria-label="Mensagens da mesa">
       <header class="painel-topo">

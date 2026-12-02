@@ -2,11 +2,14 @@ import { DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { Personagem } from '../modelos/personagem';
 import { descansoCurto, descansoLongo } from '../regras/descanso';
 import { mesclarEdicoes } from '../regras/mesclar';
+import { gravarLocal } from './armazenamento';
 import { FichasService } from './fichas.service';
 import { Cancelar, FichaRemota, NuvemService } from './nuvem.service';
 import { RolagensService } from './rolagens.service';
 
 const ESPERA_PARA_SALVAR_MS = 500;
+/** A última ficha da pessoa aberta neste navegador: a tela inicial a oferece para continuar. */
+export const CHAVE_ULTIMA_FICHA = 'fichas.ultimaFicha';
 
 /** O conteúdo da ficha, sem a hora da gravação: serve para saber se algo mudou de verdade. */
 function assinatura(p: Personagem): string {
@@ -68,6 +71,8 @@ export class EstadoFicha {
     this.pararDeOuvir = undefined;
 
     const local = this.fichas.obter(id) ?? null;
+    // Só as fichas da pessoa contam como "de onde parou" (a do jogador aberta pelo mestre, não).
+    if (local && !peloMestre) gravarLocal(CHAVE_ULTIMA_FICHA, id);
     this.personagem.set(local);
     this.mesaDaFicha.set(null);
     this.gravada = local ? assinatura(local) : '';

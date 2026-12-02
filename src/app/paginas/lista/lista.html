@@ -1,89 +1,90 @@
-<app-barra />
-<div class="lista-pagina">
-  <header class="lista-topo">
-    <h1>Personagens</h1>
-    @if (conta.usuario()) {
-      <p class="lista-sub">
-        Guardados na sua conta: abrem em qualquer computador em que você entrar. Copie o link de uma
-        ficha para o mestre acompanhá-la na mesa.
-      </p>
-    } @else {
-      <p class="lista-sub">
-        Guardados neste navegador. Exporte uma ficha para levá-la a outro computador.
-      </p>
+<app-casca>
+  <div class="lista-pagina">
+    <header class="lista-topo">
+      <h1>Personagens</h1>
+      @if (conta.usuario()) {
+        <p class="lista-sub">
+          Guardados na sua conta: abrem em qualquer computador em que você entrar. Copie o link de
+          uma ficha para o mestre acompanhá-la na mesa.
+        </p>
+      } @else {
+        <p class="lista-sub">
+          Guardados neste navegador. Exporte uma ficha para levá-la a outro computador.
+        </p>
+      }
+    </header>
+
+    <div class="lista-acoes">
+      <button type="button" class="botao principal" (click)="nova()">Criar ficha</button>
+      <label class="botao">
+        Importar arquivo
+        <input type="file" accept=".json,application/json" (change)="importar($event)" hidden />
+      </label>
+    </div>
+    @if (erro()) {
+      <p class="lista-erro" role="alert">{{ erro() }}</p>
     }
-  </header>
 
-  <div class="lista-acoes">
-    <button type="button" class="botao principal" (click)="nova()">Criar ficha</button>
-    <label class="botao">
-      Importar arquivo
-      <input type="file" accept=".json,application/json" (change)="importar($event)" hidden />
-    </label>
-  </div>
-  @if (erro()) {
-    <p class="lista-erro" role="alert">{{ erro() }}</p>
-  }
-
-  <!-- Cada ficha como o retrato da aba Personagem: a imagem (ou a inicial), o nome, a linha de raça e classe. -->
-  <ul class="fichas-grade">
-    @for (p of fichas.fichas(); track p.id) {
-      <li class="retrato-cartao ficha-cartao">
-        <a class="ficha-abrir" [routerLink]="['/ficha', p.id]">
-          <span class="retrato-quadro">
-            @if (p.detalhes.aparenciaImagem) {
-              <img [src]="p.detalhes.aparenciaImagem" alt="" />
-            } @else {
-              <span class="retrato-letra" aria-hidden="true">{{ inicial(p) }}</span>
-            }
-          </span>
-          <span class="retrato-nome">{{ p.nome || 'Sem nome' }}</span>
-          <span class="ficha-quem">{{ racaEClasse(p) || 'Ficha em branco' }}</span>
-          <!-- Nível, CA e PV em caixinhas iguais; a barrinha mostra quanto da vida resta. -->
-          <span class="ficha-numeros">
-            <span>
-              <small>nível</small>
-              <b>{{ p.nivel || '—' }}</b>
-            </span>
-            <span>
-              <small>CA</small>
-              <b>{{ caDoPersonagem(p) }}</b>
-            </span>
-            <span>
-              <small>PV</small>
-              <b>{{ p.pvMax ? (p.pvAtual ?? p.pvMax) + '/' + p.pvMax : '—' }}</b>
-              @if (vida(p); as v) {
-                <i class="ficha-vida" [class.baixa]="v <= 30" aria-hidden="true"
-                  ><i [style.width.%]="v"></i
-                ></i>
+    <!-- Cada ficha como o retrato da aba Personagem: a imagem (ou a inicial), o nome, a linha de raça e classe. -->
+    <ul class="fichas-grade">
+      @for (p of fichas.fichas(); track p.id) {
+        <li class="retrato-cartao ficha-cartao">
+          <a class="ficha-abrir" [routerLink]="['/ficha', p.id]">
+            <span class="retrato-quadro">
+              @if (p.detalhes.aparenciaImagem) {
+                <img [src]="p.detalhes.aparenciaImagem" alt="" />
+              } @else {
+                <span class="retrato-letra" aria-hidden="true">{{ inicial(p) }}</span>
               }
             </span>
-          </span>
-        </a>
-        <div class="ficha-acoes">
-          @if (confirmando() === p.id) {
-            <span class="aviso-excluir">Excluir {{ p.nome || 'esta ficha' }}?</span>
-            <button type="button" class="botao perigo" (click)="excluir(p.id)">Excluir</button>
-            <button type="button" class="botao-texto" (click)="confirmando.set(null)">
-              Cancelar
-            </button>
-          } @else {
-            @if (nuvem.ativa) {
-              <button type="button" class="botao-texto" (click)="copiarLink(p)">
-                {{ copiada() === p.id ? 'Link copiado' : 'Copiar link' }}
+            <span class="retrato-nome">{{ p.nome || 'Sem nome' }}</span>
+            <span class="ficha-quem">{{ racaEClasse(p) || 'Ficha em branco' }}</span>
+            <!-- Nível, CA e PV em caixinhas iguais; a barrinha mostra quanto da vida resta. -->
+            <span class="ficha-numeros">
+              <span>
+                <small>nível</small>
+                <b>{{ p.nivel || '—' }}</b>
+              </span>
+              <span>
+                <small>CA</small>
+                <b>{{ caDoPersonagem(p) }}</b>
+              </span>
+              <span>
+                <small>PV</small>
+                <b>{{ p.pvMax ? (p.pvAtual ?? p.pvMax) + '/' + p.pvMax : '—' }}</b>
+                @if (vida(p); as v) {
+                  <i class="ficha-vida" [class.baixa]="v <= 30" aria-hidden="true"
+                    ><i [style.width.%]="v"></i
+                  ></i>
+                }
+              </span>
+            </span>
+          </a>
+          <div class="ficha-acoes">
+            @if (confirmando() === p.id) {
+              <span class="aviso-excluir">Excluir {{ p.nome || 'esta ficha' }}?</span>
+              <button type="button" class="botao perigo" (click)="excluir(p.id)">Excluir</button>
+              <button type="button" class="botao-texto" (click)="confirmando.set(null)">
+                Cancelar
+              </button>
+            } @else {
+              @if (nuvem.ativa) {
+                <button type="button" class="botao-texto" (click)="copiarLink(p)">
+                  {{ copiada() === p.id ? 'Link copiado' : 'Copiar link' }}
+                </button>
+              }
+              <button type="button" class="botao-texto" (click)="exportar(p)">Exportar</button>
+              <button type="button" class="botao-texto" (click)="confirmando.set(p.id)">
+                Excluir
               </button>
             }
-            <button type="button" class="botao-texto" (click)="exportar(p)">Exportar</button>
-            <button type="button" class="botao-texto" (click)="confirmando.set(p.id)">
-              Excluir
-            </button>
-          }
-        </div>
-      </li>
-    } @empty {
-      <li class="registro-vazio">
-        Nenhuma ficha ainda. Crie a primeira, ou importe um arquivo exportado deste site.
-      </li>
-    }
-  </ul>
-</div>
+          </div>
+        </li>
+      } @empty {
+        <li class="registro-vazio">
+          Nenhuma ficha ainda. Crie a primeira, ou importe um arquivo exportado deste site.
+        </li>
+      }
+    </ul>
+  </div>
+</app-casca>

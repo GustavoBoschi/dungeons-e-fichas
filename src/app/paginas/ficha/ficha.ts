@@ -30,7 +30,7 @@ import { PainelRolagens } from './painel-rolagens';
 import { Pericias } from './pericias';
 import { Sentidos } from './sentidos';
 
-type Aba = 'combate' | 'habilidades' | 'magias' | 'inventario' | 'personagem';
+type Aba = 'combate' | 'habilidades' | 'magias' | 'inventario' | 'personagem' | 'cameras';
 
 const ABAS: readonly { id: Aba; nome: string }[] = [
   { id: 'combate', nome: 'Combate' },
@@ -40,6 +40,9 @@ const ABAS: readonly { id: Aba; nome: string }[] = [
   { id: 'personagem', nome: 'Personagem' },
 ];
 
+/** Só com a ficha numa mesa: as câmeras como uma aba, que vai para o lado de qualquer outra. */
+const ABA_DAS_CAMERAS: { id: Aba; nome: string } = { id: 'cameras', nome: 'Câmeras' };
+
 /** Largura a partir da qual o painel de rolagens abre sozinho, ao lado da ficha. */
 const LARGURA_PAINEL_FIXO = 1280;
 
@@ -47,7 +50,7 @@ const LARGURA_PAINEL_FIXO = 1280;
 type Paineis = readonly [Aba, Aba | null];
 
 function abaValida(valor: unknown): Aba | null {
-  return ABAS.find((a) => a.id === valor)?.id ?? null;
+  return [...ABAS, ABA_DAS_CAMERAS].find((a) => a.id === valor)?.id ?? null;
 }
 
 /** O arranjo guardado neste navegador (ou a aba única de antes, de quem já usava o site). */
@@ -97,11 +100,12 @@ export class FichaPagina {
 
   protected readonly estado = inject(EstadoFicha);
   protected readonly rolagens = inject(RolagensService);
-  protected readonly ABAS = ABAS;
-  protected readonly paineis = signal<Paineis>(paineisSalvos());
   protected readonly LADOS = [0, 1] as const;
   /** Aba sendo arrastada (para mostrar onde soltar). */
   protected readonly arrastando = signal<Aba | null>(null);
+  private readonly chamada = inject(ChamadaService);
+  /** Mesa das câmeras: a do mestre (pela URL) ou aquela em que o mestre pôs esta ficha. */
+  protected readonly mesaDasCameras = computed(() => this.mesa() || this.estado.mesaDaFicha());
   protected readonly painelAberto = signal(
     lerLocal<boolean>('fichas.painelAberto') ?? window.innerWidth >= LARGURA_PAINEL_FIXO,
   );
@@ -109,9 +113,22 @@ export class FichaPagina {
   /** O botão Rolagens pisca quando alguém tenta rolar com o painel fechado. */
   protected readonly chamandoRolagens = signal(false);
 
-  private readonly chamada = inject(ChamadaService);
-  /** Mesa das câmeras: a do mestre (pela URL) ou aquela em que o mestre pôs esta ficha. */
-  protected readonly mesaDasCameras = computed(() => this.mesa() || this.estado.mesaDaFicha());
+  protected readonly guardados = signal<Paineis>(paineisSalvos());
+  /** As abas da barra: as da ficha e, com a ficha numa mesa, Câmeras. */
+  protected readonly abas = computed(() =>
+    this.mesaDasCameras() ? [...ABAS, ABA_DAS_CAMERAS] : ABAS,
+  );
+  /** As abas à vista; sem mesa, a aba Câmeras guardada vira Combate. */
+  protected readonly paineis = computed<Paineis>(() => {
+    const [esquerda, direita] = this.guardados();
+    if (this.mesaDasCameras()) return [esquerda, direita];
+    const semCameras = (a: Aba | null) => (a === 'cameras' ? null : a);
+    const e = semCameras(esquerda) ?? 'combate';
+    const d = semCameras(direita);
+    return [e, d === e ? null : d];
+  });
+  /** A aba Câmeras está à vista (aí o painel flutuante sai, para não haver dois). */
+  protected readonly abaDasCameras = computed(() => this.paineis().includes('cameras'));
   protected readonly camerasAbertas = signal(false);
   /** Com a chamada ligada, as câmeras ficam à vista (fechar o painel não pode deixar câmera escondida). */
   protected readonly camerasVisiveis = computed(
@@ -133,14 +150,30 @@ export class FichaPagina {
       const p = this.estado.personagem();
       titulo.setTitle(p?.nome ? `${p.nome} | Dungeons & Fichas` : 'Dungeons & Fichas');
     });
+    // A barra de abas rola quando não cabe (tela dividida): a aba aberta fica sempre à vista.
+    effect(() => {
+      this.paineis();
+      setTimeout(() =>
+        document
+          .querySelectorAll('.abas .aba[aria-selected="true"]')
+          .forEach((aba) => aba.scrollIntoView({ block: 'nearest', inline: 'nearest' })),
+      );
+    });
     // Os dados só rolam com o painel de Rolagens aberto (onde o resultado aparece).
     effect(() => this.rolagens.painelAberto.set(this.painelAberto()));
     inject(DestroyRef).onDestroy(() => this.rolagens.painelAberto.set(false));
   }
 
   private mudarPaineis(paineis: Paineis): void {
-    this.paineis.set(paineis);
+    this.guardados.set(paineis);
     gravarLocal('fichas.paineis', paineis);
+  }
+
+  /** "Pôr nas abas", no painel flutuante: as câmeras vão para a direita, ao lado da aba aberta. */
+  protected camerasNasAbas(): void {
+    const [esquerda] = this.paineis();
+    this.mudarPaineis(esquerda === 'cameras' ? ['cameras', null] : [esquerda, 'cameras']);
+    this.camerasAbertas.set(false);
   }
 
   /** Mostra a aba naquele lado; se ela já estava aberta no outro, os dois trocam de lugar. */

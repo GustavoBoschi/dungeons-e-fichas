@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { BarraApp } from '../../componentes/barra-app';
+import { Casca } from '../../componentes/casca';
 import { Personagem } from '../../modelos/personagem';
 import { caDoPersonagem } from '../../regras/calculos';
 import { linkDaFicha } from '../../regras/links';
@@ -11,7 +11,7 @@ import { NuvemService } from '../../servicos/nuvem.service';
 
 @Component({
   selector: 'app-lista',
-  imports: [RouterLink, BarraApp],
+  imports: [RouterLink, Casca],
   templateUrl: './lista.html',
 })
 export class ListaPagina {

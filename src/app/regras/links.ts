@@ -6,6 +6,11 @@ export function linkDaFicha(id: string, base = paginaAtual()): string {
   return `${base}#/ficha/${id}`;
 }
 
+/** Convite para uma mesa: o jogador abre, escolhe o personagem e a ficha entra na mesa. */
+export function linkDoConvite(mesaId: string, base = paginaAtual()): string {
+  return `${base}#/convite/${mesaId}`;
+}
+
 /** Link da página de uma mesa, para o mestre abrir em outro computador. */
 export function linkDaMesa(id: string, base = paginaAtual()): string {
   return `${base}#/mestre/mesa/${id}`;

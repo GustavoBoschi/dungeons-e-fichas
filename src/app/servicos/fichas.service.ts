@@ -33,6 +33,8 @@ export class FichasService {
   /** A conta cujas fichas estão na lista; null = sem conta. */
   private uid: string | null = this.conta.usuario()?.uid ?? null;
   readonly fichas = signal<Personagem[]>(this.carregar(this.uid));
+  /** Em que mesa o mestre pôs cada ficha da conta (id da ficha → id da mesa). */
+  readonly mesaDe = signal<Record<string, string>>({});
   private pararDeOuvir: Cancelar | undefined;
 
   constructor() {
@@ -54,6 +56,7 @@ export class FichasService {
     if (uid === this.uid) return;
     this.pararDeOuvir?.();
     this.pararDeOuvir = undefined;
+    this.mesaDe.set({});
     if (this.uid) {
       apagarLocal(chaveDaConta(CHAVE, this.uid));
       apagarLocal(chaveDaConta(VISTAS, this.uid));
@@ -82,8 +85,9 @@ export class FichasService {
   }
 
   private ouvirConta(uid: string): void {
-    this.pararDeOuvir = this.nuvem.observarFichasDoDono(uid, (remotas, doServidor) => {
+    this.pararDeOuvir = this.nuvem.observarFichasDoDono(uid, (remotas, doServidor, mesas) => {
       if (this.uid !== uid) return;
+      if (JSON.stringify(mesas) !== JSON.stringify(this.mesaDe())) this.mesaDe.set(mesas);
       const chaveVistas = chaveDaConta(VISTAS, uid);
       const j = juntarFichas(
         this.fichas(),

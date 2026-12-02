@@ -85,13 +85,7 @@ function destinoSeguro(voltar: string | null): string {
             @if (modo() === 'criar') {
               <label class="entrar-campo">
                 <span>Como quer ser chamado</span>
-                <input
-                  name="nome"
-                  autocomplete="name"
-                  maxlength="60"
-                  [(ngModel)]="nome"
-                  placeholder="Ex.: Gustavo"
-                />
+                <input name="nome" autocomplete="name" maxlength="60" [(ngModel)]="nome" />
               </label>
             }
             <label class="entrar-campo">
@@ -102,7 +96,6 @@ function destinoSeguro(voltar: string | null): string {
                 autocomplete="email"
                 inputmode="email"
                 [(ngModel)]="email"
-                placeholder="voce@exemplo.com"
               />
             </label>
             @if (modo() !== 'esqueci') {
@@ -121,9 +114,6 @@ function destinoSeguro(voltar: string | null): string {
                     [type]="verSenha() ? 'text' : 'password'"
                     [autocomplete]="modo() === 'criar' ? 'new-password' : 'current-password'"
                     [(ngModel)]="senha"
-                    [placeholder]="
-                      modo() === 'criar' ? 'Ao menos ' + SENHA_MINIMA + ' caracteres' : ''
-                    "
                   />
                   <button
                     type="button"
@@ -141,6 +131,12 @@ function destinoSeguro(voltar: string | null): string {
                     </svg>
                   </button>
                 </span>
+                @if (modo() === 'criar' && senha && senha.length < SENHA_MINIMA) {
+                  <small class="entrar-dica" role="status">
+                    A senha precisa ter pelo menos {{ SENHA_MINIMA }} caracteres (faltam
+                    {{ SENHA_MINIMA - senha.length }}).
+                  </small>
+                }
               </label>
             }
             @if (modo() === 'criar') {
@@ -152,6 +148,11 @@ function destinoSeguro(voltar: string | null): string {
                   autocomplete="new-password"
                   [(ngModel)]="confirmacao"
                 />
+                @if (confirmacao && confirmacao !== senha) {
+                  <small class="entrar-dica" role="status"
+                    >As duas senhas ainda não são iguais.</small
+                  >
+                }
               </label>
             }
 

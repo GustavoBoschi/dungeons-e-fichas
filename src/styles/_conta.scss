@@ -191,6 +191,13 @@
   }
 }
 
+// Aviso embaixo do campo, enquanto a pessoa escreve (senha curta, repetição diferente).
+.entrar-dica {
+  color: var(--vida-critica);
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
 .entrar-nota {
   margin: 0;
   color: var(--tinta-suave);
@@ -220,73 +227,121 @@
 }
 
 // Sua conta ------------------------------------------------------------------------------
+// O cartão de quem entrou à esquerda (fixo ao rolar) e os ajustes à direita.
 
 .conta-pagina {
-  max-width: 640px;
+  max-width: 920px;
   margin: 0 auto;
-  padding: 52px 20px 80px;
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
+  padding: 48px 20px 80px;
+  display: grid;
+  grid-template-columns: 290px minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
 }
 
-.conta-topo {
+.conta-cartao {
+  position: sticky;
+  top: 76px;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 18px;
+  gap: 6px;
+  padding: 26px 20px 20px;
+  border: 1px solid var(--linha);
+  border-top: 3px solid var(--destaque-3);
+  border-radius: 10px;
+  background: var(--papel);
+  text-align: center;
   h1 {
-    margin: 0;
+    margin: 8px 0 0;
     font-family: var(--fonte-titulo);
-    font-size: 48px;
+    font-size: 34px;
     font-weight: 600;
     line-height: 1;
     overflow-wrap: anywhere;
   }
-  .lista-sub {
-    margin-top: 6px;
-  }
 }
 
 .conta-avatar {
-  flex: none;
-  width: 76px;
-  height: 76px;
+  width: 104px;
+  height: 104px;
   display: grid;
   place-items: center;
   border: 3px solid var(--destaque-2);
   border-radius: 50%;
-  background: var(--painel);
+  background: radial-gradient(
+    circle at 50% 35%,
+    color-mix(in srgb, var(--destaque) 25%, var(--painel)),
+    var(--painel) 70%
+  );
   color: var(--destaque-2-texto);
   font-family: var(--fonte-titulo);
-  font-size: 42px;
+  font-size: 58px;
   font-weight: 600;
+  line-height: 1;
 }
 
-.conta-resumo {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 6px 18px;
-  padding: 12px 16px;
-  border: 1px solid var(--linha-fina);
-  border-top: 3px solid var(--destaque-3);
-  border-radius: 10px;
-  background: var(--papel);
+.conta-email {
   color: var(--tinta-suave);
+  font-size: 14.5px;
+  overflow-wrap: anywhere;
+}
+
+// Fichas e mesas em duas caixinhas, como os números do cartão de cada ficha.
+.conta-numeros {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  width: 100%;
+  margin: 12px 0 4px;
   a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px 4px;
+    border-radius: 6px;
+    background: var(--painel);
     color: var(--tinta);
     text-decoration: none;
     &:hover {
-      color: var(--destaque-texto);
+      background: var(--destaque-fundo);
     }
   }
   b {
-    font-size: 22px;
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.1;
     font-variant-numeric: lining-nums;
   }
-  span {
-    font-size: 14px;
+  small {
+    font-family: var(--fonte-versalete);
+    font-size: 12.5px;
+    font-weight: 700;
+    text-transform: lowercase;
+    color: var(--tinta-suave);
   }
+}
+
+.conta-sair {
+  justify-content: center;
+  width: 100%;
+  margin-top: 6px;
+  svg {
+    width: 17px;
+    height: 17px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+.conta-ajustes {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
 }
 
 .conta-bloco {
@@ -294,7 +349,7 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 10px;
-  padding: 16px 18px;
+  padding: 18px 20px;
   border: 1px solid var(--linha-fina);
   border-radius: 10px;
   background: var(--papel);
@@ -303,6 +358,9 @@
     font-family: var(--fonte-titulo);
     font-size: 24px;
     font-weight: 600;
+  }
+  .entrar-erro {
+    width: 100%;
   }
 }
 
@@ -314,12 +372,21 @@
   width: 100%;
 }
 
+// A senha atual em cima; a nova e a repetição lado a lado.
 .conta-senha {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
   width: 100%;
-  max-width: 360px;
+}
+
+.conta-senha-atual,
+.conta-senha-pe {
+  grid-column: 1 / -1;
+}
+
+.conta-senha-atual {
+  max-width: calc(50% - 6px);
 }
 
 .conta-ok {
@@ -348,14 +415,19 @@
   max-width: 360px;
 }
 
-@media (max-width: 560px) {
-  .conta-topo h1 {
-    font-size: 36px;
+@media (max-width: 760px) {
+  .conta-pagina {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 24px;
   }
-  .conta-avatar {
-    width: 60px;
-    height: 60px;
-    font-size: 32px;
+  .conta-cartao {
+    position: static;
+  }
+  .conta-senha {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .conta-senha-atual {
+    max-width: none;
   }
 }
 

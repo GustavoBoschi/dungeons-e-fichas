@@ -65,6 +65,10 @@ export function mensagemDoErro(codigo: string | undefined): string {
       return 'Esse e-mail já tem conta com senha. Entre com o e-mail e a senha.';
     case 'auth/requires-recent-login':
       return 'Por segurança, confirme a sua senha de novo.';
+    case 'auth/provider-already-linked':
+      return 'Esta conta já tem senha.';
+    case 'auth/credential-already-in-use':
+      return 'Esse e-mail já é usado por outra conta.';
     case 'auth/user-disabled':
       return 'Esta conta foi desativada.';
     default:

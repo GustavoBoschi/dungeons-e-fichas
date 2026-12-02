@@ -43,6 +43,13 @@ export const routes: Routes = [
     loadComponent: () => import('./paginas/conta/conta').then((m) => m.ContaPagina),
     title: 'Sua conta | Dungeons & Fichas',
   },
+  // Convite do mestre: o jogador escolhe o personagem que entra na mesa.
+  {
+    path: 'convite/:id',
+    canActivate: [exigirConta],
+    loadComponent: () => import('./paginas/convite/convite').then((m) => m.ConvitePagina),
+    title: 'Convite | Dungeons & Fichas',
+  },
   // `?mesa=<id>`: aberta pelo mestre (botão de volta à mesa e rolagens marcadas como do mestre).
   {
     path: 'ficha/:id',

@@ -76,7 +76,11 @@ service cloud.firestore {
       match /camera/{participante} {
         allow read, delete: if idValido(mesa);
         allow create, update: if idValido(mesa) && idValido(participante)
-          && request.resource.data.keys().hasOnly(['nome', 'camera', 'vivo'])
+          && request.resource.data.keys().hasOnly(['nome', 'camera', 'vivo', 'ficha', 'aparelho'])
+          && request.resource.data.get('ficha', '') is string
+          && request.resource.data.get('ficha', '').size() <= 64
+          && request.resource.data.get('aparelho', '') is string
+          && request.resource.data.get('aparelho', '').size() <= 64
           && request.resource.data.nome is string
           && request.resource.data.nome.size() <= 80
           && request.resource.data.camera is bool
