@@ -2569,3 +2569,25 @@ textarea {
     cursor: default;
   }
 }
+
+// A ficha de outra pessoa: o aviso no alto; os campos ficam inertes (não recebem clique nem foco).
+.aviso-leitura {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--linha);
+  border-left: 3px solid var(--destaque-3);
+  border-radius: 8px;
+  background: var(--papel);
+  color: var(--tinta-suave);
+  svg {
+    width: 20px;
+    height: 20px;
+    flex: none;
+    fill: none;
+    stroke: var(--destaque-3-texto);
+    stroke-width: 1.8;
+  }
+}

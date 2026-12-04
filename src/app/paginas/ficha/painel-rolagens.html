@@ -1,83 +1,78 @@
-<aside class="painel-rolagens" aria-label="Rolagens">
-  <header class="painel-topo">
-    <h2>Rolagens</h2>
-    @if (podeLimpar()) {
-      <!-- Só o mestre limpa o chat (a vista dele). -->
-      <button
-        type="button"
-        class="botao-texto"
-        (click)="rolagens.limpar()"
-        [disabled]="rolagens.lista().length === 0"
-      >
-        Limpar
-      </button>
-    }
-    <button type="button" class="botao-icone" (click)="fechar.emit()" aria-label="Fechar rolagens">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+<!-- Puxe a borda esquerda para mudar a largura do painel. -->
+<span
+  class="janela-borda"
+  data-borda="w"
+  (pointerdown)="puxarLargura($event)"
+  aria-hidden="true"
+></span>
+<header class="painel-topo">
+  <h2>Rolagens</h2>
+  @if (podeLimpar()) {
+    <!-- Só o mestre limpa o chat (a vista dele). -->
+    <button
+      type="button"
+      class="botao-texto"
+      (click)="rolagens.limpar()"
+      [disabled]="rolagens.lista().length === 0"
+    >
+      Limpar
     </button>
-  </header>
-
-  <ol class="rolagens-lista" #lista>
-    @for (r of rolagens.lista(); track r.id; let ultima = $last) {
-      <li [app-item-rolagem]="r" [nova]="ultima"></li>
-    } @empty {
-      <li class="rolagens-vazio">
-        Clique num atributo, perícia, teste ou ataque da ficha para rolar o dado.
-      </li>
-    }
-  </ol>
-
-  @if (rolagens.ativas()) {
-    <form class="rolar-livre" (submit)="$event.preventDefault(); rolarLivre(campo)">
-      <input
-        #campo
-        placeholder="2d6+3"
-        aria-label="Rolar uma expressão de dados"
-        autocomplete="off"
-        [class.invalido]="invalida()"
-        (input)="invalida.set(false)"
-      />
-      <button type="submit" class="botao principal">Rolar</button>
-    </form>
-    <div class="rolagens-rodape">
-      <p class="dica">
-        @if (invalida()) {
-          Use dados e números, como 1d20+5 ou 2d6+1d4-1.
-        } @else {
-          Shift+clique: vantagem. Ctrl+clique: desvantagem.
-        }
-      </p>
-      <!-- A cor fica travada enquanto as rolagens estão ativas: para trocar, desative e escolha de novo. -->
-      @if (corAtual(); as cor) {
-        <span
-          class="cor cor-fixa"
-          [attr.data-cor]="cor"
-          [title]="'Sua cor: ' + nomeDaCor(cor) + '. Para trocar, desative as rolagens.'"
-        ></span>
-      }
-      <button type="button" class="botao-texto desativar" (click)="rolagens.ativar(false)">
-        Desativar
-      </button>
-    </div>
-  } @else {
-    <div class="ativar-rolagens">
-      <span class="ativar-titulo">Sua cor no chat</span>
-      <app-seletor-cor
-        [cor]="corAtual() ?? ''"
-        (corChange)="escolherCor($event)"
-        [permitirPadrao]="false"
-        nomePadrao="Escolha"
-        rotulo="Sua cor nas rolagens"
-      />
-      <button
-        type="button"
-        class="botao principal"
-        [class.chamando]="rolagens.lembrandoAtivar()"
-        (click)="rolagens.ativar(true)"
-      >
-        Ativar rolagens
-      </button>
-      <p class="dica">Ativas, os cliques na ficha rolam os dados aqui.</p>
-    </div>
   }
-</aside>
+  @if (rolagens.ativas()) {
+    <button
+      type="button"
+      class="botao-icone"
+      (click)="rolagens.ativar(false)"
+      title="Desativar as rolagens"
+      aria-label="Desativar as rolagens"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 3v8M6.3 7.3a8 8 0 1 0 11.4 0" />
+      </svg>
+    </button>
+  }
+  <button type="button" class="botao-icone" (click)="fechar.emit()" aria-label="Fechar rolagens">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+  </button>
+</header>
+<app-chat-rolagens [rolagens]="rolagens.lista()" [minhaFicha]="minhaFicha()">
+  Clique num atributo, perícia, teste ou ataque da ficha para rolar o dado.
+</app-chat-rolagens>
+
+@if (rolagens.ativas()) {
+  <form class="rolar-livre" (submit)="$event.preventDefault(); enviar(campo)">
+    <input
+      #campo
+      placeholder="Mensagem ou dados (2d6+3)"
+      aria-label="Escreva uma mensagem ou uma expressão de dados"
+      autocomplete="off"
+      [attr.maxlength]="MAX_MENSAGEM"
+      [class.invalido]="invalida()"
+      (input)="invalida.set(false)"
+    />
+    <button type="submit" class="botao principal">Enviar</button>
+  </form>
+  @if (invalida()) {
+    <p class="dica" role="alert">Depois do /r, use dados e números, como 1d20+5 ou 2d6+1d4-1.</p>
+  }
+} @else {
+  <div class="ativar-rolagens">
+    <span class="ativar-titulo">Sua cor no chat</span>
+    <app-seletor-cor
+      [cor]="corAtual() ?? ''"
+      (corChange)="escolherCor($event)"
+      [permitirPadrao]="false"
+      nomePadrao="Escolha"
+      rotulo="Sua cor nas rolagens"
+    />
+    <button
+      type="button"
+      class="botao principal"
+      [class.chamando]="rolagens.lembrandoAtivar()"
+      (click)="rolagens.ativar(true)"
+    >
+      Ativar rolagens
+    </button>
+    <p class="dica">Ativas, os cliques na ficha rolam os dados aqui.</p>
+  </div>
+}

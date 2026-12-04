@@ -7,21 +7,36 @@ import {
   input,
   output,
   signal,
-  viewChild,
 } from '@angular/core';
-import { ItemRolagem } from '../../componentes/item-rolagem';
-import { CORES_DAS_ROLAGENS } from '../../modelos/personagem';
+import { ChatRolagens } from '../../componentes/chat-rolagens';
+import { travarSelecao } from '../../componentes/janela-movel';
 import { SeletorCor } from '../../componentes/seletor-cor';
+import { lerEntradaDoChat, MAX_MENSAGEM } from '../../regras/entrada-do-chat';
+import { gravarLocal, lerLocal } from '../../servicos/armazenamento';
 import { EstadoFicha } from '../../servicos/estado-ficha.service';
 import { RolagensService } from '../../servicos/rolagens.service';
 
+const CHAVE_LARGURA = 'fichas.rolagensLargura';
+const LARGURA_PADRAO = 340;
+const LARGURA_MINIMA = 280;
+
+/**
+ * O painel de rolagens da ficha, encaixado à direita: a borda esquerda muda a largura (a ficha ocupa o resto). O campo
+ * de baixo manda dados (`2d6+3`) ou uma mensagem de texto.
+ */
 @Component({
   selector: 'app-painel-rolagens',
-  imports: [ItemRolagem, SeletorCor],
+  imports: [ChatRolagens, SeletorCor],
   templateUrl: './painel-rolagens.html',
+  host: {
+    class: 'painel-rolagens',
+    role: 'complementary',
+    'aria-label': 'Rolagens',
+    '[style.width.px]': 'largura()',
+  },
 })
 export class PainelRolagens {
-  /** Nome usado nas rolagens livres. */
+  /** Nome usado nas rolagens livres e nas mensagens. */
   readonly personagem = input('');
   /** Só o mestre (ficha aberta pela mesa) pode limpar o chat. */
   readonly podeLimpar = input(false);
@@ -29,24 +44,19 @@ export class PainelRolagens {
 
   protected readonly rolagens = inject(RolagensService);
   private readonly estado = inject(EstadoFicha);
-  protected readonly CORES = CORES_DAS_ROLAGENS;
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  protected readonly MAX_MENSAGEM = MAX_MENSAGEM;
+  protected readonly largura = signal(lerLocal<number>(CHAVE_LARGURA) ?? LARGURA_PADRAO);
   protected readonly corAtual = computed(() => this.estado.personagem()?.corRolagens ?? '');
   protected readonly invalida = signal(false);
-  private readonly lista = viewChild<ElementRef<HTMLElement>>('lista');
+  /** A ficha aberta, quando é de quem está vendo: o filtro "Minhas" do chat. */
+  protected readonly minhaFicha = computed(() =>
+    this.estado.somenteLeitura() ? '' : (this.estado.personagem()?.id ?? ''),
+  );
 
   constructor() {
     // A cor da ficha aberta vai em cada rolagem.
     effect(() => this.rolagens.cor.set(this.corAtual()));
-    // Cada rolagem nova leva a lista até o fim.
-    effect(() => {
-      this.rolagens.lista();
-      const el = this.lista()?.nativeElement;
-      if (el) setTimeout(() => (el.scrollTop = el.scrollHeight));
-    });
-  }
-
-  protected nomeDaCor(id: string): string {
-    return CORES_DAS_ROLAGENS.find((c) => c.id === id)?.nome ?? id;
   }
 
   /** Só com as rolagens desativadas: ativas, a cor fica travada. */
@@ -58,9 +68,44 @@ export class PainelRolagens {
     this.estado.salvarDepois();
   }
 
-  protected rolarLivre(campo: HTMLInputElement): void {
-    const ok = this.rolagens.livre(this.personagem() || 'Sem nome', campo.value);
-    this.invalida.set(!ok);
+  /** Dados rolam; o resto vai como mensagem. */
+  protected enviar(campo: HTMLInputElement): void {
+    const quem = this.personagem() || 'Sem nome';
+    const entrada = lerEntradaDoChat(campo.value);
+    let ok = false;
+    switch (entrada.tipo) {
+      case 'vazia':
+        return;
+      case 'dados':
+        ok = this.rolagens.livre(quem, entrada.expressao);
+        break;
+      case 'mensagem':
+        ok = this.rolagens.falar(quem, entrada.texto);
+        break;
+    }
+    this.invalida.set(entrada.tipo === 'dados-invalidos');
     if (ok) campo.value = '';
+  }
+
+  /** Puxar a borda esquerda muda a largura do painel (a ficha ocupa o resto). */
+  protected puxarLargura(evento: PointerEvent): void {
+    if (evento.button !== 0) return;
+    evento.preventDefault();
+    const x0 = evento.clientX;
+    const inicio = this.host.getBoundingClientRect().width;
+    const maxima = () => Math.max(LARGURA_MINIMA, Math.min(720, window.innerWidth * 0.6));
+    travarSelecao(true);
+    const mover = (e: PointerEvent) =>
+      this.largura.set(
+        Math.round(Math.min(maxima(), Math.max(LARGURA_MINIMA, inicio - (e.clientX - x0)))),
+      );
+    const soltar = () => {
+      document.removeEventListener('pointermove', mover);
+      document.removeEventListener('pointerup', soltar);
+      travarSelecao(false);
+      gravarLocal(CHAVE_LARGURA, this.largura());
+    };
+    document.addEventListener('pointermove', mover);
+    document.addEventListener('pointerup', soltar);
   }
 }

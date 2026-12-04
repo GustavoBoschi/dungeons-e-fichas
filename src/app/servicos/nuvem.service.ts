@@ -21,6 +21,8 @@ export interface MesaRemota {
   id: string;
   nome: string;
   fichas: string[];
+  /** A conta do mestre (quem criou a mesa); '' = mesa antiga, sem dono. */
+  dono: string;
 }
 
 /** Quem está na chamada de câmeras de uma mesa. */
@@ -34,6 +36,8 @@ export interface PresencaRemota {
   ficha: string;
   /** O navegador de onde veio: a mesma pessoa que entra de novo deixa presenças velhas, que ele identifica. */
   aparelho: string;
+  /** A conta de quem gravou (as regras garantem); '' = presença antiga. */
+  uid: string;
 }
 
 export type TipoSinal = 'oferta' | 'resposta' | 'ice';
@@ -63,7 +67,7 @@ export interface ConexaoDeContas {
 /**
  * Para testar contas e regras sem um projeto de verdade: em localhost, com `fichas.emulador = true` no
  * armazenamento do navegador (ou abrindo com `?emulador=1`), o site fala com os emuladores do Firebase (`firebase emulators:start`, Firestore na
- * porta 8080 e Authentication na 9099) num projeto de demonstração. Fora de localhost isso nunca liga.
+ * porta 8085 e Authentication na 9099) num projeto de demonstração. Fora de localhost isso nunca liga.
  */
 function usarEmulador(): boolean {
   if (typeof location === 'undefined' || !['localhost', '127.0.0.1'].includes(location.hostname)) {
@@ -130,7 +134,7 @@ export class NuvemService {
       } catch {
         db = fs.getFirestore(app);
       }
-      if (EMULADOR) fs.connectFirestoreEmulator(db, '127.0.0.1', 8080);
+      if (EMULADOR) fs.connectFirestoreEmulator(db, '127.0.0.1', 8085);
       const auth = fa.getAuth(app);
       if (EMULADOR) {
         fa.connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
@@ -141,6 +145,13 @@ export class NuvemService {
       return { app, fs, db, fa, auth };
     })();
     return this.conexao;
+  }
+
+  /** O uid de quem está dentro; null = ninguém (ou sem nuvem). */
+  async contaAtual(): Promise<string | null> {
+    if (!this.ativa) return null;
+    const { auth } = await this.conectar();
+    return auth.currentUser?.uid ?? null;
   }
 
   /** O Authentication (contas), na mesma conexão do banco. */
@@ -340,6 +351,7 @@ export class NuvemService {
               id: d.id,
               nome: typeof d.data()['nome'] === 'string' ? d.data()['nome'] : '',
               fichas: [],
+              dono: uid,
             })),
           ),
         (e) => this.falhou(e),
@@ -371,7 +383,12 @@ export class NuvemService {
           const fichas = Array.isArray(dados['fichas'])
             ? dados['fichas'].filter((f): f is string => typeof f === 'string')
             : [];
-          aoMudar({ id, nome: typeof dados['nome'] === 'string' ? dados['nome'] : '', fichas });
+          aoMudar({
+            id,
+            nome: typeof dados['nome'] === 'string' ? dados['nome'] : '',
+            fichas,
+            dono: typeof dados['dono'] === 'string' ? dados['dono'] : '',
+          });
         },
         (e) => this.falhou(e),
       ),
@@ -411,15 +428,30 @@ export class NuvemService {
     ficha = '',
     aparelho = '',
   ): Promise<void> {
-    return this.gravar(({ fs, db }) =>
+    return this.gravar(({ fs, db, auth }) =>
       fs.setDoc(fs.doc(db, 'mesas', mesaId, 'camera', id), {
         nome,
         camera,
         vivo: Date.now(),
+        uid: auth.currentUser?.uid ?? '',
         ...(ficha ? { ficha } : {}),
         ...(aparelho ? { aparelho } : {}),
       }),
     );
+  }
+
+  /**
+   * Apaga a presença de outra pessoa que parou de renovar (aba fechada sem avisar). As regras só deixam depois de
+   * 10 minutos pelo relógio do servidor; antes disso a recusa é esperada e não vira erro na tela.
+   */
+  async apagarPresencaVelha(mesaId: string, id: string): Promise<void> {
+    if (!this.ativa) return;
+    try {
+      const { fs, db } = await this.conectar();
+      await fs.deleteDoc(fs.doc(db, 'mesas', mesaId, 'camera', id));
+    } catch {
+      // Ainda não passou o tempo no relógio do servidor: fica para a próxima vez.
+    }
   }
 
   removerPresenca(mesaId: string, id: string): Promise<void> {
@@ -441,6 +473,7 @@ export class NuvemService {
                 vivo: typeof x['vivo'] === 'number' ? x['vivo'] : 0,
                 ficha: typeof x['ficha'] === 'string' ? x['ficha'] : '',
                 aparelho: typeof x['aparelho'] === 'string' ? x['aparelho'] : '',
+                uid: typeof x['uid'] === 'string' ? x['uid'] : '',
               };
             }),
           ),

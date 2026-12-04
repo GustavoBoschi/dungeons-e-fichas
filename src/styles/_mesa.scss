@@ -84,7 +84,7 @@
 .mesa-pagina {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 380px;
-  min-height: calc(100vh - 56px);
+  min-height: 100vh;
 }
 
 .mesa-principal {
@@ -266,8 +266,27 @@
   }
 }
 
+// Os controles da chamada no alto do palco: o texto à esquerda e os símbolos à direita.
+.palco-controles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 14px;
+  padding: 8px 10px 8px 14px;
+  border: 1px solid var(--linha-fina);
+  border-radius: 10px;
+  background: var(--papel);
+}
+
+.palco-controles-texto {
+  margin-right: auto;
+  color: var(--tinta-suave);
+  font-weight: 700;
+}
+
+.palco-controles,
 .lugar-controles {
-  grid-column: 1 / -1;
   display: flex;
   gap: 4px;
   .botao-icone {
@@ -489,11 +508,6 @@ video.espelho {
   }
 }
 
-// "pelo mestre" e "com vantagem" lado a lado na mesma rolagem.
-.modo-usado + .modo-usado {
-  margin-left: 0.3em;
-}
-
 .mesa-temp {
   margin-left: 4px;
   color: var(--vida-temp);
@@ -501,8 +515,8 @@ video.espelho {
 
 // As mensagens usam o visual do painel de rolagens, sempre ao lado (vira bloco embaixo no celular).
 .mesa-mensagens {
-  height: calc(100vh - 56px);
-  top: 56px;
+  height: 100vh;
+  top: 0;
 }
 
 .mesa-filtro {
@@ -547,22 +561,204 @@ video.espelho {
   border: 1px solid var(--linha-fina);
   border-radius: 10px;
   background: var(--papel);
-  // Na ficha: no canto de baixo, por cima da folha.
+  // Na ficha, a janelinha: a pessoa a arrasta por qualquer ponto e muda o tamanho pelas bordas, e os quadros se
+  // refazem para caber (como no Discord). Começa no canto de baixo, depois da lateral do site.
   &.flutuante {
     position: fixed;
-    left: 16px;
+    left: calc(var(--lateral, 0px) + 16px);
     bottom: 16px;
     z-index: 25;
-    width: min(400px, calc(100vw - 32px));
-    max-height: calc(100vh - 90px);
-    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
     margin: 0;
-    box-shadow: var(--sombra);
+    padding: 2px 8px 8px;
+    border: 1px solid var(--linha);
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--papel) 94%, transparent);
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(6px);
+    cursor: grab;
+    touch-action: none;
+    .cameras-casa {
+      flex: 1;
+      min-height: 0;
+    }
+    .cameras-palco {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .cameras-grade {
+      height: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-content: center;
+      gap: 6px;
+      li {
+        flex: 0 0 var(--quadro-l, 132px);
+        height: var(--quadro-a, 99px);
+      }
+    }
+    .camera {
+      height: 100%;
+      aspect-ratio: auto;
+      border-radius: 10px;
+      cursor: inherit;
+    }
+    .camera-nome {
+      font-size: 11.5px;
+    }
+    .camera-inicial {
+      font-size: 34px;
+    }
+    .camera-principal {
+      flex: 1;
+      min-height: 0;
+      .camera {
+        max-height: none;
+      }
+    }
+    .cameras-faixa {
+      flex: none;
+      gap: 6px;
+      margin: 0;
+      li {
+        flex-basis: 84px;
+        height: 63px;
+      }
+    }
   }
-  // Ampliada: grande o bastante para ver todo mundo, ainda deixando a ficha à vista em volta.
-  &.flutuante.ampliada {
-    width: min(980px, calc(100vw - 32px));
+  // Na chamada: o tamanho padrão, até a pessoa puxar uma borda (aí vale o dela, posto no próprio elemento).
+  &.flutuante.na-chamada {
+    width: 300px;
+    height: 196px;
   }
+  &.flutuante.mexendo {
+    user-select: none;
+    opacity: 0.94;
+  }
+}
+
+// Arrastando ou redimensionando uma janela: nada se seleciona na página.
+.mexendo-em-janela,
+.mexendo-em-janela * {
+  user-select: none !important;
+}
+
+// As bordas que mudam o tamanho de uma janela flutuante: invisíveis, só o cursor mostra a direção.
+.janela-borda {
+  position: absolute;
+  z-index: 3;
+  touch-action: none;
+  &[data-borda='n'],
+  &[data-borda='s'] {
+    left: 12px;
+    right: 12px;
+    height: 8px;
+    cursor: ns-resize;
+  }
+  &[data-borda='e'],
+  &[data-borda='w'] {
+    top: 12px;
+    bottom: 12px;
+    width: 8px;
+    cursor: ew-resize;
+  }
+  &[data-borda='n'] {
+    top: -4px;
+  }
+  &[data-borda='s'] {
+    bottom: -4px;
+  }
+  &[data-borda='e'] {
+    right: -4px;
+  }
+  &[data-borda='w'] {
+    left: -4px;
+  }
+  &[data-borda='ne'],
+  &[data-borda='nw'],
+  &[data-borda='se'],
+  &[data-borda='sw'] {
+    width: 16px;
+    height: 16px;
+  }
+  &[data-borda='ne'] {
+    top: -4px;
+    right: -4px;
+    cursor: nesw-resize;
+  }
+  &[data-borda='sw'] {
+    bottom: -4px;
+    left: -4px;
+    cursor: nesw-resize;
+  }
+  &[data-borda='nw'] {
+    top: -4px;
+    left: -4px;
+    cursor: nwse-resize;
+  }
+  &[data-borda='se'] {
+    bottom: -4px;
+    right: -4px;
+    cursor: nwse-resize;
+  }
+}
+
+.mini-alca {
+  display: flex;
+  justify-content: center;
+  padding: 3px 0 5px;
+  span {
+    width: 38px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--linha);
+  }
+}
+
+.mini-entrar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  span {
+    margin-right: 8px;
+    font-family: var(--fonte-titulo);
+    font-size: 18px;
+    font-weight: 600;
+  }
+  .botao-icone {
+    border: 1px solid var(--linha-fina);
+  }
+}
+
+.mini-rodape {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  .cameras-controles {
+    margin-left: auto;
+  }
+  .botao-icone {
+    width: 30px;
+    height: 30px;
+    flex-basis: 30px;
+    border: 1px solid var(--linha-fina);
+    svg {
+      width: 16px;
+      height: 16px;
+    }
+  }
+}
+
+.mini-quantos {
+  color: var(--tinta-suave);
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 .cameras-topo {
@@ -783,13 +979,18 @@ video.espelho {
       border: 1px solid var(--linha-fina);
     }
   }
+  // Como no Discord: quadros do mesmo tamanho (calculado a cada mudança da janela), centralizados.
   .cameras-grade {
     flex: 1;
     min-height: 0;
-    grid-template-columns: repeat(var(--colunas, 2), minmax(0, 1fr));
-    grid-auto-rows: minmax(0, 1fr);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-content: center;
+    gap: 8px;
     li {
-      min-height: 0;
+      flex: 0 0 var(--quadro-l, 320px);
+      height: var(--quadro-a, 240px);
     }
   }
   .camera {

@@ -1,3 +1,4 @@
+import { MAX_MENSAGEM } from '../regras/entrada-do-chat';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { novoId } from '../modelos/personagem';
 import {
@@ -27,6 +28,8 @@ export interface Rolagem {
   mestre?: boolean;
   /** Cor de quem rolou (escolhida no painel), para achar cada um no chat. */
   cor?: string;
+  /** Mensagem de texto escrita no chat (o texto vai em `texto`, sem rótulo). */
+  fala?: boolean;
 }
 
 const CHAVE = 'fichas.rolagens';
@@ -44,29 +47,43 @@ function modoDoEvento(evento: MouseEvent | undefined, escolhido: ModoD20): ModoD
   return escolhido;
 }
 
+/** Mensagens mostradas de uma vez no painel, juntando as fichas da mesa. */
+const MAX_NO_PAINEL = 200;
+
 /**
  * Histórico de rolagens.
- * Sem nuvem fica neste navegador (todas as fichas juntas). Com a nuvem, cada ficha tem o seu na nuvem:
- * o painel mostra o da ficha aberta e a mesa do mestre junta o de todas.
+ * Sem nuvem fica neste navegador (todas as fichas juntas). Com a nuvem, cada ficha tem o seu na nuvem: o painel da
+ * ficha mostra o dela e, com a ficha numa mesa, o de todas as fichas da mesa (o chat da mesa), como a mesa do mestre.
+ *
+ * Na ficha de outra pessoa (`visitante`), o painel só mostra: ninguém rola na ficha dos outros.
  */
 @Injectable({ providedIn: 'root' })
 export class RolagensService {
   private readonly nuvem = inject(NuvemService);
   private readonly locais = signal<Rolagem[]>(lerLocal<Rolagem[]>(CHAVE) ?? []);
-  /** Rolagens da ficha aberta vindas da nuvem; null = sem nuvem ou sem ficha aberta. */
-  private readonly remotas = signal<Rolagem[] | null>(null);
+  /** Rolagens vindas da nuvem, por ficha (a aberta e as da mesa dela). */
+  private readonly porFicha = signal<Record<string, Rolagem[]>>({});
+  /** O painel mostra as da nuvem (há uma ficha aberta com a nuvem ligada). */
+  private readonly naNuvem = signal(false);
+  private readonly ouvintes = new Map<string, Cancelar>();
+  private pararMesa: Cancelar | undefined;
+  private mesaAcompanhada: string | null = null;
   private readonly limpoAte = signal(0);
   private ficha: { id: string; mestre: boolean } | null = null;
   /** Arma (chave) cujo último acerto foi 20 natural, e quando. */
   private readonly criticos = new Map<string, number>();
-  private pararDeOuvir: Cancelar | undefined;
 
   readonly lista = computed(() => {
-    const remotas = this.remotas();
-    if (remotas === null) return this.locais();
+    if (!this.naNuvem()) return this.locais();
     const desde = this.limpoAte();
-    return remotas.filter((r) => r.quando > desde);
+    return Object.values(this.porFicha())
+      .flat()
+      .filter((r) => r.quando > desde)
+      .sort((a, b) => a.quando - b.quando)
+      .slice(-MAX_NO_PAINEL);
   });
+  /** A ficha aberta é de outra pessoa: o painel só mostra as rolagens, sem rolar. */
+  readonly visitante = signal(false);
   /**
    * O painel de Rolagens está aberto na ficha. Os dados só rolam com ele aberto (é onde o resultado aparece);
    * fechado, os cliques de rolar não fazem nada. Avisos sem dados (dano recebido, descanso) continuam.
@@ -77,7 +94,7 @@ export class RolagensService {
    * painel aberto e as rolagens ativas.
    */
   readonly ativas = signal(lerLocal<boolean>(CHAVE_ATIVAS) === true);
-  readonly podeRolar = computed(() => this.painelAberto() && this.ativas());
+  readonly podeRolar = computed(() => this.painelAberto() && this.ativas() && !this.visitante());
   /** Pisca o botão "Ativar rolagens" quando alguém tenta rolar com elas desligadas. */
   readonly lembrandoAtivar = signal(false);
   /** Cor de quem está rolando nesta ficha (vai em cada rolagem). */
@@ -91,15 +108,56 @@ export class RolagensService {
     this.ficha = { id, mestre };
     if (!this.nuvem.ativa) return;
     this.limpoAte.set(lerLocal<Record<string, number>>(CHAVE_LIMPEZA)?.[id] ?? 0);
-    this.remotas.set([]);
-    this.pararDeOuvir = this.nuvem.observarRolagens(id, (lista) => this.remotas.set(lista));
+    this.naNuvem.set(true);
+    this.ouvir(id);
+  }
+
+  private ouvir(fichaId: string): void {
+    if (this.ouvintes.has(fichaId)) return;
+    this.ouvintes.set(
+      fichaId,
+      this.nuvem.observarRolagens(fichaId, (lista) =>
+        this.porFicha.update((p) => ({ ...p, [fichaId]: lista })),
+      ),
+    );
+  }
+
+  private parar(fichaId: string): void {
+    this.ouvintes.get(fichaId)?.();
+    this.ouvintes.delete(fichaId);
+    this.porFicha.update(({ [fichaId]: _, ...resto }) => resto);
+  }
+
+  /**
+   * A mesa em que a ficha aberta está (null = nenhuma): o painel passa a juntar as rolagens de todas as fichas dela,
+   * e acompanha quem entra e sai da mesa.
+   */
+  acompanharMesa(mesaId: string | null): void {
+    if (mesaId === this.mesaAcompanhada || !this.ficha || !this.nuvem.ativa) return;
+    this.mesaAcompanhada = mesaId;
+    this.pararMesa?.();
+    this.pararMesa = undefined;
+    const propria = this.ficha.id;
+    const manter = (ids: Set<string>) => {
+      for (const id of [...this.ouvintes.keys()]) if (!ids.has(id)) this.parar(id);
+      for (const id of ids) this.ouvir(id);
+    };
+    if (!mesaId) {
+      manter(new Set([propria]));
+      return;
+    }
+    this.pararMesa = this.nuvem.observarMesa(mesaId, (m) =>
+      manter(new Set([propria, ...(m?.fichas ?? [])])),
+    );
   }
 
   fecharFicha(): void {
-    this.pararDeOuvir?.();
-    this.pararDeOuvir = undefined;
+    this.pararMesa?.();
+    this.pararMesa = undefined;
+    this.mesaAcompanhada = null;
+    for (const id of [...this.ouvintes.keys()]) this.parar(id);
     this.ficha = null;
-    this.remotas.set(null);
+    this.naNuvem.set(false);
   }
 
   ativar(ligar: boolean): void {
@@ -116,6 +174,8 @@ export class RolagensService {
   }
 
   private adicionar(r: Omit<Rolagem, 'id' | 'quando'>): void {
+    // Na ficha dos outros nada se grava (as regras também recusariam).
+    if (this.visitante()) return;
     const rolagem: Rolagem = { ...r, id: novoId(), quando: Date.now() };
     if (this.cor()) rolagem.cor = this.cor();
     if (this.ficha) {
@@ -198,9 +258,17 @@ export class RolagensService {
     this.adicionar({ personagem, rotulo, texto });
   }
 
+  /** Uma mensagem de texto no chat (mesmas regras de rolar: rolagens ativas e a ficha de quem escreve). */
+  falar(personagem: string, texto: string): boolean {
+    const limpo = texto.trim().slice(0, MAX_MENSAGEM);
+    if (!this.podeRolar() || !limpo) return false;
+    this.adicionar({ personagem, rotulo: '', texto: limpo, fala: true });
+    return true;
+  }
+
   /** Na nuvem, limpa só a vista deste navegador: o mestre continua vendo o histórico da mesa. */
   limpar(): void {
-    if (this.remotas() !== null && this.ficha) {
+    if (this.naNuvem() && this.ficha) {
       const agora = Date.now();
       this.limpoAte.set(agora);
       gravarLocal(CHAVE_LIMPEZA, {

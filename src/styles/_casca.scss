@@ -1,12 +1,41 @@
 // Moldura das páginas "de casa" (Início, Personagens, Mesas, Sua conta) e o Início.
 
 // A lateral fica parada enquanto o conteúdo rola.
+// --lateral: a largura da lateral, para o que flutua no conteúdo (o painel de câmeras) não ficar embaixo dela.
 .casca {
+  --lateral: 248px;
   display: grid;
-  grid-template-columns: 248px minmax(0, 1fr);
+  grid-template-columns: var(--lateral) minmax(0, 1fr);
   min-height: 100vh;
   &.recolhida {
-    grid-template-columns: 68px minmax(0, 1fr);
+    --lateral: 68px;
+  }
+  // Na ficha: a folha é o foco, então a lateral é mais estreita (aberta e recolhida).
+  &.compacta {
+    --lateral: 200px;
+  }
+  &.compacta.recolhida {
+    --lateral: 58px;
+  }
+}
+
+// Só no computador: no celular a lateral vira as abas de baixo, igual em toda página.
+@media (min-width: 761px) {
+  .casca.compacta {
+    .lateral {
+      padding: 14px 8px 12px;
+    }
+    .nav {
+      padding-block: 7px;
+      font-size: 14px;
+    }
+    .marca-nome small {
+      display: none;
+    }
+  }
+
+  .casca.compacta.recolhida .lateral {
+    padding-inline: 7px;
   }
 }
 
@@ -55,6 +84,7 @@
     }
   }
   .marca-nome,
+  .lateral-titulo,
   .lateral .nav-texto,
   .nav-n,
   .lateral-mesas {
@@ -180,6 +210,49 @@
   }
 }
 
+// As ações da página (na ficha: a mesa, câmeras, ajustes, rolagens...), com o mesmo jeito dos itens da navegação.
+.lateral-pagina {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--linha-fina);
+  .nav {
+    width: 100%;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+    svg {
+      width: 19px;
+      height: 19px;
+    }
+  }
+  .nav[aria-pressed='true'] {
+    color: var(--destaque-texto);
+    background: var(--destaque-fundo);
+  }
+  .nav.chamando {
+    animation: chamar-rolagens 0.4s ease-in-out 3;
+  }
+  .dado-icone,
+  svg[appIconeDado] {
+    --aresta: 6;
+  }
+}
+
+.lateral-titulo {
+  padding: 2px 12px 4px;
+  font-family: var(--fonte-versalete);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: lowercase;
+  color: var(--tinta-suave);
+}
+
 .lateral-sep {
   height: 1px;
   margin: 10px 8px;
@@ -237,11 +310,46 @@
 }
 
 @media (max-width: 760px) {
-  .casca {
+  .casca,
+  .casca.recolhida,
+  .casca.compacta,
+  .casca.compacta.recolhida {
+    --lateral: 0px;
     grid-template-columns: minmax(0, 1fr);
   }
   .lateral {
-    display: none;
+    position: static;
+    width: 0;
+    height: 0;
+    padding: 0;
+    border: 0;
+    > :not(.lateral-pagina) {
+      display: none;
+    }
+  }
+  .lateral-pagina {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 58px;
+    z-index: 30;
+    flex-direction: row;
+    justify-content: center;
+    gap: 14px;
+    margin: 0;
+    padding: 6px;
+    background: var(--barra);
+    border-top: 1px solid var(--linha-fina);
+    .lateral-titulo,
+    .nav-texto {
+      display: none;
+    }
+    .nav {
+      width: auto;
+    }
+  }
+  .casca:has(.lateral-pagina) .casca-conteudo {
+    padding-bottom: 120px;
   }
   .casca-conteudo {
     padding-bottom: 72px;

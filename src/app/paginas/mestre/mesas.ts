@@ -55,7 +55,7 @@ import { NuvemService } from '../../servicos/nuvem.service';
           <ul class="registro">
             @for (m of mesas.conhecidas(); track m.id) {
               <li class="registro-linha">
-                <a class="registro-corpo" [routerLink]="['/mestre/mesa', m.id]">
+                <a class="registro-corpo" [routerLink]="['/mesa', m.id]">
                   <span class="registro-nome">{{ m.nome || 'Mesa sem nome' }}</span>
                 </a>
                 <span></span>
@@ -113,7 +113,7 @@ export class MesasPagina {
 
   protected criar(campo: HTMLInputElement): void {
     const id = this.mesas.criar(campo.value.trim() || 'Mesa sem nome');
-    this.router.navigate(['/mestre/mesa', id]);
+    this.router.navigate(['/mesa', id]);
   }
 
   protected abrir(campo: HTMLInputElement): void {
@@ -124,6 +124,6 @@ export class MesasPagina {
       );
       return;
     }
-    this.router.navigate(['/mestre/mesa', id]);
+    this.router.navigate(['/mesa', id]);
   }
 }

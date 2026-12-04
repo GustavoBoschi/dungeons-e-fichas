@@ -42,7 +42,7 @@ import { Cancelar, MesaRemota } from '../../servicos/nuvem.service';
             Você é o mestre desta mesa. Mande este link para os jogadores: cada um escolhe o
             personagem e entra.
           </p>
-          <a class="botao principal" [routerLink]="['/mestre/mesa', mesa()!.id]">Abrir a mesa</a>
+          <a class="botao principal" [routerLink]="['/mesa', mesa()!.id]">Abrir a mesa</a>
         } @else {
           <span class="convite-rotulo">convite para a mesa</span>
           <h1>{{ mesa()!.nome || 'Mesa sem nome' }}</h1>

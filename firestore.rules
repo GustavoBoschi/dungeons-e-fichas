@@ -6,8 +6,9 @@ rules_version = '2';
 // nunca muda: o dono lista as suas (é assim que elas abrem em outro computador) e só ele exclui. Não há como uma
 // conta tomar para si uma ficha ou mesa que já existe, nem pelo link.
 //
-// O link é a chave entre contas: os ids são aleatórios (UUID) e ninguém lista as fichas ou mesas dos outros; quem tem
-// conta e o link de uma ficha lê e edita aquela ficha (é assim que o mestre a acompanha), quem tem o da mesa a vê.
+// O link é a chave entre contas: os ids são aleatórios (UUID) e ninguém lista as fichas ou mesas dos outros. Quem tem
+// conta e o link de uma ficha só a VÊ (jogadores e mestre não editam a ficha dos outros); quem tem o da mesa a vê e,
+// pelo convite, põe nela uma ficha sua. Só o dono edita a ficha, rola nela e renomeia ou exclui a mesa.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -40,6 +41,12 @@ service cloud.firestore {
         && request.resource.data.json.size() < 900000;
     }
 
+    // O mestre tirando a ficha da mesa dele: muda só o campo `mesa`, e só para tirá-lo.
+    function saiDaMesa() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['mesa'])
+        && !('mesa' in request.resource.data);
+    }
+
     function mesaValida() {
       return request.resource.data.keys().hasOnly(['nome', 'fichas', 'criadaEm', 'dono'])
         && request.resource.data.nome is string
@@ -52,12 +59,14 @@ service cloud.firestore {
       allow get: if idValido(ficha);
       allow list: if request.auth != null && ehDoDono();
       allow create: if idValido(ficha) && fichaValida() && donoAoCriar();
-      allow update: if idValido(ficha) && fichaValida() && donoAoEditar();
+      allow update: if idValido(ficha) && fichaValida() && donoAoEditar() && (ehDoDono() || saiDaMesa());
       allow delete: if idValido(ficha) && (resource == null || ehDoDono());
 
       match /rolagens/{rolagem} {
         allow read: if idValido(ficha);
+        // Só o dono rola na ficha dele (a mesa inteira lê).
         allow create: if idValido(ficha) && idValido(rolagem)
+          && get(/databases/$(database)/documents/fichas/$(ficha)).data.get('dono', null) == request.auth.uid
           && request.resource.data.keys().hasOnly(['json', 'quando'])
           && request.resource.data.json is string
           && request.resource.data.json.size() < 20000
@@ -69,14 +78,26 @@ service cloud.firestore {
       allow get: if idValido(mesa);
       allow list: if request.auth != null && ehDoDono();
       allow create: if idValido(mesa) && mesaValida() && donoAoCriar();
-      allow update: if idValido(mesa) && mesaValida() && donoAoEditar();
+      // O dono muda tudo; os outros (o jogador pelo convite) só a lista de fichas.
+      allow update: if idValido(mesa) && mesaValida() && donoAoEditar()
+        && (ehDoDono() || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['fichas']));
       allow delete: if idValido(mesa) && resource != null && ehDoDono();
 
       // Câmeras: quem está na chamada. O vídeo em si vai direto entre os navegadores, nunca passa pelo banco.
+      // Cada presença leva a conta de quem a gravou (`uid`): só ela a muda, e a ficha só vale se for dela. Uma presença
+      // parada há mais de 10 minutos (aba que fechou sem avisar) qualquer um da mesa apaga.
       match /camera/{participante} {
-        allow read, delete: if idValido(mesa);
+        allow read: if idValido(mesa);
+        allow delete: if idValido(mesa)
+          && (resource.data.get('uid', '') == request.auth.uid
+            || request.time.toMillis() - resource.data.vivo > 600000);
         allow create, update: if idValido(mesa) && idValido(participante)
-          && request.resource.data.keys().hasOnly(['nome', 'camera', 'vivo', 'ficha', 'aparelho'])
+          && request.resource.data.uid == request.auth.uid
+          && (resource == null || resource.data.get('uid', '') == request.auth.uid)
+          && (request.resource.data.get('ficha', '') == ''
+            || get(/databases/$(database)/documents/fichas/$(request.resource.data.ficha)).data.get('dono', null)
+              == request.auth.uid)
+          && request.resource.data.keys().hasOnly(['nome', 'camera', 'vivo', 'ficha', 'aparelho', 'uid'])
           && request.resource.data.get('ficha', '') is string
           && request.resource.data.get('ficha', '').size() <= 64
           && request.resource.data.get('aparelho', '') is string

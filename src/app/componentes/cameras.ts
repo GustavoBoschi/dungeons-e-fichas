@@ -14,7 +14,9 @@ import {
 } from '@angular/core';
 import { Participante } from '../servicos/chamada.service';
 import { ChamadaService } from '../servicos/chamada.service';
+import { melhorGrade } from '../regras/grade-cameras';
 import { gravarLocal, lerLocal } from '../servicos/armazenamento';
+import { BORDAS, JanelaMovel } from './janela-movel';
 
 /** `<video [appFluxo]="stream">`: o Angular não liga `srcObject` sozinho. */
 @Directive({ selector: 'video[appFluxo]' })
@@ -39,12 +41,13 @@ interface JanelaPip {
 }
 
 const CHAVE_MODO = 'fichas.camerasModo';
+const CHAVE_JANELA = 'fichas.camerasJanela';
 
 /**
- * Câmeras da mesa (só imagem, sem som). Na mesa do mestre fica no meio da página; na ficha, flutua no canto e
- * pode ser ampliada. Dois jeitos de ver: grade (todos iguais) e destaque (uma câmera grande e as outras numa faixa;
- * clicar numa câmera a destaca). "Desencaixar" leva as câmeras para uma janela à parte, só com elas, numa grade que
- * ocupa a janela toda.
+ * Câmeras da mesa (só imagem, sem som). Na mesa fica no meio da página; na ficha, é uma janelinha que a pessoa
+ * arrasta e redimensiona à vontade, com os quadros refeitos para caber (como no Discord), e o X dela sai da chamada.
+ * Dois jeitos de ver: grade (todos iguais) e destaque (uma câmera grande e as outras numa faixa; clicar numa câmera a
+ * destaca, clicar na destacada volta à grade). "Desencaixar" leva as câmeras para uma janela à parte, só com elas.
  *
  * A chamada em si é do `ChamadaService` e continua ao trocar entre a mesa e as fichas.
  */
@@ -55,139 +58,82 @@ const CHAVE_MODO = 'fichas.camerasModo';
     class: 'cameras',
     '[class.flutuante]': 'flutuante()',
     '[class.faixa]': 'faixa()',
-    '[class.ampliada]': 'flutuante() && ampliada()',
+    '[class.na-chamada]': '!!chamada.mesa()',
+    '[class.mexendo]': 'movel.mexendo()',
+    '[style.left.px]': 'flutuante() ? movel.caixa()?.x : null',
+    '[style.top.px]': 'flutuante() ? movel.caixa()?.y : null',
+    '[style.bottom]': "flutuante() && movel.caixa() ? 'auto' : null",
+    '[style.width.px]': 'comTamanho() ? movel.caixa()?.largura : null',
+    '[style.height.px]': 'comTamanho() ? movel.caixa()?.altura : null',
+    '(pointerdown)': 'flutuante() && movel.arrastar($event)',
   },
   template: `
-    <header class="cameras-topo">
-      <h2>Câmeras</h2>
-      @if (chamada.mesa()) {
-        <div class="cameras-controles">
-          @if (chamada.temCamera() && !chamada.pausada()) {
-            <button
-              type="button"
-              class="botao-icone ligada"
-              (click)="chamada.alternarPausa()"
-              title="Desligar a minha câmera"
-              aria-label="Desligar a minha câmera"
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <rect x="2.5" y="6" width="13" height="12" rx="2" />
-                <path d="M15.5 10.5l6-3.5v10l-6-3.5z" />
-              </svg>
-            </button>
-          } @else {
-            <button
-              type="button"
-              class="botao-icone"
-              [disabled]="chamada.entrando()"
-              (click)="chamada.ligarCamera()"
-              title="Ligar a minha câmera"
-              aria-label="Ligar a minha câmera"
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <rect x="2.5" y="6" width="13" height="12" rx="2" />
-                <path d="M15.5 10.5l6-3.5v10l-6-3.5zM3 3l18 18" />
-              </svg>
-            </button>
-          }
-          <button
-            type="button"
-            class="botao-icone"
-            (click)="mudarModo(modo() === 'grade' ? 'destaque' : 'grade')"
-            [title]="modo() === 'grade' ? 'Destacar uma câmera' : 'Ver todos iguais'"
-            [attr.aria-label]="modo() === 'grade' ? 'Destacar uma câmera' : 'Ver todos iguais'"
-          >
-            @if (modo() === 'grade') {
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <rect x="3" y="4" width="18" height="11" rx="1.5" />
-                <rect x="3" y="17" width="5" height="3" rx="1" />
-                <rect x="9.5" y="17" width="5" height="3" rx="1" />
-                <rect x="16" y="17" width="5" height="3" rx="1" />
-              </svg>
-            } @else {
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <rect x="3" y="4" width="8" height="7" rx="1.5" />
-                <rect x="13" y="4" width="8" height="7" rx="1.5" />
-                <rect x="3" y="13" width="8" height="7" rx="1.5" />
-                <rect x="13" y="13" width="8" height="7" rx="1.5" />
-              </svg>
-            }
-          </button>
-          @if (flutuante()) {
-            <button
-              type="button"
-              class="botao-icone"
-              [attr.aria-pressed]="ampliada()"
-              (click)="ampliada.set(!ampliada())"
-              [title]="ampliada() ? 'Diminuir' : 'Ampliar'"
-              [attr.aria-label]="ampliada() ? 'Diminuir as câmeras' : 'Ampliar as câmeras'"
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                @if (ampliada()) {
-                  <path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7" />
-                } @else {
-                  <path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" />
-                }
-              </svg>
-            </button>
-          }
-          @if (podeDesencaixar) {
-            <button
-              type="button"
-              class="botao-icone"
-              [attr.aria-pressed]="desencaixada()"
-              (click)="desencaixada() ? encaixar() : desencaixar()"
-              [title]="desencaixada() ? 'Trazer de volta' : 'Desencaixar numa janela à parte'"
-              [attr.aria-label]="
-                desencaixada() ? 'Trazer as câmeras de volta' : 'Desencaixar as câmeras'
-              "
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <rect x="3" y="5" width="18" height="14" rx="2" />
-                <rect x="11" y="11" width="8" height="6" rx="1" class="cheio" />
-              </svg>
-            </button>
-          }
-          <button
-            type="button"
-            class="botao-icone cameras-sair"
-            (click)="sair()"
-            title="Sair da chamada"
-            aria-label="Sair da chamada"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3M16 17l5-5-5-5M21 12H9" />
-            </svg>
-          </button>
-        </div>
+    @if (!flutuante()) {
+      <header class="cameras-topo">
+        <h2>Câmeras</h2>
+        @if (chamada.mesa()) {
+          <div class="cameras-controles">
+            <ng-container *ngTemplateOutlet="controles" />
+          </div>
+        }
+      </header>
+    } @else {
+      <!-- Arrastar por qualquer ponto leva a janelinha para outro lugar; a alça só mostra que dá. -->
+      <div class="mini-alca" title="Arraste para mudar de lugar" aria-hidden="true">
+        <span></span>
+      </div>
+      @if (comTamanho()) {
+        @for (b of BORDAS; track b) {
+          <span
+            class="janela-borda"
+            [attr.data-borda]="b"
+            (pointerdown)="movel.puxarBorda($event, b)"
+            aria-hidden="true"
+          ></span>
+        }
       }
-      @if (flutuante()) {
+    }
+
+    @if (!chamada.mesa() && flutuante()) {
+      <div class="mini-entrar">
+        <span>Câmeras da mesa</span>
         <button
           type="button"
           class="botao-icone"
-          (click)="porNasAbas.emit()"
-          title="Pôr nas abas da ficha (ao lado de Combate, Magias...)"
-          aria-label="Pôr as câmeras nas abas da ficha"
+          [disabled]="chamada.entrando()"
+          (click)="entrar(true)"
+          title="Entrar com a câmera"
+          aria-label="Entrar com a câmera"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
-            <rect x="3" y="4.5" width="18" height="15" rx="2" />
-            <path d="M12 4.5v15" />
-            <rect x="14" y="8" width="5" height="4" rx="0.8" class="cheio" />
+            <rect x="2.5" y="6" width="13" height="12" rx="2" />
+            <path d="M15.5 10.5l6-3.5v10l-6-3.5z" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="botao-icone"
+          [disabled]="chamada.entrando()"
+          (click)="entrar(false)"
+          title="Só assistir"
+          aria-label="Só assistir"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+            <circle cx="12" cy="12" r="3" />
           </svg>
         </button>
         <button
           type="button"
           class="botao-icone"
           (click)="fechar.emit()"
-          aria-label="Esconder câmeras"
+          title="Fechar"
+          aria-label="Fechar as câmeras"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
-      }
-    </header>
-
-    @if (!chamada.mesa()) {
-      <p class="cameras-texto">Só imagem, sem som: use o programa de voz de sempre junto.</p>
+      </div>
+    } @else if (!chamada.mesa()) {
       <div class="cameras-acoes">
         <button
           type="button"
@@ -202,7 +148,7 @@ const CHAVE_MODO = 'fichas.camerasModo';
         </button>
       </div>
     } @else {
-      @if (desencaixada()) {
+      @if (desencaixada() && !flutuante()) {
         <p class="cameras-texto cameras-fora">
           As câmeras estão numa janela à parte.
           <button type="button" class="botao-texto" (click)="encaixar()">Trazer de volta</button>
@@ -256,7 +202,12 @@ const CHAVE_MODO = 'fichas.camerasModo';
               </ul>
             }
           } @else {
-            <ul class="cameras-grade" [style.--colunas]="colunas()">
+            <ul
+              class="cameras-grade"
+              [style.--colunas]="colunas()"
+              [style.--quadro-l.px]="gradeDaJanela()?.largura"
+              [style.--quadro-a.px]="gradeDaJanela()?.altura"
+            >
               @for (p of chamada.participantes(); track p.id) {
                 <li>
                   <ng-container *ngTemplateOutlet="quadro; context: { $implicit: p }" />
@@ -266,7 +217,29 @@ const CHAVE_MODO = 'fichas.camerasModo';
           }
         </div>
       </div>
-      @if (chamada.participantes().length === 1) {
+      @if (flutuante()) {
+        <div class="mini-rodape">
+          <span class="mini-quantos">
+            @if (desencaixada()) {
+              numa janela à parte
+            } @else {
+              {{ chamada.participantes().length }} na chamada
+            }
+          </span>
+          <div class="cameras-controles">
+            <ng-container *ngTemplateOutlet="controles" />
+            <button
+              type="button"
+              class="botao-icone"
+              (click)="fecharESair()"
+              title="Fechar e sair da chamada"
+              aria-label="Fechar e sair da chamada"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            </button>
+          </div>
+        </div>
+      } @else if (chamada.participantes().length === 1) {
         <p class="cameras-texto">Ninguém mais entrou ainda.</p>
       }
     }
@@ -274,14 +247,100 @@ const CHAVE_MODO = 'fichas.camerasModo';
       <p class="lista-erro" role="alert">{{ chamada.erro() }}</p>
     }
 
+    <ng-template #controles>
+      @if (chamada.temCamera() && !chamada.pausada()) {
+        <button
+          type="button"
+          class="botao-icone ligada"
+          (click)="chamada.alternarPausa()"
+          title="Desligar a minha câmera"
+          aria-label="Desligar a minha câmera"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2.5" y="6" width="13" height="12" rx="2" />
+            <path d="M15.5 10.5l6-3.5v10l-6-3.5z" />
+          </svg>
+        </button>
+      } @else {
+        <button
+          type="button"
+          class="botao-icone"
+          [disabled]="chamada.entrando()"
+          (click)="chamada.ligarCamera()"
+          title="Ligar a minha câmera"
+          aria-label="Ligar a minha câmera"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2.5" y="6" width="13" height="12" rx="2" />
+            <path d="M15.5 10.5l6-3.5v10l-6-3.5zM3 3l18 18" />
+          </svg>
+        </button>
+      }
+      @if (!flutuante()) {
+        <button
+          type="button"
+          class="botao-icone"
+          (click)="mudarModo(modo() === 'grade' ? 'destaque' : 'grade')"
+          [title]="modo() === 'grade' ? 'Destacar uma câmera' : 'Ver todos iguais'"
+          [attr.aria-label]="modo() === 'grade' ? 'Destacar uma câmera' : 'Ver todos iguais'"
+        >
+          @if (modo() === 'grade') {
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="11" rx="1.5" />
+              <rect x="3" y="17" width="5" height="3" rx="1" />
+              <rect x="9.5" y="17" width="5" height="3" rx="1" />
+              <rect x="16" y="17" width="5" height="3" rx="1" />
+            </svg>
+          } @else {
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="4" width="8" height="7" rx="1.5" />
+              <rect x="13" y="4" width="8" height="7" rx="1.5" />
+              <rect x="3" y="13" width="8" height="7" rx="1.5" />
+              <rect x="13" y="13" width="8" height="7" rx="1.5" />
+            </svg>
+          }
+        </button>
+      }
+      @if (podeDesencaixar) {
+        <button
+          type="button"
+          class="botao-icone"
+          [attr.aria-pressed]="desencaixada()"
+          (click)="desencaixada() ? encaixar() : desencaixar()"
+          [title]="desencaixada() ? 'Trazer de volta' : 'Desencaixar numa janela à parte'"
+          [attr.aria-label]="
+            desencaixada() ? 'Trazer as câmeras de volta' : 'Desencaixar as câmeras'
+          "
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="14" rx="2" />
+            <rect x="11" y="11" width="8" height="6" rx="1" class="cheio" />
+          </svg>
+        </button>
+      }
+      @if (!flutuante()) {
+        <button
+          type="button"
+          class="botao-icone cameras-sair"
+          (click)="sair()"
+          title="Sair da chamada"
+          aria-label="Sair da chamada"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3M16 17l5-5-5-5M21 12H9" />
+          </svg>
+        </button>
+      }
+    </ng-template>
+
     <ng-template #quadro let-p>
       <button
         type="button"
         class="camera"
         [class.sem-imagem]="!p.camera || !p.stream"
         [class.local]="p.local"
-        (click)="destacar(p.id)"
-        [title]="'Destacar ' + p.nome"
+        (click)="clicarNoQuadro(p.id)"
+        [title]="ehDestacada(p.id) ? 'Ver todos iguais' : 'Destacar ' + p.nome"
       >
         <video [appFluxo]="p.stream" autoplay playsinline muted></video>
         <span class="camera-inicial" aria-hidden="true">{{ inicial(p.nome) }}</span>
@@ -305,8 +364,6 @@ export class Cameras {
   /** As câmeras numa faixa fina de quadros pequenos (a mesa no modo Escudo). */
   readonly faixa = input(false);
   readonly fechar = output<void>();
-  /** No painel flutuante da ficha: levar as câmeras para as abas, ao lado de Combate, Magias... */
-  readonly porNasAbas = output<void>();
 
   protected readonly chamada = inject(ChamadaService);
   protected readonly modo = signal<Modo>(
@@ -314,8 +371,43 @@ export class Cameras {
   );
   /** Câmera escolhida para o destaque; '' = a primeira de outra pessoa com imagem. */
   protected readonly fixada = signal('');
-  protected readonly ampliada = signal(false);
   readonly desencaixada = signal(false);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  protected readonly BORDAS = BORDAS;
+  /** A janelinha da ficha: lugar e tamanho escolhidos pela pessoa. */
+  protected readonly movel = new JanelaMovel(this.host, CHAVE_JANELA, {
+    largura: 220,
+    altura: 170,
+  });
+  /** O tamanho escolhido só vale com as câmeras na janelinha (fora da chamada ela é só uma linha). */
+  protected readonly comTamanho = computed(
+    () => this.flutuante() && !!this.chamada.mesa() && !this.desencaixada(),
+  );
+  /** A área das câmeras: a da janela à parte ou a da janelinha (mudam quando a pessoa mexe no tamanho). */
+  private readonly areaDaJanela = signal({ largura: 0, altura: 0 });
+  private readonly areaDaCasa = signal({ largura: 0, altura: 0 });
+  /**
+   * Em grade, na janela à parte e na janelinha: o tamanho de cada quadro para todos caberem o maior possível, refeito
+   * a cada mudança de tamanho e a cada pessoa que entra ou sai (como no Discord).
+   */
+  protected readonly gradeDaJanela = computed(() => {
+    if (this.modo() !== 'grade') return null;
+    const area = this.desencaixada()
+      ? this.areaDaJanela()
+      : this.flutuante()
+        ? this.areaDaCasa()
+        : null;
+    if (!area?.largura || !area.altura) return null;
+    // O espaço entre os quadros é o do CSS de cada lugar (8 px na janela à parte, 6 na janelinha).
+    const espaco = this.desencaixada() ? 8 : 6;
+    return melhorGrade(
+      this.chamada.participantes().length,
+      area.largura,
+      area.altura,
+      4 / 3,
+      espaco,
+    );
+  });
   private janela: Window | null = null;
   private vigia: ReturnType<typeof setInterval> | undefined;
   private readonly casa = viewChild<ElementRef<HTMLElement>>('casa');
@@ -343,7 +435,6 @@ export class Cameras {
   /** Colunas da grade: o bastante para todos caberem sem rolar, como numa chamada de vídeo. */
   protected readonly colunas = computed(() => {
     const n = this.chamada.participantes().length;
-    if (this.flutuante() && !this.ampliada() && !this.desencaixada()) return n > 1 ? 2 : 1;
     // Na janela à parte, quase quadrado: todos cabem na tela, sem rolar.
     if (this.desencaixada()) return Math.max(1, Math.ceil(Math.sqrt(n)));
     return n <= 1 ? 1 : n <= 4 ? 2 : 3;
@@ -359,6 +450,22 @@ export class Cameras {
     effect(() => {
       if (!this.chamada.mesa() && this.desencaixada()) this.encaixar();
     });
+    // A tela diminuiu: a janelinha volta para dentro dela.
+    const manterNaTela = () => this.flutuante() && this.movel.manterNaTela();
+    window.addEventListener('resize', manterNaTela);
+    // O espaço das câmeras dentro da janelinha, para a grade caber nele.
+    const medirCasa = new ResizeObserver(([e]) =>
+      this.areaDaCasa.set({ largura: e.contentRect.width, altura: e.contentRect.height }),
+    );
+    effect(() => {
+      const casa = this.casa()?.nativeElement;
+      medirCasa.disconnect();
+      if (casa && this.flutuante()) medirCasa.observe(casa);
+    });
+    inject(DestroyRef).onDestroy(() => {
+      medirCasa.disconnect();
+      window.removeEventListener('resize', manterNaTela);
+    });
   }
 
   protected entrar(comCamera: boolean): void {
@@ -368,6 +475,22 @@ export class Cameras {
   protected sair(): void {
     this.encaixar();
     this.chamada.sair();
+  }
+
+  /** O X da janelinha: fecha e sai da chamada. */
+  protected fecharESair(): void {
+    this.sair();
+    this.fechar.emit();
+  }
+
+  protected ehDestacada(id: string): boolean {
+    return this.modo() === 'destaque' && this.principal()?.id === id;
+  }
+
+  /** Clicar numa câmera a destaca; clicar na destacada volta todos iguais. */
+  protected clicarNoQuadro(id: string): void {
+    if (this.ehDestacada(id)) this.mudarModo('grade');
+    else this.destacar(id);
   }
 
   protected mudarModo(modo: Modo): void {
@@ -385,7 +508,6 @@ export class Cameras {
     return (nome.trim()[0] ?? '?').toUpperCase();
   }
 
-  /** Leva o palco das câmeras para uma janelinha à parte, com o mesmo visual do site. */
   /**
    * Leva as câmeras para uma janela comum do navegador (dá para redimensionar, maximizar e levar a outro monitor),
    * só com elas, numa grade que ocupa a janela toda. Se o navegador bloquear a janela, cai na janelinha por cima de
@@ -416,6 +538,14 @@ export class Cameras {
     doc.body.append(palco);
     tocarVideos(palco);
     janela.addEventListener('pagehide', () => this.devolver(palco));
+    // A área das câmeras é a janela menos a margem (8 px de cada lado).
+    const medir = () =>
+      this.areaDaJanela.set({
+        largura: Math.max(0, janela!.innerWidth - 16),
+        altura: Math.max(0, janela!.innerHeight - 16),
+      });
+    medir();
+    janela.addEventListener('resize', medir);
     // Fechar a janela pelo X nem sempre avisa: confere de tempos em tempos.
     this.vigia = setInterval(() => {
       if (janela?.closed) this.devolver(palco);

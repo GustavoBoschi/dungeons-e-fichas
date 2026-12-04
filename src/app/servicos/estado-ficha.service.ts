@@ -1,4 +1,4 @@
-import { DestroyRef, inject, Injectable, signal } from '@angular/core';
+import { computed, DestroyRef, effect, inject, Injectable, signal } from '@angular/core';
 import { Personagem } from '../modelos/personagem';
 import { descansoCurto, descansoLongo } from '../regras/descanso';
 import { mesclarEdicoes } from '../regras/mesclar';
@@ -47,8 +47,21 @@ export class EstadoFicha {
   readonly mesaDaFicha = signal<string | null>(null);
   /** Momento da última mudança vinda de outra tela (para o aviso discreto na barra). */
   readonly mudouFora = signal(0);
+  /** O id da ficha aberta. */
+  private readonly idAberto = signal('');
+  /**
+   * A ficha é de outra pessoa (não está entre as fichas da conta): só dá para ver. Nada é gravado, os campos não
+   * mudam e ninguém rola nela. As regras do banco garantem o mesmo do lado do servidor.
+   */
+  readonly somenteLeitura = computed(
+    () =>
+      this.nuvem.ativa &&
+      !!this.idAberto() &&
+      !this.fichas.fichas().some((p) => p.id === this.idAberto()),
+  );
 
   constructor() {
+    effect(() => this.rolagens.visitante.set(this.somenteLeitura()));
     // Fechar a aba dentro da espera não pode perder a última mudança.
     const aoSair = () => this.salvarAgora();
     window.addEventListener('pagehide', aoSair);
@@ -57,6 +70,7 @@ export class EstadoFicha {
       this.salvarAgora();
       this.pararDeOuvir?.();
       this.rolagens.fecharFicha();
+      this.rolagens.visitante.set(false);
     });
   }
 
@@ -70,6 +84,7 @@ export class EstadoFicha {
     this.pararDeOuvir?.();
     this.pararDeOuvir = undefined;
 
+    this.idAberto.set(id);
     const local = this.fichas.obter(id) ?? null;
     // Só as fichas da pessoa contam como "de onde parou" (a do jogador aberta pelo mestre, não).
     if (local && !peloMestre) gravarLocal(CHAVE_ULTIMA_FICHA, id);
@@ -93,6 +108,7 @@ export class EstadoFicha {
       return;
     }
     this.mesaDaFicha.set(remota.mesa);
+    this.rolagens.acompanharMesa(remota.mesa);
     if (remota.daSessao) return;
     const nova = remota.personagem;
     const atual = this.personagem();
@@ -116,13 +132,18 @@ export class EstadoFicha {
   }
 
   salvarDepois(): void {
-    if (!this.personagem()) return;
+    if (!this.personagem() || this.somenteLeitura()) return;
     clearTimeout(this.espera);
     this.espera = setTimeout(() => this.salvarAgora(), ESPERA_PARA_SALVAR_MS);
   }
 
   salvarAgora(): void {
     if (this.espera === undefined) return;
+    if (this.somenteLeitura()) {
+      clearTimeout(this.espera);
+      this.espera = undefined;
+      return;
+    }
     clearTimeout(this.espera);
     this.espera = undefined;
     const p = this.personagem();
@@ -142,7 +163,7 @@ export class EstadoFicha {
   /** Aplica o descanso e registra no painel de rolagens o que voltou. */
   descansar(tipo: 'curto' | 'longo'): void {
     const p = this.personagem();
-    if (!p) return;
+    if (!p || this.somenteLeitura()) return;
     if (tipo === 'curto') {
       const recuperadas = descansoCurto(p);
       this.rolagens.mensagem(

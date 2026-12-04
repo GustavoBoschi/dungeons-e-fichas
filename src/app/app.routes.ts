@@ -25,6 +25,13 @@ export const routes: Routes = [
     loadComponent: () => import('./paginas/mestre/mesas').then((m) => m.MesasPagina),
     title: 'Mesas | Dungeons & Fichas',
   },
+  // A mesma mesa para o mestre e para os jogadores (estes só veem).
+  {
+    path: 'mesa/:id',
+    canActivate: [exigirConta],
+    loadComponent: () => import('./paginas/mestre/mesa').then((m) => m.MesaPagina),
+    title: 'Mesa | Dungeons & Fichas',
+  },
   {
     path: 'mestre/mesa/:id',
     canActivate: [exigirConta],

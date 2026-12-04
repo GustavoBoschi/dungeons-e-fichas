@@ -40,11 +40,14 @@ export interface Participante {
   conectado: boolean;
   /** Ficha de quem entrou por ela; '' = o mestre ou sem ficha. */
   ficha: string;
+  /** A conta (a mesa acha o mestre por ela); '' = desconhecida. */
+  uid: string;
 }
 
 interface Remoto {
   nome: string;
   ficha: string;
+  uid: string;
   camera: boolean;
   stream: MediaStream | null;
   conectado: boolean;
@@ -92,6 +95,7 @@ export class ChamadaService {
       stream: local,
       conectado: true,
       ficha: this.minhaFicha(),
+      uid: this.meuUid,
     };
     const outros = Object.entries(this.remotos())
       .map(([id, r]) => ({ id, ...r, local: false }))
@@ -102,6 +106,7 @@ export class ChamadaService {
   readonly temCamera = computed(() => !!this.local());
 
   private meuId = '';
+  private meuUid = '';
   private readonly aparelho = idDoAparelho();
   private readonly pares = new Map<string, Par>();
   /** Caminhos de rede de quem ainda não mandou a oferta. */
@@ -129,6 +134,7 @@ export class ChamadaService {
 
   /** `ficha`: a ficha por onde a pessoa entrou (a mesa do mestre põe a câmera no lugar dela). */
   async entrar(mesaId: string, nome: string, comCamera: boolean, ficha = ''): Promise<void> {
+    this.meuUid = (await this.nuvem.contaAtual()) ?? '';
     this.erro.set('');
     this.entrando.set(true);
     // A câmera é aberta antes de sair de uma chamada: se o navegador negar, a pessoa continua onde estava.
@@ -236,22 +242,24 @@ export class ChamadaService {
     const presentes = new Set<string>();
     // De cada aparelho vale só a presença mais nova: a mesma pessoa que entrou de novo (ligou a câmera depois,
     // recarregou a página) deixa a antiga para trás até ela ser apagada. As velhas deste aparelho, apaga aqui.
+    const chave = (p: PresencaRemota) => `${p.uid}|${p.aparelho}`;
+    const daMinhaAba = (p: PresencaRemota) => p.aparelho === this.aparelho && p.uid === this.meuUid;
     const maisNova = new Map<string, PresencaRemota>();
     for (const p of lista) {
       if (!p.aparelho || p.id === this.meuId) continue;
-      if (p.aparelho === this.aparelho) {
+      if (daMinhaAba(p)) {
         this.nuvem.removerPresenca(mesa, p.id);
         continue;
       }
-      const atual = maisNova.get(p.aparelho);
-      if (!atual || p.vivo > atual.vivo) maisNova.set(p.aparelho, p);
+      const atual = maisNova.get(chave(p));
+      if (!atual || p.vivo > atual.vivo) maisNova.set(chave(p), p);
     }
     for (const p of lista) {
       if (p.id === this.meuId) continue;
-      if (p.aparelho === this.aparelho) continue;
-      if (p.aparelho && maisNova.get(p.aparelho)?.id !== p.id) continue;
+      if (daMinhaAba(p)) continue;
+      if (p.aparelho && maisNova.get(chave(p))?.id !== p.id) continue;
       if (agora - p.vivo > PRESENCA_VELHA_MS) {
-        this.nuvem.removerPresenca(mesa, p.id);
+        this.nuvem.apagarPresencaVelha(mesa, p.id);
         continue;
       }
       const visto = this.vistos.get(p.id);
@@ -265,6 +273,7 @@ export class ChamadaService {
           nome: p.nome || 'Sem nome',
           camera: p.camera,
           ficha: p.ficha,
+          uid: p.uid,
         },
       }));
       if (!this.pares.has(p.id) && this.meuId < p.id) this.chamar(p.id);

@@ -127,13 +127,13 @@ function saudacao(hora = new Date().getHours()): string {
                 @for (m of mesas.daPessoa(); track m.id) {
                   <li>
                     @if (m.papel === 'mestre') {
-                      <a [routerLink]="['/mestre/mesa', m.id]">
+                      <a [routerLink]="['/mesa', m.id]">
                         <span class="inicio-mesa-nome">{{ m.nome || 'Mesa sem nome' }}</span>
                         <small class="lista-sub">Você conduz esta mesa</small>
                         <span class="papel mestre">mestre</span>
                       </a>
                     } @else {
-                      <a [routerLink]="['/ficha', m.ficha!.id]">
+                      <a [routerLink]="['/mesa', m.id]">
                         <span class="inicio-mesa-nome">{{ m.nome || 'Mesa' }}</span>
                         <small class="lista-sub">Você joga com {{ m.ficha!.nome }}</small>
                         <span class="papel jogador">jogador</span>

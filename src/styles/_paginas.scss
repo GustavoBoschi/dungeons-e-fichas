@@ -286,9 +286,10 @@
 
 // Ficha -----------------------------------------------------------------------
 
+// A largura do painel vem dele mesmo (a pessoa a muda pela borda esquerda).
 .ficha-pagina.com-painel {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
+  grid-template-columns: minmax(0, 1fr) auto;
 }
 
 .ficha-conteudo {
@@ -622,13 +623,128 @@
   color: var(--tinta-suave);
 }
 
+// O chat como conversa: um grupo por pessoa (círculo com a inicial na cor dela, o nome e a hora) e um balão por
+// rolagem, com o total grande à direita.
+.chat-rolagens {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.chat-filtros {
+  display: flex;
+  gap: 6px;
+  padding: 2px 14px 10px;
+  button {
+    padding: 3px 11px;
+    border: 1px solid var(--linha-fina);
+    border-radius: 999px;
+    background: none;
+    color: var(--tinta-suave);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    &:hover {
+      color: var(--tinta);
+      border-color: var(--linha);
+    }
+    &[aria-pressed='true'] {
+      color: var(--destaque-texto);
+      border-color: var(--destaque);
+      background: var(--destaque-fundo);
+    }
+  }
+}
+
+.chat-grupo {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 10px;
+  padding: 8px 0;
+}
+
+// O círculo acompanha o grupo enquanto ele rola (como nos aplicativos de conversa).
+.chat-avatar {
+  position: sticky;
+  top: 6px;
+  align-self: start;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--cor-autor, var(--destaque));
+  color: var(--sobre-destaque);
+  font-family: var(--fonte-titulo);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.chat-autor {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--cor-autor, var(--tinta));
+    font-size: 14.5px;
+    font-weight: 800;
+  }
+  time {
+    flex: none;
+    font-size: 11.5px;
+    color: var(--tinta-suave);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.chat-baloes {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
 .rolagem {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 12px;
-  padding: 11px 0;
-  border-bottom: 1px solid var(--linha-fina);
+  gap: 10px;
+  padding: 7px 8px 7px 12px;
+  border: 1px solid var(--linha-fina);
+  border-radius: 12px;
+  background: var(--papel);
+  &:first-child {
+    border-top-left-radius: 4px;
+  }
+  // Avisos sem dado (magia conjurada, descanso, dano recebido): um balão mais leve.
+  &.aviso:not(:has(.dado)) {
+    border-style: dashed;
+    background: none;
+  }
+  // Mensagem de texto: um balão de conversa, levemente na cor de quem escreveu.
+  &.fala {
+    display: block;
+    padding: 7px 12px;
+    border-color: transparent;
+    background: color-mix(in srgb, var(--cor-autor, var(--destaque)) 16%, var(--papel));
+  }
+}
+
+.rolagem-fala {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
 }
 
 .rolagem-corpo {
@@ -640,14 +756,9 @@
 
 .rolagem-titulo {
   display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: 8px;
-  time {
-    font-size: 12px;
-    color: var(--tinta-suave);
-    font-variant-numeric: tabular-nums;
-  }
+  gap: 2px 6px;
 }
 
 .rolagem-rotulo {
@@ -656,14 +767,17 @@
   line-height: 1.2;
 }
 
-.rolagem-quem {
-  font-size: 13px;
+// "pelo mestre", "com vantagem", "com desvantagem": só o texto, a vantagem em verde e a desvantagem em vermelho.
+.etiqueta-rolagem {
   color: var(--tinta-suave);
-}
-
-.modo-usado {
-  color: var(--destaque);
+  font-size: 12px;
   font-weight: 700;
+  &[data-modo='vantagem'] {
+    color: var(--rt-verde);
+  }
+  &[data-modo='desvantagem'] {
+    color: var(--perigo);
+  }
 }
 
 .detalhe {
@@ -751,6 +865,21 @@
 .dado-d20 .dado-valor {
   margin-top: 4px;
   font-size: 17px;
+}
+
+// Nos outros dados, o total vai onde o desenho é mais largo: o d4 é um triângulo (embaixo), o d8 também.
+.dado[data-dado='d4'] .dado-valor {
+  margin-top: 16px;
+  font-size: 15px;
+}
+
+.dado[data-dado='d8'] .dado-valor {
+  margin-top: 8px;
+  font-size: 16px;
+}
+
+.dado:is([data-dado='d6'], [data-dado='d10'], [data-dado='d12']) .dado-valor {
+  font-size: 16px;
 }
 
 // Crítico e falha: o dado inteiro se enche da cor, sólido (o número precisa ler em qualquer fundo);
@@ -858,6 +987,7 @@
     bottom: 0;
     z-index: 30;
     width: min(340px, 100vw);
+    max-width: 100vw;
     height: auto;
     box-shadow: var(--sombra);
   }
@@ -953,7 +1083,8 @@ $cores-da-paleta: (
 );
 
 .cor,
-.rolagem[data-cor] {
+.rolagem[data-cor],
+.chat-grupo[data-cor] {
   @each $id, $variavel in $cores-da-paleta {
     &[data-cor='#{$id}'] {
       --cor-autor: var(#{$variavel});
@@ -976,43 +1107,6 @@ $cores-da-paleta: (
   }
 }
 
-.rolagens-rodape {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 8px;
-  padding: 2px 14px 10px;
-  .cores {
-    margin-right: auto;
-  }
-  .dica {
-    order: 2;
-    flex-basis: 100%;
-    padding: 0;
-  }
-  .desativar {
-    padding: 2px;
-    font-size: 12.5px;
-  }
-  // A cor escolhida, só para mostrar (travada enquanto as rolagens estão ativas).
-  .cor-fixa {
-    width: 14px;
-    height: 14px;
-    margin-right: auto;
-    cursor: default;
-  }
-}
-
-// Cada rolagem com a cor de quem rolou: uma faixa à esquerda e o nome na cor.
-.rolagem[data-cor] {
-  padding-left: 9px;
-  border-left: 3px solid var(--cor-autor);
-  .rolagem-quem {
-    color: var(--cor-autor);
-    font-weight: 700;
-  }
-}
-
 // O d20 das rolagens normais na cor de quem rolou (crítico e falha mantêm o ouro e o vermelho).
 .rolagem[data-cor]:not(.critico):not(.falha) .dado {
   color: var(--cor-autor);
@@ -1025,5 +1119,12 @@ $cores-da-paleta: (
   color: var(--tinta-suave);
   a {
     color: inherit;
+  }
+}
+
+// Dentro da moldura (ficha e mesa): só as ações da página, encostadas à direita.
+.barra-app.na-casca {
+  .barra-acoes {
+    margin-left: auto;
   }
 }

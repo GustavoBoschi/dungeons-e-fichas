@@ -3,7 +3,6 @@ import {
   computed,
   DestroyRef,
   effect,
-  ElementRef,
   inject,
   input,
   signal,
@@ -13,10 +12,10 @@ import {
 import { NgTemplateOutlet } from '@angular/common';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
-import { BarraApp } from '../../componentes/barra-app';
+import { Casca } from '../../componentes/casca';
 import { Cameras, FluxoVideo } from '../../componentes/cameras';
 import { corEscolhida } from '../../componentes/icones-habilidades';
-import { ItemRolagem } from '../../componentes/item-rolagem';
+import { ChatRolagens } from '../../componentes/chat-rolagens';
 import { CORES_DAS_ROLAGENS, Personagem } from '../../modelos/personagem';
 import { caDoPersonagem, cdDeMagia, percepcaoPassiva } from '../../regras/calculos';
 import { linkDoConvite } from '../../regras/links';
@@ -24,6 +23,7 @@ import { inicialDoNome } from '../../regras/retrato';
 import { estadoDaVida, porcentagemDaVida, porcentagemTemporaria } from '../../regras/vida';
 import { gravarLocal, lerLocal } from '../../servicos/armazenamento';
 import { ChamadaService, Participante } from '../../servicos/chamada.service';
+import { ContaService } from '../../servicos/conta.service';
 import { FichasService } from '../../servicos/fichas.service';
 import { MesasService } from '../../servicos/mesas.service';
 import { Cancelar, MesaRemota, NuvemService } from '../../servicos/nuvem.service';
@@ -50,7 +50,7 @@ interface Observada {
  */
 @Component({
   selector: 'app-mesa',
-  imports: [RouterLink, NgTemplateOutlet, BarraApp, ItemRolagem, Cameras, FluxoVideo],
+  imports: [RouterLink, NgTemplateOutlet, Casca, ChatRolagens, Cameras, FluxoVideo],
   templateUrl: './mesa.html',
 })
 export class MesaPagina {
@@ -77,9 +77,24 @@ export class MesaPagina {
   /** O link do convite à mostra (quando o navegador não deixa copiar). */
   protected readonly conviteManual = signal(false);
   protected readonly chamada = inject(ChamadaService);
+  private readonly conta = inject(ContaService);
+  /**
+   * Quem abriu é o mestre desta mesa (a conta dona dela). Os jogadores veem a mesma mesa, só para ver: sem
+   * renomear, convidar nem tirar fichas.
+   */
+  protected readonly souMestre = computed(() => {
+    const m = this.mesa();
+    if (!m) return false;
+    if (m.dono) return m.dono === this.conta.usuario()?.uid;
+    return this.mesas.conhecidas().some((x) => x.id === m.id);
+  });
+  /** A ficha desta conta que está na mesa (é por ela que o jogador entra na chamada). */
+  protected readonly minhaFicha = computed(() => {
+    const ids = this.mesa()?.fichas ?? [];
+    return this.fichasService.fichas().find((p) => ids.includes(p.id)) ?? null;
+  });
   /** Mensagens até este momento ficam escondidas nesta mesa (o "Limpar" do mestre, só na vista dele). */
   private readonly limpoAte = signal(0);
-  private readonly lista = viewChild<ElementRef<HTMLElement>>('lista');
 
   protected readonly mensagens = computed(() => {
     const filtro = this.filtro();
@@ -100,10 +115,21 @@ export class MesaPagina {
   protected readonly cdDeMagia = cdDeMagia;
   protected readonly inicial = inicialDoNome;
 
-  /** Quem está na chamada sem ficha desta mesa (outro mestre, alguém que entrou por outra ficha). */
+  /** O mestre na chamada: pela conta dona da mesa (ou, nesta tela do mestre, ele mesmo). */
+  protected readonly cameraDoMestre = computed(() => {
+    const dono = this.mesa()?.dono;
+    const todos = this.chamada.participantes();
+    return (
+      (dono ? todos.find((c) => c.uid === dono) : undefined) ??
+      (this.souMestre() ? todos.find((c) => c.local) : undefined)
+    );
+  });
+
+  /** Quem está na chamada sem ficha desta mesa e não é o mestre (alguém que entrou por outra ficha). */
   protected readonly semFicha = computed(() => {
     const fichas = this.mesa()?.fichas ?? [];
-    return this.chamada.participantes().filter((c) => !c.local && !fichas.includes(c.ficha));
+    const mestre = this.cameraDoMestre();
+    return this.chamada.participantes().filter((c) => c !== mestre && !fichas.includes(c.ficha));
   });
 
   /** O mestre na chamada (o primeiro lugar do palco). */
@@ -135,13 +161,6 @@ export class MesaPagina {
       titulo.setTitle(m?.nome ? `${m.nome} | Mesa` : 'Mesa | Dungeons & Fichas');
     });
 
-    // Mensagem nova leva a lista até o fim.
-    effect(() => {
-      this.mensagens();
-      const el = this.lista()?.nativeElement;
-      if (el) setTimeout(() => (el.scrollTop = el.scrollHeight));
-    });
-
     // A mesa é uma tela de câmeras: a chamada continua enquanto ela estiver aberta.
     const cancelarRegistro = this.chamada.registrarTela();
     inject(DestroyRef).onDestroy(() => {
@@ -162,7 +181,8 @@ export class MesaPagina {
     this.mesa.set(undefined);
     this.pararMesa = this.mesas.observar(id, (m) => {
       this.mesa.set(m);
-      if (m) this.mesas.lembrar(m.id, m.nome);
+      // Só a mesa que a pessoa conduz entra na lista de mesas dela (a de jogador vem pelas fichas).
+      if (m && (!m.dono || m.dono === this.conta.usuario()?.uid)) this.mesas.lembrar(m.id, m.nome);
     });
   }
 
@@ -204,7 +224,7 @@ export class MesaPagina {
 
   protected renomear(nome: string): void {
     const m = this.mesa();
-    if (m && nome.trim() !== m.nome) this.mesas.renomear(m.id, nome.trim());
+    if (m && this.souMestre() && nome.trim() !== m.nome) this.mesas.renomear(m.id, nome.trim());
   }
 
   protected remover(fichaId: string): void {
@@ -229,13 +249,20 @@ export class MesaPagina {
     gravarLocal(CHAVE_VISTA, vista);
   }
 
+  /** O mestre entra como "Mestre"; o jogador, pela ficha dele que está na mesa. */
   protected entrarNaChamada(mesaId: string, comCamera: boolean): void {
-    this.chamada.entrar(mesaId, 'Mestre', comCamera);
+    if (this.souMestre()) {
+      this.chamada.entrar(mesaId, 'Mestre', comCamera);
+      return;
+    }
+    const ficha = this.minhaFicha();
+    const nome = ficha?.nome || this.conta.usuario()?.nome || 'Jogador';
+    this.chamada.entrar(mesaId, nome, comCamera, ficha?.id ?? '');
   }
 
-  /** A câmera de quem entrou na chamada pela ficha. */
+  /** A câmera de quem entrou na chamada pela ficha (inclusive a própria, para o jogador). */
   protected cameraDa(fichaId: string): Participante | undefined {
-    return this.chamada.participantes().find((c) => !c.local && c.ficha === fichaId);
+    return this.chamada.participantes().find((c) => c.ficha === fichaId);
   }
 
   /** A cor que o jogador escolheu para o chat de rolagens; sem escolha, uma da paleta pela ordem na mesa. */

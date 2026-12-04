@@ -121,36 +121,59 @@ describe('sincronia entre jogador e mestre (nuvem falsa)', () => {
     vi.useRealTimers();
   });
 
-  it('o mestre abre pela nuvem uma ficha que não está no navegador dele', () => {
+  /** O mesmo jogador com a ficha aberta em outro aparelho (a ficha está na lista da conta dele lá também). */
+  function outroAparelho() {
+    const aba = abrirAba(banco);
+    aba.fichas.fichas.set([structuredClone(jogador.fichas.obter(id)!)]);
+    aba.estado.carregar(id);
+    return aba;
+  }
+
+  it('o mestre abre pela nuvem uma ficha que não está no navegador dele, só para ver', () => {
     expect(mestre.fichas.ehLocal(id)).toBe(false);
     mestre.estado.carregar(id, true);
     expect(mestre.estado.situacao()).toBe('pronta');
     expect(mestre.estado.personagem()?.nome).toBe('Vutha');
+    expect(mestre.estado.somenteLeitura()).toBe(true);
+    expect(jogador.estado.somenteLeitura()).toBe(false);
   });
 
-  it('a mudança do mestre aparece ao vivo na ficha do jogador e na lista dele', () => {
+  it('o mestre só vê: o que mudar na ficha do jogador não é gravado', () => {
     mestre.estado.carregar(id, true);
+    const antes = mestre.nuvem.gravacoes;
     mestre.estado.personagem()!.pvAtual = 12;
     mestre.estado.salvarDepois();
+    vi.advanceTimersByTime(600);
+
+    expect(mestre.nuvem.gravacoes).toBe(antes);
+    expect(JSON.parse(banco.fichas.get(id)!.json).pvAtual).toBe(30);
+    expect(jogador.estado.personagem()?.pvAtual).toBe(30);
+    // A ficha do jogador não vai parar na lista do mestre.
+    expect(mestre.fichas.fichas()).toHaveLength(0);
+  });
+
+  it('a mudança no outro aparelho aparece ao vivo, na ficha e na lista', () => {
+    const outro = outroAparelho();
+    outro.estado.personagem()!.pvAtual = 12;
+    outro.estado.salvarDepois();
     vi.advanceTimersByTime(600);
 
     expect(jogador.estado.personagem()?.pvAtual).toBe(12);
     expect(jogador.estado.mudouFora()).toBeGreaterThan(0);
     expect(jogador.fichas.obter(id)?.pvAtual).toBe(12);
-    // A ficha do jogador não vai parar na lista do mestre.
-    expect(mestre.fichas.fichas()).toHaveLength(0);
+    outro.fechar();
   });
 
   it('edições ao mesmo tempo em campos diferentes se juntam', () => {
-    mestre.estado.carregar(id, true);
+    const outro = outroAparelho();
     jogador.estado.personagem()!.nome = 'Vutha, a Rubra';
     jogador.estado.salvarDepois();
 
-    mestre.estado.personagem()!.pvAtual = 5;
-    mestre.estado.salvarDepois();
+    outro.estado.personagem()!.pvAtual = 5;
+    outro.estado.salvarDepois();
     vi.advanceTimersByTime(600);
 
-    for (const aba of [jogador, mestre]) {
+    for (const aba of [jogador, outro]) {
       expect(aba.estado.personagem()?.nome).toBe('Vutha, a Rubra');
       expect(aba.estado.personagem()?.pvAtual).toBe(5);
     }
@@ -158,16 +181,18 @@ describe('sincronia entre jogador e mestre (nuvem falsa)', () => {
       nome: 'Vutha, a Rubra',
       pvAtual: 5,
     });
+    outro.fechar();
   });
 
   it('a versão de fora entra no mesmo objeto (modais abertos continuam ligados)', () => {
-    mestre.estado.carregar(id, true);
+    const outro = outroAparelho();
     const objeto = jogador.estado.personagem();
-    mestre.estado.personagem()!.ca = 18;
-    mestre.estado.salvarDepois();
+    outro.estado.personagem()!.ca = 18;
+    outro.estado.salvarDepois();
     vi.advanceTimersByTime(600);
     expect(jogador.estado.personagem()).toBe(objeto);
     expect(objeto?.ca).toBe(18);
+    outro.fechar();
   });
 
   it('clique sem mudança não grava na nuvem', () => {
@@ -182,15 +207,16 @@ describe('sincronia entre jogador e mestre (nuvem falsa)', () => {
     expect(jogador.nuvem.gravacoes).toBe(antes + 1);
   });
 
-  it('a rolagem feita pelo mestre vai para a ficha, marcada, e o jogador a vê', () => {
+  it('o mestre vê as rolagens da ficha do jogador, mas não rola nela', () => {
+    jogador.rolagens.teste('Vutha', 'Percepção', 3);
     mestre.estado.carregar(id, true);
-    mestre.rolagens.teste('Vutha', 'Percepção', 3);
+    TestBed.tick();
+    expect(mestre.rolagens.visitante()).toBe(true);
+    mestre.rolagens.teste('Vutha', 'Atletismo', 5);
 
     const noBanco = banco.rolagens.get(id) ?? [];
-    expect(noBanco).toHaveLength(1);
-    expect(noBanco[0].mestre).toBe(true);
-    expect(noBanco[0].fichaId).toBe(id);
-    expect(jogador.rolagens.lista().map((r) => r.rotulo)).toEqual(['Percepção']);
+    expect(noBanco.map((r) => r.rotulo)).toEqual(['Percepção']);
+    expect(mestre.rolagens.lista().map((r) => r.rotulo)).toEqual(['Percepção']);
   });
 
   it('limpar o painel na nuvem só esconde neste navegador', () => {
