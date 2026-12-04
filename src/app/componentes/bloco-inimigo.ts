@@ -136,7 +136,7 @@ const ROLAGENS_A_VISTA = 6;
 
     @if (rolagens().length) {
       <section class="bloco-log" aria-label="Rolagens do mestre">
-        <h4>Rolagens <small>só você vê</small></h4>
+        <h4>Rolagens</h4>
         <ol>
           @for (r of rolagens(); track r.id) {
             <li [class.critico]="r.marca === 'critico'" [class.falha]="r.marca === 'falha'">

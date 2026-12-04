@@ -40,8 +40,6 @@ const CHAVE_ABERTA = 'fichas.iniciativaAberta';
             <li [class.inimigo]="l.tipo === 'inimigo'">
               <b>{{ l.valor }}</b> {{ l.nome }}
             </li>
-          } @empty {
-            <li class="iniciativa-vazia">ninguém rolou ainda</li>
           }
         </ol>
       }

@@ -9,8 +9,12 @@ export const BUSCA_DO_5ETOOLS = 'https://5e.tools/search.html?q=';
 /** Menos que isto não é uma busca de verdade (uma letra só acharia tudo). */
 const MINIMO_DE_LETRAS = 3;
 
-export function linkDo5eTools(termo: string): string {
-  return BUSCA_DO_5ETOOLS + encodeURIComponent(termo.trim());
+/**
+ * `direto`: o parâmetro `lucky` faz a busca do 5e.tools abrir sozinha a página do primeiro resultado (o
+ * `_PARAM_LUCKY` do mesmo js/search.js), então a pessoa cai na página exata da magia, raça ou classe pelo nome.
+ */
+export function linkDo5eTools(termo: string, direto = false): string {
+  return BUSCA_DO_5ETOOLS + encodeURIComponent(termo.trim()) + (direto ? '&lucky' : '');
 }
 
 /**

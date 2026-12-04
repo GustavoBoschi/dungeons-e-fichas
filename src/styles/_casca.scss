@@ -402,6 +402,9 @@
   max-width: 1260px;
   margin: 0 auto;
   padding: 34px 36px 40px;
+  // A página ocupa a altura toda: o crédito do SRD fica sempre no fim dela, mesmo com pouco conteúdo.
+  box-sizing: border-box;
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
   gap: 24px;

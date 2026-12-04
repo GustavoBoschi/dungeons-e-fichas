@@ -32,7 +32,7 @@ const CHAVE_JANELA = 'fichas.janelaInimigos';
     '[style.width.px]': 'movel.caixa()?.largura',
     '[style.height.px]': 'movel.caixa()?.altura',
     role: 'dialog',
-    'aria-label': 'Inimigos (só o mestre vê)',
+    'aria-label': 'Inimigos',
   },
   template: `
     @for (b of BORDAS; track b) {
@@ -55,7 +55,6 @@ const CHAVE_JANELA = 'fichas.janelaInimigos';
         </button>
       }
       <h3>{{ aberto()?.nome || 'Inimigos' }}</h3>
-      <small>só você vê</small>
       <button
         type="button"
         class="botao-icone"

@@ -2,8 +2,9 @@ import { Component, computed, input, output } from '@angular/core';
 import { linkDo5eTools } from '../regras/cinco-e-tools';
 
 /**
- * O cartão do fim dos catálogos para o que não está no livro livre (o SRD): leva a busca ao 5e.tools, numa aba nova,
- * e cria a entrada em branco na ficha com o nome já escrito, para a pessoa completar com as palavras dela.
+ * O cartão do fim dos catálogos para o que não está no livro livre (o SRD): abre no 5e.tools, numa aba nova, a página
+ * exata do nome buscado (ou a lista de resultados, se o primeiro não for o certo) e cria a entrada em branco na ficha
+ * com o nome já escrito, para a pessoa completar com as palavras dela.
  */
 @Component({
   selector: 'app-cartao-5etools',
@@ -17,21 +18,22 @@ import { linkDo5eTools } from '../regras/cinco-e-tools';
     </span>
     <span class="carta-cat-nome">{{ termo().trim() }}</span>
     <span class="carta-cat-grupo">Não está no livro livre</span>
-    <span class="carta-cat-resumo"
-      >Use o 5e.tools para ver e crie {{ artigo() }} na sua ficha.</span
-    >
     <span class="carta-5etools-acoes">
-      <a class="botao" [href]="link()" target="_blank" rel="noopener noreferrer">Ver no 5e.tools</a>
+      <a class="botao" [href]="linkDireto()" target="_blank" rel="noopener noreferrer"
+        >Abrir no 5e.tools</a
+      >
       <button type="button" class="botao principal" (click)="criar.emit(termo().trim())">
         Criar na minha ficha
       </button>
     </span>
+    <a class="carta-5etools-lista" [href]="link()" target="_blank" rel="noopener noreferrer"
+      >Outros resultados</a
+    >
   `,
 })
 export class Cartao5eTools {
   readonly termo = input.required<string>();
-  /** "a magia", "a habilidade", "o item": como o texto do cartão chama o que se busca. */
-  readonly artigo = input.required<string>();
   readonly criar = output<string>();
   protected readonly link = computed(() => linkDo5eTools(this.termo()));
+  protected readonly linkDireto = computed(() => linkDo5eTools(this.termo(), true));
 }

@@ -43,7 +43,8 @@ Magias, Inventário, Personagem). A lateral do site fica recolhida na ficha, só
 
 - **Retrato enviado do computador:** escolha, arraste ou cole (Ctrl+V) uma imagem de até 10 MB, ajuste o recorte (arrastar e
   aproximar, com as prévias do círculo e do cartão) e pronto. O site reduz para 512×512 e guarda junto com a ficha, então o
-  retrato aparece em todo lugar: no cabeçalho, nos cartões, na mesa.
+  retrato aparece em todo lugar: no cabeçalho, nos cartões, na mesa. Nenhuma imagem do site é por link: o símbolo dos
+  aliados, a capa da mesa e a imagem dos inimigos também são enviados e recortados do mesmo jeito.
 - **Entregar itens:** na mesma mesa, os três pontinhos no fim de cada item do inventário levam a **Entregar para…**: o item
   (ou parte dele, como 2 de 3 poções) vai para o inventário de outro personagem. Quem recebe ganha o item ao abrir a ficha,
   com um aviso de quem mandou.
@@ -67,8 +68,9 @@ classe ou origem, buscar em português ou inglês e mandar para a ficha com tudo
 
 ![Buscando "Kobold": o cartão que leva ao 5e.tools e cria a habilidade na ficha](docs/prints/cartao-5etools.png)
 
-O que não está no livro livre ganha um cartão próprio no fim da busca: **Ver no 5e.tools** abre a busca de lá numa aba nova, e
-**Criar na minha ficha** abre o editor já com o nome, para você anotar com as suas palavras.
+O que não está no livro livre ganha um cartão próprio no fim da busca: **Abrir no 5e.tools** leva direto à página daquele
+nome lá (a raça, a classe, a magia, o talento), numa aba nova; se a primeira página não for a certa, **Outros
+resultados** abre a busca. **Criar na minha ficha** abre o editor já com o nome, para você anotar com as suas palavras.
 
 ## O chat da mesa
 
@@ -88,7 +90,8 @@ Com a ficha numa mesa, o painel **Rolagens** é o chat da mesa inteira, igual em
 - **Iniciativa** no alto do chat, à vista de todos: uma faixa com a ordem do combate que abre para editar. Rolar a
   iniciativa pela ficha já preenche a linha do personagem; cada um corrige só a sua. O mestre põe os inimigos (da lista
   dele ou só pelo nome), rola o d20 deles e limpa tudo para o próximo combate.
-- Filtros: **Tudo** e **Minhas**; o mestre tem também **Críticos**.
+- O jogador filtra entre **Tudo** e **Minhas**. O mestre vê sempre tudo e, nas mensagens da mesa, escolhe de quem ver
+  por botões com a inicial e a cor de cada personagem (clicar de novo volta a todos).
 
 </td>
   </tr>
@@ -117,13 +120,15 @@ bônus, reações e lendárias), cada uma com acerto e dano para rolar. **Duplic
 
 ![A mesa com a janela de inimigos do mestre aberta e a iniciativa no alto das mensagens](docs/prints/mesa-inimigos.png)
 
-Na mesa, o botão **Inimigos** abre uma janela só do mestre, que ele arrasta e redimensiona por cima da mesa enquanto vê os
+No alto da mesa, o mestre tem os botões em símbolos (Palco e Escudo, painel do mestre, inimigos e convidar, com o nome ao
+passar o mouse). O de inimigos abre uma janela só do mestre, que ele arrasta e redimensiona por cima da mesa (nunca por cima
+da barra lateral) enquanto vê os
 jogadores: a lista com a vida de cada inimigo e, num clique, o bloco dele, com dano e cura, rolagens que só ele vê e
 **Pôr na iniciativa**.
 
 ![A mesa "A Cripta de Valdren" no modo Palco, com o mestre e os personagens lado a lado e as mensagens da mesa](docs/prints/mesa.png)
 
-O mestre cria a mesa, clica em **Convidar jogadores** e manda o link. Quem recebe escolhe qual personagem entra (ou cria um na
+O mestre cria a mesa, clica em **Convidar jogadores** (o símbolo da pessoa com +) e manda o link. Quem recebe escolhe qual personagem entra (ou cria um na
 hora). Dali em diante a mesa mostra todo mundo ao vivo:
 
 - **Palco:** o mestre e cada personagem são lugares do mesmo tamanho, com a câmera em cima e, embaixo, vida, CA e percepção
@@ -218,7 +223,7 @@ Precisa do Node 20.19 ou mais novo.
 | `src/app/modelos/personagem.ts` | O formato da ficha, a ficha vazia e `normalizarPersonagem`, que completa dados antigos ou importados.                                                                                            |
 | `src/app/servicos/`             | `FichasService`, `RolagensService`, `MesasService`, `NuvemService` (o único que fala com o Firebase), `ContaService`, `ChamadaService` (WebRTC), `TemaService` e `EstadoFicha` (a ficha aberta). |
 | `src/app/paginas/`              | Início, personagens, mesas e a mesa aberta, convite, conta, livro e a ficha com as abas e o painel de rolagens.                                                                                  |
-| `src/app/componentes/`          | A moldura do site (lateral), seletores, modal, editor de texto rico, o chat de rolagens, os ícones e as câmeras.                                                                                |
+| `src/app/componentes/`          | A moldura do site (lateral), seletores, modal, editor de texto rico, o chat de rolagens, os ícones e as câmeras.                                                                                 |
 | `src/styles/`                   | Todo o visual. As cores ficam só em `_tema.scss`, como variáveis; cada tema troca os valores.                                                                                                    |
 
 - Campo novo na ficha: acrescente em `Personagem` **e** em `personagemVazio()`; o `normalizarPersonagem` completa as fichas

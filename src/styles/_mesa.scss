@@ -98,9 +98,11 @@
   align-items: center;
   gap: 10px 14px;
   margin-bottom: 18px;
+  // min-width 0: sem ele o campo pede a largura do próprio tamanho (size=20) e empurra os botões para outra linha.
   .mesa-nome {
     flex: 1 1 320px;
     width: auto;
+    min-width: 0;
   }
   .lista-erro {
     flex-basis: 100%;
@@ -125,6 +127,52 @@
     &[aria-pressed='true'] {
       background: var(--destaque-fundo);
       color: var(--destaque-texto);
+    }
+  }
+}
+
+// Palco | Escudo e as ferramentas do mestre: só símbolos, do mesmo tamanho.
+.mesa-vistas button,
+.mesa-ferramenta {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 34px;
+  padding: 0;
+  svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+.mesa-ferramentas {
+  display: flex;
+  gap: 6px;
+}
+
+.mesa-ferramenta {
+  border: 1.5px solid var(--linha);
+  border-radius: 3px;
+  background: none;
+  color: var(--tinta-suave);
+  cursor: pointer;
+  text-decoration: none;
+  &:hover,
+  &[aria-pressed='true'] {
+    background: var(--destaque-fundo);
+    color: var(--destaque-texto);
+  }
+  &.principal {
+    border-color: var(--destaque);
+    background: var(--destaque);
+    color: var(--sobre-destaque);
+    &:hover {
+      filter: brightness(1.08);
     }
   }
 }
@@ -511,17 +559,56 @@ video.espelho {
   top: 0;
 }
 
+// O filtro das mensagens: um botão por personagem, com a inicial na cor dele no chat.
 .mesa-filtro {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
   padding: 4px 14px 8px;
-  select {
-    width: 100%;
-    padding: 6px 8px;
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    padding: 3px 10px 3px 3px;
     border: 1.5px solid var(--linha-fina);
-    border-radius: 3px;
-    background: var(--campo);
-    color: var(--tinta);
+    border-radius: 999px;
+    background: none;
+    color: var(--tinta-suave);
     font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    &:first-child {
+      padding-left: 10px;
+    }
+    &:hover {
+      color: var(--tinta);
+    }
+    &[aria-pressed='true'] {
+      border-color: var(--cor-autor, var(--destaque));
+      background: var(--destaque-fundo);
+      color: var(--tinta);
+    }
   }
+}
+
+.mesa-filtro-avatar {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--cor-autor, var(--destaque));
+  color: var(--sobre-destaque);
+  font-family: var(--fonte-titulo);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
 }
 
 @media (max-width: 1099px) {

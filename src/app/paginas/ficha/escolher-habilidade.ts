@@ -153,11 +153,7 @@ const ORIGENS: readonly { id: OrigemHabilidade | ''; nome: string }[] = [
                 }
                 <!-- O que não está no livro livre: a busca no 5e.tools e criar com o nome já escrito. -->
                 @if (mostrar5eTools()) {
-                  <app-cartao-5etools
-                    [termo]="texto()"
-                    artigo="a habilidade"
-                    (criar)="criarComNome.emit($event)"
-                  />
+                  <app-cartao-5etools [termo]="texto()" (criar)="criarComNome.emit($event)" />
                 }
               </div>
 

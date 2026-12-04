@@ -80,13 +80,19 @@ export class AbaPersonagem {
 
   /** O arquivo escolhido, esperando o recorte. */
   protected readonly recortando = signal<Blob | null>(null);
+  /** Para onde vai a imagem recortada: o retrato ou o símbolo dos aliados. */
+  private alvoDaImagem: 'retrato' | 'simbolo' = 'retrato';
   protected readonly avisoDaImagem = signal('');
+  protected readonly avisoDoSimbolo = signal('');
   protected readonly soltandoImagem = signal(false);
 
-  protected escolherArquivo(campo: HTMLInputElement): void {
+  protected escolherArquivo(
+    campo: HTMLInputElement,
+    alvo: 'retrato' | 'simbolo' = 'retrato',
+  ): void {
     const arquivo = campo.files?.[0];
     campo.value = '';
-    if (arquivo) this.receberArquivo(arquivo);
+    if (arquivo) this.receberArquivo(arquivo, alvo);
   }
 
   protected soltar(evento: DragEvent): void {
@@ -113,20 +119,24 @@ export class AbaPersonagem {
     this.receberArquivo(arquivo);
   }
 
-  private receberArquivo(arquivo: File): void {
+  private receberArquivo(arquivo: File, alvo: 'retrato' | 'simbolo' = 'retrato'): void {
     const problema = problemaDoArquivo(arquivo);
-    this.avisoDaImagem.set(problema ?? '');
-    if (!problema) this.recortando.set(arquivo);
+    (alvo === 'retrato' ? this.avisoDaImagem : this.avisoDoSimbolo).set(problema ?? '');
+    if (problema) return;
+    this.alvoDaImagem = alvo;
+    this.recortando.set(arquivo);
   }
 
   protected usarImagem(dados: string): void {
-    this.d.aparenciaImagem = dados;
+    if (this.alvoDaImagem === 'simbolo') this.d.simboloImagem = dados;
+    else this.d.aparenciaImagem = dados;
     this.recortando.set(null);
     this.estado.salvarDepois();
   }
 
-  protected tirarImagem(): void {
-    this.d.aparenciaImagem = '';
+  protected tirarImagem(alvo: 'retrato' | 'simbolo' = 'retrato'): void {
+    if (alvo === 'simbolo') this.d.simboloImagem = '';
+    else this.d.aparenciaImagem = '';
     this.estado.salvarDepois();
   }
 }

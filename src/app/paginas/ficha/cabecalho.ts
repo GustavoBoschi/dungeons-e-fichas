@@ -50,7 +50,7 @@ export class Cabecalho {
   protected readonly estado = inject(EstadoFicha);
   protected readonly rolagens = inject(RolagensService);
 
-  /** O retrato leva à aba Personagem, onde fica o link da imagem. */
+  /** O retrato leva à aba Personagem, onde se envia a imagem. */
   readonly abrirPersonagem = output<void>();
 
   protected readonly fmt = formatarBonus;

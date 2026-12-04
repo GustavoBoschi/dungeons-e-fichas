@@ -574,15 +574,23 @@ export class NuvemService {
     valor: number | null,
     tipo: 'ficha' | 'inimigo',
   ): Promise<void> {
-    return this.gravar(({ fs, db, auth }) =>
-      fs.setDoc(fs.doc(db, 'mesas', mesaId, 'iniciativa', id), {
-        nome: nome.slice(0, 120),
+    return this.gravar(async ({ fs, db, auth }) => {
+      // A linha de um personagem leva o nome exato do documento da ficha (as regras conferem), não o que a tela mostra
+      // ("Sem nome", um nome ainda não gravado).
+      let nomeGravado = nome;
+      if (tipo === 'ficha') {
+        const ficha = await fs.getDoc(fs.doc(db, 'fichas', id)).catch(() => null);
+        const doBanco = ficha?.data()?.['nome'];
+        if (typeof doBanco === 'string') nomeGravado = doBanco;
+      }
+      await fs.setDoc(fs.doc(db, 'mesas', mesaId, 'iniciativa', id), {
+        nome: nomeGravado.slice(0, 120),
         valor,
         tipo,
         uid: auth.currentUser?.uid ?? '',
         quando: Date.now(),
-      }),
-    );
+      });
+    });
   }
 
   apagarIniciativa(mesaId: string, ids: readonly string[]): Promise<void> {

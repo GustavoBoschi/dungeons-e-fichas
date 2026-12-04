@@ -22,4 +22,8 @@ describe('cartão do 5e.tools nos catálogos', () => {
     expect(linkDo5eTools(' Kobold ')).toBe('https://5e.tools/search.html?q=Kobold');
     expect(linkDo5eTools('Booming Blade')).toBe('https://5e.tools/search.html?q=Booming%20Blade');
   });
+
+  it('o link direto pede a página do primeiro resultado', () => {
+    expect(linkDo5eTools('Kobold', true)).toBe('https://5e.tools/search.html?q=Kobold&lucky');
+  });
 });

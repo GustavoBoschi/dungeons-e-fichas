@@ -88,24 +88,33 @@
         <div class="secao-topo"><h3>Aliados e organizações</h3></div>
         <div class="aliados">
           <div class="simbolo">
-            <div class="emblema-grande">
+            <!-- O símbolo: clicar no emblema envia a imagem (recortada como o retrato). -->
+            <label class="emblema-grande emblema-envio" title="Enviar a imagem do símbolo">
               @if (d.simboloImagem) {
                 <img [src]="d.simboloImagem" alt="Símbolo" />
               } @else {
-                <span>Símbolo</span>
+                <span>+ Símbolo</span>
               }
-            </div>
+              <input
+                type="file"
+                class="sr"
+                accept="image/jpeg,image/png,image/webp,image/gif"
+                (change)="escolherArquivo($any($event.target), 'simbolo')"
+              />
+            </label>
+            @if (d.simboloImagem) {
+              <button type="button" class="botao-texto" (click)="tirarImagem('simbolo')">
+                Tirar a imagem
+              </button>
+            }
+            @if (avisoDoSimbolo()) {
+              <p class="retrato-aviso" role="alert">{{ avisoDoSimbolo() }}</p>
+            }
             <input
               class="entrada"
               [(ngModel)]="d.simboloNome"
               placeholder="Nome"
               aria-label="Nome do símbolo"
-            />
-            <input
-              class="entrada"
-              [(ngModel)]="d.simboloImagem"
-              placeholder="Link da imagem"
-              aria-label="Link da imagem do símbolo"
             />
           </div>
           <textarea

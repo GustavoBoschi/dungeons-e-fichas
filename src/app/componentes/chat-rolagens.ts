@@ -1,10 +1,10 @@
 import { Component, computed, effect, ElementRef, input, signal, viewChild } from '@angular/core';
-import { agruparRolagens, ehCritico } from '../regras/agrupar-rolagens';
+import { agruparRolagens } from '../regras/agrupar-rolagens';
 import { inicialDoNome } from '../regras/retrato';
 import { Rolagem } from '../servicos/rolagens.service';
 import { ItemRolagem } from './item-rolagem';
 
-type Filtro = 'tudo' | 'minhas' | 'criticos';
+type Filtro = 'tudo' | 'minhas';
 
 /**
  * O chat de rolagens, como uma conversa: as rolagens seguidas de cada personagem ficam debaixo do nome dele, com um
@@ -16,7 +16,7 @@ type Filtro = 'tudo' | 'minhas' | 'criticos';
   imports: [ItemRolagem],
   host: { class: 'chat-rolagens' },
   template: `
-    @if (rolagens().length && (temOutros() || comCriticos())) {
+    @if (rolagens().length && temOutros()) {
       <div class="chat-filtros" role="group" aria-label="Mostrar no chat">
         <button
           type="button"
@@ -25,25 +25,13 @@ type Filtro = 'tudo' | 'minhas' | 'criticos';
         >
           Tudo
         </button>
-        @if (temOutros()) {
-          <button
-            type="button"
-            [attr.aria-pressed]="filtro() === 'minhas'"
-            (click)="filtro.set('minhas')"
-          >
-            Minhas
-          </button>
-        }
-        @if (comCriticos()) {
-          <button
-            type="button"
-            [attr.aria-pressed]="filtro() === 'criticos'"
-            (click)="filtro.set('criticos')"
-            title="Só os 20 e os 1 naturais"
-          >
-            Críticos
-          </button>
-        }
+        <button
+          type="button"
+          [attr.aria-pressed]="filtro() === 'minhas'"
+          (click)="filtro.set('minhas')"
+        >
+          Minhas
+        </button>
       </div>
     }
     <ol class="rolagens-lista chat-lista" #lista>
@@ -82,8 +70,6 @@ export class ChatRolagens {
   readonly rolagens = input.required<readonly Rolagem[]>();
   /** A ficha de quem está vendo: o filtro "Minhas" e o lado do balão. */
   readonly minhaFicha = input('');
-  /** O filtro Críticos (só o mestre o tem, na mesa). */
-  readonly comCriticos = input(false);
 
   protected readonly filtro = signal<Filtro>('tudo');
   private readonly lista = viewChild<ElementRef<HTMLElement>>('lista');
@@ -99,8 +85,6 @@ export class ChatRolagens {
     switch (this.filtro()) {
       case 'minhas':
         return this.temOutros() ? todas.filter((r) => r.fichaId === this.minhaFicha()) : todas;
-      case 'criticos':
-        return todas.filter(ehCritico);
       default:
         return todas;
     }

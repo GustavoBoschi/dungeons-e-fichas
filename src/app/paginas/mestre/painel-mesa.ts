@@ -52,10 +52,6 @@ import { Cancelar, MesaRemota, NuvemService } from '../../servicos/nuvem.service
                 <div>
                   <span class="papel mestre">mestre</span>
                   <h1>{{ m.nome || 'Mesa sem nome' }}</h1>
-                  <p class="lista-sub">
-                    Prepare os inimigos aqui (só você os vê) e vá para a mesa quando a sessão
-                    começar.
-                  </p>
                 </div>
                 <div class="painel-acoes">
                   <button type="button" class="botao" (click)="convidar(m.id)">
@@ -122,7 +118,6 @@ import { Cancelar, MesaRemota, NuvemService } from '../../servicos/nuvem.service
             <section>
               <div class="inicio-sec">
                 <h2>Inimigos</h2>
-                <small class="lista-sub">só você vê</small>
               </div>
               <ul class="painel-cartoes">
                 <li class="painel-novo">

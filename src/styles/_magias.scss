@@ -1168,6 +1168,15 @@
   }
 }
 
+.carta-5etools-lista {
+  align-self: center;
+  font-size: 12px;
+  color: var(--tinta-suave);
+  &:hover {
+    color: var(--tinta);
+  }
+}
+
 .catalogo-vazio {
   grid-column: 1 / -1;
   padding: 30px 8px;

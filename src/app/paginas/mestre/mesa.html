@@ -28,41 +28,91 @@
             (change)="renomear($any($event.target).value)"
             (keydown.enter)="$any($event.target).blur()"
           />
+          <!-- Os botões do topo são só símbolos; o nome de cada um vem no title e no aria-label. -->
           <div class="mesa-vistas" role="group" aria-label="Jeito de ver a mesa">
             <button
               type="button"
               [attr.aria-pressed]="vista() === 'palco'"
               (click)="mudarVista('palco')"
+              title="Palco: as câmeras e o grupo lado a lado"
+              aria-label="Palco"
             >
-              Palco
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="4" width="8" height="7" rx="1" />
+                <rect x="13" y="4" width="8" height="7" rx="1" />
+                <rect x="3" y="13" width="8" height="7" rx="1" />
+                <rect x="13" y="13" width="8" height="7" rx="1" />
+              </svg>
             </button>
             <button
               type="button"
               [attr.aria-pressed]="vista() === 'escudo'"
               (click)="mudarVista('escudo')"
+              title="Escudo: a vida do grupo bem à vista"
+              aria-label="Escudo"
             >
-              Escudo
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z" />
+              </svg>
             </button>
           </div>
           @if (souMestre()) {
-            <a class="botao" [routerLink]="['/mesa', m.id, 'painel']">Painel do mestre</a>
-            <button
-              type="button"
-              class="botao"
-              [attr.aria-pressed]="inimigosAbertos()"
-              (click)="inimigosAbertos.set(!inimigosAbertos())"
-              title="Os inimigos desta mesa, numa janela só sua"
-            >
-              Inimigos
-            </button>
-            <button
-              type="button"
-              class="botao principal"
-              (click)="copiarConvite(m.id)"
-              title="Copia o link do convite: cada jogador abre, escolhe o personagem e entra na mesa"
-            >
-              {{ conviteCopiado() ? 'Convite copiado' : 'Convidar jogadores' }}
-            </button>
+            <div class="mesa-ferramentas">
+              <a
+                class="mesa-ferramenta"
+                [routerLink]="['/mesa', m.id, 'painel']"
+                title="Painel do mestre"
+                aria-label="Painel do mestre"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M8 4h8v3H8z" />
+                  <path
+                    d="M16 5.5h2a1 1 0 011 1V20a1 1 0 01-1 1H6a1 1 0 01-1-1V6.5a1 1 0 011-1h2"
+                  />
+                  <path d="M9 12h6M9 16h4" />
+                </svg>
+              </a>
+              <button
+                type="button"
+                class="mesa-ferramenta"
+                [attr.aria-pressed]="inimigosAbertos()"
+                (click)="inimigosAbertos.set(!inimigosAbertos())"
+                title="Inimigos"
+                aria-label="Inimigos"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M12 3c-4.4 0-8 3.1-8 7.5 0 2.4 1.1 4 3 5V19h10v-3.5c1.9-1 3-2.6 3-5C20 6.1 16.4 3 12 3z"
+                  />
+                  <circle cx="9" cy="11" r="1.6" />
+                  <circle cx="15" cy="11" r="1.6" />
+                  <path d="M10 19v2M14 19v2" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                class="mesa-ferramenta principal"
+                (click)="copiarConvite(m.id)"
+                [title]="
+                  conviteCopiado()
+                    ? 'Convite copiado'
+                    : 'Convidar jogadores (copia o link do convite)'
+                "
+                [attr.aria-label]="conviteCopiado() ? 'Convite copiado' : 'Convidar jogadores'"
+              >
+                @if (conviteCopiado()) {
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M5 12.5l4.5 4.5L19 7.5" />
+                  </svg>
+                } @else {
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="10" cy="8" r="3.5" />
+                    <path d="M3.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5" />
+                    <path d="M19 8v6M16 11h6" />
+                  </svg>
+                }
+              </button>
+            </div>
           }
           @if (nuvem.erro()) {
             <p class="lista-erro" role="alert">{{ nuvem.erro() }}</p>
@@ -395,8 +445,8 @@
         @if (m.fichas.length === 0) {
           <p class="registro-vazio">
             @if (souMestre()) {
-              Nenhuma ficha na mesa ainda. Use "Convidar jogadores" e mande o link: cada jogador
-              escolhe o personagem e entra.
+              Nenhuma ficha na mesa ainda. Use o botão de convidar no alto e mande o link: cada
+              jogador escolhe o personagem e entra.
             } @else {
               Nenhuma ficha na mesa ainda.
             }
@@ -441,19 +491,27 @@
           </button>
         </header>
         @if (m.fichas.length > 1) {
-          <div class="mesa-filtro">
-            <select
-              [value]="filtro()"
-              (change)="filtro.set($any($event.target).value)"
-              aria-label="Mostrar mensagens de"
-            >
-              <option value="">Todos os personagens</option>
-              @for (fid of m.fichas; track fid) {
-                @if (fichas()[fid]; as p) {
-                  <option [value]="fid">{{ p.nome || 'Sem nome' }}</option>
-                }
+          <!-- De quem ver as mensagens: todos ou um personagem (clicar de novo volta a todos). -->
+          <div class="mesa-filtro" role="group" aria-label="Mostrar mensagens de">
+            <button type="button" [attr.aria-pressed]="!filtro()" (click)="filtro.set('')">
+              Todos
+            </button>
+            @for (fid of m.fichas; track fid) {
+              @if (fichas()[fid]; as p) {
+                <button
+                  type="button"
+                  [attr.data-cor]="corNoChat(fid) || null"
+                  [attr.aria-pressed]="filtro() === fid"
+                  (click)="filtro.set(filtro() === fid ? '' : fid)"
+                  [title]="'Só as mensagens de ' + (p.nome || 'Sem nome')"
+                >
+                  <span class="mesa-filtro-avatar" aria-hidden="true">{{
+                    inicial(p.nome || '?')
+                  }}</span>
+                  {{ p.nome || 'Sem nome' }}
+                </button>
               }
-            </select>
+            }
           </div>
         }
         <app-iniciativa
@@ -463,11 +521,7 @@
           [editaveis]="editaveis()"
           [inimigos]="inimigos()"
         />
-        <app-chat-rolagens
-          [rolagens]="mensagens()"
-          [minhaFicha]="minhaFicha()?.id ?? ''"
-          [comCriticos]="souMestre()"
-        >
+        <app-chat-rolagens [rolagens]="mensagens()" [minhaFicha]="minhaFicha()?.id ?? ''">
           As rolagens, magias, descansos e danos dos personagens da mesa aparecem aqui, ao vivo.
         </app-chat-rolagens>
       </aside>

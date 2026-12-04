@@ -51,7 +51,11 @@ export class JanelaMovel {
     }
     const inicio = this.medir();
     this.acompanhar(evento, (dx, dy) =>
-      prenderNaTela({ ...inicio, x: inicio.x + dx, y: inicio.y + dy }, this.tela(), this.minimo),
+      this.naArea((c, tela) => prenderNaTela(c, tela, this.minimo), {
+        ...inicio,
+        x: inicio.x + dx,
+        y: inicio.y + dy,
+      }),
     );
   }
 
@@ -63,7 +67,8 @@ export class JanelaMovel {
     const inicio = this.medir();
     this.acompanhar(
       evento,
-      (dx, dy) => redimensionar(inicio, borda, dx, dy, this.tela(), this.minimo),
+      (dx, dy) =>
+        this.naArea((c, tela) => redimensionar(c, borda, dx, dy, tela, this.minimo), inicio),
       true,
     );
   }
@@ -72,7 +77,7 @@ export class JanelaMovel {
   manterNaTela(): void {
     const atual = this.caixa();
     if (!atual || this.mexendo()) return;
-    const nova = prenderNaTela(atual, this.tela(), this.minimo);
+    const nova = this.naArea((c, tela) => prenderNaTela(c, tela, this.minimo), atual);
     if (JSON.stringify(nova) !== JSON.stringify(atual)) this.caixa.set(nova);
   }
 
@@ -87,8 +92,15 @@ export class JanelaMovel {
     return { x: r.left, y: r.top, largura: r.width, altura: r.height };
   }
 
-  private tela(): Tamanho {
-    return { largura: window.innerWidth, altura: window.innerHeight };
+  /**
+   * Faz a conta na área à direita da lateral (`--lateral`, a largura dela na casca): a janela nunca fica por cima
+   * da barra lateral. As regras de `janela.ts` contam a partir do canto da área; aqui se desloca para lá e de volta.
+   */
+  private naArea(calcular: (c: Caixa, tela: Tamanho) => Caixa, c: Caixa): Caixa {
+    const esquerda = parseFloat(getComputedStyle(this.host).getPropertyValue('--lateral')) || 0;
+    const tela = { largura: window.innerWidth - esquerda, altura: window.innerHeight };
+    const r = calcular({ ...c, x: c.x - esquerda }, tela);
+    return { ...r, x: r.x + esquerda };
   }
 
   private acompanhar(

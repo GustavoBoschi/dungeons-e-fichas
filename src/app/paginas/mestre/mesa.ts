@@ -149,6 +149,13 @@ export class MesaPagina {
   protected readonly cdDeMagia = cdDeMagia;
   protected readonly inicial = inicialDoNome;
 
+  /** A cor que o personagem usa no chat (a da rolagem mais recente dele), para o botão do filtro. */
+  protected corNoChat(fichaId: string): string {
+    const lista = this.rolagens()[fichaId] ?? [];
+    for (let i = lista.length - 1; i >= 0; i--) if (lista[i].cor) return lista[i].cor!;
+    return '';
+  }
+
   /** O mestre na chamada: pela conta dona da mesa (ou, nesta tela do mestre, ele mesmo). */
   protected readonly cameraDoMestre = computed(() => {
     const dono = this.mesa()?.dono;
