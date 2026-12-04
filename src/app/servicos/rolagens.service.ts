@@ -24,8 +24,6 @@ export interface Rolagem {
   texto?: string;
   /** Ficha onde a rolagem aconteceu. */
   fichaId?: string;
-  /** Feita pelo mestre, na ficha aberta pela mesa. */
-  mestre?: boolean;
   /** Cor de quem rolou (escolhida no painel), para achar cada um no chat. */
   cor?: string;
   /** Mensagem de texto escrita no chat (o texto vai em `texto`, sem rótulo). */
@@ -69,7 +67,7 @@ export class RolagensService {
   private pararMesa: Cancelar | undefined;
   private mesaAcompanhada: string | null = null;
   private readonly limpoAte = signal(0);
-  private ficha: { id: string; mestre: boolean } | null = null;
+  private ficha: { id: string } | null = null;
   /** Arma (chave) cujo último acerto foi 20 natural, e quando. */
   private readonly criticos = new Map<string, number>();
 
@@ -102,10 +100,10 @@ export class RolagensService {
   /** Vale para a próxima rolagem de d20 e volta a normal depois dela. */
   readonly modo = signal<ModoD20>('normal');
 
-  /** A ficha aberta: as rolagens passam a ser dela. `mestre` marca as feitas pelo mestre. */
-  abrirFicha(id: string, mestre: boolean): void {
+  /** A ficha aberta: as rolagens passam a ser dela. */
+  abrirFicha(id: string): void {
     this.fecharFicha();
-    this.ficha = { id, mestre };
+    this.ficha = { id };
     if (!this.nuvem.ativa) return;
     this.limpoAte.set(lerLocal<Record<string, number>>(CHAVE_LIMPEZA)?.[id] ?? 0);
     this.naNuvem.set(true);
@@ -180,7 +178,6 @@ export class RolagensService {
     if (this.cor()) rolagem.cor = this.cor();
     if (this.ficha) {
       rolagem.fichaId = this.ficha.id;
-      if (this.ficha.mestre) rolagem.mestre = true;
     }
     if (this.nuvem.ativa && this.ficha) {
       // Volta pelo observador na hora (o Firestore avisa antes mesmo de o servidor confirmar).

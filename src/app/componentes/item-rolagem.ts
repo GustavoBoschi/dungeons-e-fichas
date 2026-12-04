@@ -26,9 +26,6 @@ import { IconeDado, iconeDoDado, TipoIconeDado } from './icone-dado';
       <div class="rolagem-corpo">
         <div class="rolagem-titulo">
           <span class="rolagem-rotulo">{{ rolagem.rotulo }}</span>
-          @if (rolagem.mestre) {
-            <span class="etiqueta-rolagem">pelo mestre</span>
-          }
           @if (rolagem.d20 && rolagem.d20.modo !== 'normal') {
             <span class="etiqueta-rolagem" [attr.data-modo]="rolagem.d20.modo">
               com {{ rolagem.d20.modo }}

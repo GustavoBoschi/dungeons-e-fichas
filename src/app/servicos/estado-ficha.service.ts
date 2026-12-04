@@ -78,7 +78,7 @@ export class EstadoFicha {
     return this.personagem()?.nome || 'Sem nome';
   }
 
-  /** `peloMestre`: aberta pela mesa; as rolagens saem marcadas como do mestre. */
+  /** `peloMestre`: aberta pela mesa (não conta como a última ficha da pessoa). */
   carregar(id: string, peloMestre = false): void {
     this.salvarAgora();
     this.pararDeOuvir?.();
@@ -92,7 +92,7 @@ export class EstadoFicha {
     this.mesaDaFicha.set(null);
     this.gravada = local ? assinatura(local) : '';
     this.situacao.set(local ? 'pronta' : this.nuvem.ativa ? 'carregando' : 'ausente');
-    this.rolagens.abrirFicha(id, peloMestre);
+    this.rolagens.abrirFicha(id);
 
     if (this.nuvem.ativa) {
       this.pararDeOuvir = this.fichas.observar(id, (remota) => this.receber(id, remota));

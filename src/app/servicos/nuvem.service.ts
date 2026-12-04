@@ -301,28 +301,58 @@ export class NuvemService {
   }
 
   /** As últimas `limite` rolagens da ficha, da mais antiga para a mais nova. */
+  /**
+   * O histórico de rolagens de uma ficha. Quem rolou é a própria ficha: o nome mostrado vem do `nome` do documento da
+   * ficha (que só o dono muda), não do texto da rolagem, que o navegador de quem a gravou poderia preencher com o nome
+   * de outro personagem. Por isso a lista só sai depois de chegarem as duas coisas.
+   */
   observarRolagens(fichaId: string, aoMudar: (lista: Rolagem[]) => void, limite = 100): Cancelar {
-    return this.ouvir(({ fs, db }) =>
-      fs.onSnapshot(
+    return this.ouvir(({ fs, db }) => {
+      let nome: string | null = null;
+      let lista: Rolagem[] | null = null;
+      const entregar = () => {
+        if (nome === null || lista === null) return;
+        const quem = nome || 'Sem nome';
+        aoMudar(lista.map((r) => ({ ...r, personagem: quem })));
+      };
+      const pararFicha = fs.onSnapshot(
+        fs.doc(db, 'fichas', fichaId),
+        (snap) => {
+          const dados = snap.data();
+          nome = typeof dados?.['nome'] === 'string' ? dados['nome'] : '';
+          entregar();
+        },
+        (e) => this.falhou(e),
+      );
+      const pararRolagens = fs.onSnapshot(
         fs.query(
           fs.collection(db, 'fichas', fichaId, 'rolagens'),
           fs.orderBy('quando'),
           fs.limitToLast(limite),
         ),
         (snap) => {
-          const lista: Rolagem[] = [];
+          const nova: Rolagem[] = [];
           for (const d of snap.docs) {
             try {
-              lista.push({ ...(JSON.parse(d.data()['json']) as Rolagem), fichaId });
+              // Só o que a rolagem pode dizer de si: o resultado e o rótulo. Ficha e nome vêm de fora.
+              const { mestre: _, ...rolagem } = JSON.parse(d.data()['json']) as Rolagem & {
+                mestre?: unknown;
+              };
+              nova.push({ ...rolagem, fichaId });
             } catch {
               // Uma rolagem estragada não derruba as outras.
             }
           }
-          aoMudar(lista);
+          lista = nova;
+          entregar();
         },
         (e) => this.falhou(e),
-      ),
-    );
+      );
+      return () => {
+        pararFicha();
+        pararRolagens();
+      };
+    });
   }
 
   // Mesas ---------------------------------------------------------------------------
