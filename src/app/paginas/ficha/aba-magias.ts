@@ -276,9 +276,9 @@ export class AbaMagias {
     return this.m.conhecidas.map((mg) => mg.catalogo).filter(Boolean);
   }
 
-  protected criarEmBranco(nivel: number | null): void {
+  protected criarEmBranco(nivel: number | null, nome = ''): void {
     this.adicionando.set(null);
-    this.nova(nivel ?? 1);
+    this.nova(nivel ?? 1, nome);
   }
 
   protected escolherDoLivro(escolhida: MagiaDoLivro): void {
@@ -290,8 +290,9 @@ export class AbaMagias {
     this.estado.salvarDepois();
   }
 
-  protected nova(nivel = 1): void {
+  protected nova(nivel = 1, nome = ''): void {
     const mg = magiaVazia(nivel);
+    mg.nome = nome;
     this.m.conhecidas.push(mg);
     this.selecionada.set(mg.id);
     this.abrir(mg, true);

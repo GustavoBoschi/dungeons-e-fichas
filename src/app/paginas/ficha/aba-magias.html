@@ -494,6 +494,7 @@
     [nivel]="a.nivel"
     [conhecidas]="doCatalogo()"
     (criar)="criarEmBranco($event)"
+    (criarComNome)="criarEmBranco(a.nivel, $event)"
     (escolher)="escolherDoLivro($event)"
     (fechar)="adicionando.set(null)"
   />

@@ -1,4 +1,6 @@
 import { Component, computed, input, OnInit, output, signal } from '@angular/core';
+import { Cartao5eTools } from '../../componentes/cartao-5etools';
+import { mostrarCartaoDo5eTools } from '../../regras/cinco-e-tools';
 import { corEscolhida } from '../../componentes/icones-habilidades';
 import { iconeDoItem } from '../../componentes/icones-itens';
 import { ICONE_DE_PENA, ICONE_DE_RITUAL } from '../../componentes/icones-magias';
@@ -14,7 +16,7 @@ import { CATEGORIAS_DE_ITEM, formatarPeso } from '../../regras/inventario';
  */
 @Component({
   selector: 'app-escolher-item',
-  imports: [Modal],
+  imports: [Modal, Cartao5eTools],
   template: `
     <app-modal
       [titulo]="modo() === 'livro' ? 'Equipamento do livro' : 'Adicionar item'"
@@ -103,7 +105,17 @@ import { CATEGORIAS_DE_ITEM, formatarPeso } from '../../regras/inventario';
                     </span>
                   </button>
                 } @empty {
-                  <p class="catalogo-vazio">Nenhum item com esses filtros.</p>
+                  @if (!mostrar5eTools()) {
+                    <p class="catalogo-vazio">Nenhum item com esses filtros.</p>
+                  }
+                }
+                <!-- O que não está no livro livre: a busca no 5e.tools e criar com o nome já escrito. -->
+                @if (mostrar5eTools()) {
+                  <app-cartao-5etools
+                    [termo]="texto()"
+                    artigo="o item"
+                    (criar)="criarComNome.emit($event)"
+                  />
                 }
               </div>
 
@@ -184,6 +196,8 @@ export class EscolherItem implements OnInit {
   readonly naFicha = input<readonly string[]>([]);
 
   readonly criar = output<void>();
+  /** "Criar na minha ficha" do cartão do 5e.tools: uma entrada em branco já com o nome buscado. */
+  readonly criarComNome = output<string>();
   readonly escolher = output<ItemDoLivro>();
   readonly fechar = output<void>();
 
@@ -199,6 +213,13 @@ export class EscolherItem implements OnInit {
   protected readonly categoria = signal<CategoriaDeItem | ''>('');
   protected readonly previa = signal<ItemDoLivro | null>(null);
 
+  /** A busca não achou o nome exato no livro: o cartão do 5e.tools aparece no fim da lista. */
+  protected readonly mostrar5eTools = computed(() =>
+    mostrarCartaoDo5eTools(
+      this.texto(),
+      this.resultados().flatMap((r) => [r.nome, r.nomeIngles]),
+    ),
+  );
   protected readonly resultados = computed(() =>
     filtrarItens(this.catalogo() ?? [], { texto: this.texto(), categoria: this.categoria() }),
   );

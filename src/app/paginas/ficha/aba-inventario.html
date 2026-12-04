@@ -128,6 +128,7 @@
   <app-escolher-item
     [naFicha]="nomesNaFicha()"
     (criar)="criarEmBranco()"
+    (criarComNome)="criarEmBranco($event)"
     (escolher)="escolherDoLivro($event)"
     (fechar)="adicionando.set(false)"
   />
@@ -222,8 +223,50 @@
         ></textarea>
       </label>
     </div>
+    @if (entregando()) {
+      <!-- Entregar a outra ficha da mesa: o item sai daqui e chega lá quando a pessoa abrir a ficha dela. -->
+      <div class="entrega" role="group" aria-label="Entregar o item">
+        <label class="campo">
+          <span>Entregar para</span>
+          <select
+            [value]="entregarPara()"
+            (change)="entregarPara.set($any($event.target).value)"
+            aria-label="Ficha que recebe o item"
+          >
+            @for (d of entregas.destinos(); track d.id) {
+              <option [value]="d.id">{{ d.nome }}</option>
+            }
+          </select>
+        </label>
+        @if ((i.quantidade || 1) > 1) {
+          <label class="campo">
+            <span>Quantos (de {{ i.quantidade }})</span>
+            <input
+              type="number"
+              min="1"
+              [max]="i.quantidade"
+              [value]="entregarQuantos()"
+              (input)="entregarQuantos.set($any($event.target).valueAsNumber || 1)"
+            />
+          </label>
+        }
+        @if (erroDaEntrega()) {
+          <p class="lista-erro" role="alert">{{ erroDaEntrega() }}</p>
+        }
+      </div>
+    }
     <div modal-rodape class="rodape-acoes">
-      @if (confirmandoExclusao()) {
+      @if (entregando()) {
+        <button type="button" class="botao" (click)="entregando.set(false)">Cancelar</button>
+        <button
+          type="button"
+          class="botao principal"
+          [disabled]="!entregarPara() || enviandoEntrega()"
+          (click)="entregar(i)"
+        >
+          {{ enviandoEntrega() ? 'Entregando…' : 'Entregar' }}
+        </button>
+      } @else if (confirmandoExclusao()) {
         <span class="aviso-excluir">Excluir este item?</span>
         <button type="button" class="botao perigo" (click)="excluir()">Excluir</button>
         <button type="button" class="botao" (click)="confirmandoExclusao.set(false)">
@@ -233,6 +276,9 @@
         <button type="button" class="botao perigo" (click)="confirmandoExclusao.set(true)">
           Excluir
         </button>
+        @if (entregas.destinos().length && i.nome.trim()) {
+          <button type="button" class="botao" (click)="comecarEntrega(i)">Entregar para…</button>
+        }
         <button type="button" class="botao principal" (click)="fechar()">Concluir</button>
       }
     </div>

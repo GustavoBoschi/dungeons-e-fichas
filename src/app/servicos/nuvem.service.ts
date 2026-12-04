@@ -93,6 +93,8 @@ const CONFIGURACAO: FirebaseOptions | null = EMULADOR
  * - `fichas/{id}`: `{ json, nome, sessao, atualizadoEm }` (a ficha vai como texto JSON: o Firestore não guarda
  *   `undefined` nem listas dentro de listas, e assim o formato da ficha pode mudar sem mexer aqui);
  * - `fichas/{id}/rolagens/{id}`: `{ json, quando }`;
+ * - `fichas/{id}/entregas/{id}`: `{ item, de, deNome, uid, quando }`, itens que outra ficha da mesma mesa entregou
+ *   (só o dono da ficha que recebe lê; ao abrir a ficha, o item entra no inventário e a entrega é apagada);
  * - `mesas/{id}`: `{ nome, fichas: [ids], criadaEm }`;
  * - `mesas/{id}/camera/{participante}`: `{ nome, camera, vivo }` (quem está na chamada);
  * - `mesas/{id}/sinais/{auto}`: `{ de, para, tipo, dados, quando }` (apagados ao serem lidos).
@@ -290,6 +292,58 @@ export class NuvemService {
   }
 
   // Rolagens ------------------------------------------------------------------------
+
+  /**
+   * Deixa um item na ficha de outra pessoa da mesma mesa. Diferente das outras gravações, uma recusa volta como
+   * erro: quem entrega só tira o item do próprio inventário depois que a entrega foi aceita pelo banco.
+   */
+  async gravarEntrega(para: string, de: string, deNome: string, item: unknown): Promise<void> {
+    if (!this.ativa) throw new Error('A entrega precisa do banco online.');
+    const { fs, db, auth } = await this.conectar();
+    await fs.setDoc(fs.doc(db, 'fichas', para, 'entregas', crypto.randomUUID()), {
+      item: JSON.stringify(item),
+      de,
+      deNome,
+      uid: auth.currentUser?.uid ?? '',
+      quando: Date.now(),
+    });
+  }
+
+  /** Os ids das entregas que esperam na ficha (só o dono dela consegue ouvir). */
+  observarEntregas(fichaId: string, aoMudar: (ids: string[]) => void): Cancelar {
+    return this.ouvir(({ fs, db }) =>
+      fs.onSnapshot(
+        fs.collection(db, 'fichas', fichaId, 'entregas'),
+        (snap) => aoMudar(snap.docs.map((d) => d.id)),
+        (e) => this.falhou(e),
+      ),
+    );
+  }
+
+  /**
+   * Recebe uma entrega: lê e apaga na mesma transação, então só um aparelho fica com o item (a ficha pode estar
+   * aberta em dois). Já recebida por outro aparelho, null.
+   */
+  async receberEntrega(
+    fichaId: string,
+    id: string,
+  ): Promise<{ item: unknown; deNome: string } | null> {
+    const { fs, db } = await this.conectar();
+    const ref = fs.doc(db, 'fichas', fichaId, 'entregas', id);
+    return fs.runTransaction(db, async (t) => {
+      const snap = await t.get(ref);
+      if (!snap.exists()) return null;
+      t.delete(ref);
+      const dados = snap.data();
+      let item: unknown = null;
+      try {
+        item = JSON.parse(String(dados['item']));
+      } catch {
+        // Uma entrega estragada some sem virar item.
+      }
+      return { item, deNome: typeof dados['deNome'] === 'string' ? dados['deNome'] : '' };
+    });
+  }
 
   gravarRolagem(fichaId: string, r: Rolagem): Promise<void> {
     return this.gravar(({ fs, db }) =>

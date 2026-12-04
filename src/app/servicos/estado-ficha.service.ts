@@ -49,6 +49,8 @@ export class EstadoFicha {
   readonly mudouFora = signal(0);
   /** O id da ficha aberta. */
   private readonly idAberto = signal('');
+  /** A ficha aberta (o id), só para ler. */
+  readonly fichaAberta = this.idAberto.asReadonly();
   /**
    * A ficha é de outra pessoa (não está entre as fichas da conta): só dá para ver. Nada é gravado, os campos não
    * mudam e ninguém rola nela. As regras do banco garantem o mesmo do lado do servidor.

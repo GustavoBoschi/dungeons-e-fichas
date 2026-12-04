@@ -19,6 +19,7 @@ import { gravarLocal, lerLocal } from '../../servicos/armazenamento';
 import { ChamadaService } from '../../servicos/chamada.service';
 import { ContaService } from '../../servicos/conta.service';
 import { EstadoFicha } from '../../servicos/estado-ficha.service';
+import { EntregasService } from '../../servicos/entregas.service';
 import { RolagensService } from '../../servicos/rolagens.service';
 import { AbaCombate } from './aba-combate';
 import { AbaInventario } from './aba-inventario';
@@ -90,7 +91,7 @@ function outraAba(aba: Aba): Aba {
     Cameras,
     IconeDado,
   ],
-  providers: [EstadoFicha],
+  providers: [EstadoFicha, EntregasService],
   templateUrl: './ficha.html',
 })
 export class FichaPagina {
@@ -100,6 +101,7 @@ export class FichaPagina {
   readonly mesa = input<string>();
 
   protected readonly estado = inject(EstadoFicha);
+  protected readonly entregas = inject(EntregasService);
   protected readonly rolagens = inject(RolagensService);
   protected readonly LADOS = [0, 1] as const;
   /** Aba sendo arrastada (para mostrar onde soltar). */

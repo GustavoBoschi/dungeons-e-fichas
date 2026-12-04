@@ -1533,6 +1533,132 @@ textarea {
   }
 }
 
+.retrato-envio {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  .botao {
+    cursor: pointer;
+  }
+}
+
+.retrato-aviso {
+  margin: 0;
+  color: var(--perigo);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.retrato-enviada {
+  font-family: inherit !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  text-transform: none !important;
+}
+
+// Arrastando um arquivo por cima do retrato.
+.retrato-quadro.soltando {
+  outline: 2px dashed var(--destaque);
+  outline-offset: 3px;
+}
+
+// O recorte do retrato: o quadro com a imagem (arrasta e aproxima) e, ao lado, como fica no círculo e no cartão.
+.recorte {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: flex-start;
+}
+
+.recorte-quadro {
+  position: relative;
+  width: var(--lado);
+  height: var(--lado);
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--painel);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  img {
+    position: absolute;
+    max-width: none;
+    pointer-events: none;
+  }
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+// O círculo mostra o que aparece no retrato redondo do cabeçalho.
+.recorte-circulo {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 999px rgba(0, 0, 0, 0.35);
+  outline: 2px solid rgba(255, 255, 255, 0.7);
+  outline-offset: -2px;
+  pointer-events: none;
+}
+
+.recorte-lado {
+  flex: 1;
+  min-width: 180px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.recorte-titulo {
+  font-family: var(--fonte-versalete);
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: lowercase;
+  color: var(--tinta-suave);
+}
+
+.recorte-previas {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  min-height: 100px;
+  img {
+    display: block;
+    object-fit: cover;
+    border: 2px solid var(--destaque-2);
+  }
+}
+
+.previa-circulo {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+}
+
+.previa-cartao {
+  width: 80px;
+  height: 100px;
+  border-radius: 8px;
+}
+
+.recorte-zoom {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-weight: 700;
+  font-size: 13px;
+  input {
+    width: 100%;
+    accent-color: var(--destaque);
+  }
+}
+
+.recorte-dica {
+  margin: 0;
+  color: var(--tinta-suave);
+  font-size: 13px;
+}
+
 .retrato-link {
   display: flex;
   flex-direction: column;
@@ -2571,6 +2697,48 @@ textarea {
 }
 
 // A ficha de outra pessoa: o aviso no alto; os campos ficam inertes (não recebem clique nem foco).
+// Um item que chegou de outra ficha da mesa.
+.aviso-entrega {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 12px;
+  padding: 8px 8px 8px 14px;
+  border: 1px solid color-mix(in srgb, var(--rt-verde) 45%, transparent);
+  border-radius: 10px;
+  background: var(--papel);
+  font-weight: 700;
+  > svg {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: var(--rt-verde);
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+  }
+  span {
+    flex: 1;
+  }
+}
+
+.entrega {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--linha-fina);
+  .campo {
+    flex: 1;
+    min-width: 160px;
+  }
+  .lista-erro {
+    flex-basis: 100%;
+    margin: 0;
+  }
+}
+
 .aviso-leitura {
   display: flex;
   align-items: center;

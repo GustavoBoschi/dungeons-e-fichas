@@ -3,6 +3,7 @@ import { formatarBonus } from '../regras/calculos';
 import { ResultadoD20, ResultadoExpressao } from '../regras/dados';
 import { Rolagem } from '../servicos/rolagens.service';
 import { IconeDado, iconeDoDado, TipoIconeDado } from './icone-dado';
+import { tipoDeDano } from './seletor-tipo-dano';
 
 /** Um balão do chat de rolagens (o nome de quem rolou fica no grupo, em `ChatRolagens`). */
 @Component({
@@ -71,7 +72,20 @@ import { IconeDado, iconeDoDado, TipoIconeDado } from './icone-dado';
           <span class="rolagem-texto">{{ rolagem.texto }}</span>
         }
       </div>
-      @if (rolagem.d20 ?? rolagem.expressao; as resultado) {
+      @if (!rolagem.d20 && rolagem.expressao && rolagem.tipoDano) {
+        <!-- Dano: um selo com o símbolo do tipo e o total, em vez de um dado. -->
+        @let tipo = tipoDeDano(rolagem.tipoDano);
+        <span
+          class="dano-selo"
+          [attr.aria-label]="'Dano ' + rolagem.expressao.total + ' ' + rolagem.tipoDano"
+          [title]="rolagem.tipoDano"
+        >
+          @if (tipo) {
+            <svg viewBox="0 0 512 512" aria-hidden="true"><path [attr.d]="tipo.d" /></svg>
+          }
+          <span class="dano-selo-valor">{{ rolagem.expressao.total }}</span>
+        </span>
+      } @else if (rolagem.d20 ?? rolagem.expressao; as resultado) {
         @let forma = rolagem.d20 ? 'd20' : formaDoDado(rolagem.expressao!);
         <span
           class="dado"
@@ -98,6 +112,7 @@ export class ItemRolagem {
   readonly nova = input(false);
 
   protected readonly fmt = formatarBonus;
+  protected readonly tipoDeDano = tipoDeDano;
 
   protected hora(ms: number): string {
     return new Date(ms).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });

@@ -32,6 +32,21 @@ Magias, Inventário, Personagem). A lateral do site fica recolhida na ficha, só
 - **Abas lado a lado:** arraste uma aba para a direita para ver duas ao mesmo tempo, como Combate e Magias.
 - **Aba Personagem** como dossiê: retrato, dados físicos, traços, ideais, ligações, defeitos, aparência e história.
 
+### Retrato e itens entre jogadores
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/prints/recorte.png" alt="O recorte do retrato: a imagem num quadro, o círculo do que aparece e as prévias"></td>
+    <td width="50%"><img src="docs/prints/entregar.png" alt="Entregando duas poções de cura para o Thorin Brasa"></td>
+  </tr>
+</table>
+
+- **Retrato enviado do computador:** escolha, arraste ou cole (Ctrl+V) uma imagem de até 10 MB, ajuste o recorte (arrastar e
+  aproximar, com as prévias do círculo e do cartão) e pronto. O site reduz para 512×512 e guarda junto com a ficha, então o
+  retrato aparece em todo lugar: no cabeçalho, nos cartões, na mesa.
+- **Entregar itens:** na mesma mesa, um item (ou parte dele, como 2 de 3 poções) vai do inventário de um personagem para o de
+  outro. Quem recebe ganha o item ao abrir a ficha, com um aviso de quem mandou.
+
 ### Magias
 
 ![A barra de magias da Elara: truques e níveis com as gemas dos espaços e a concentração em Teia](docs/prints/magias.png)
@@ -49,6 +64,11 @@ As 319 magias, os 248 recursos de classe, raça, talento e antecedente e os 238 
 uso livre) estão no site, traduzidos e com as medidas em metros. Cada um vira uma carta: dá para filtrar por nível, escola,
 classe ou origem, buscar em português ou inglês e mandar para a ficha com tudo preenchido.
 
+![Buscando "Kobold": o cartão que leva ao 5e.tools e cria a habilidade na ficha](docs/prints/cartao-5etools.png)
+
+O que não está no livro livre ganha um cartão próprio no fim da busca: **Ver no 5e.tools** abre a busca de lá numa aba nova, e
+**Criar na minha ficha** abre o editor já com o nome, para você anotar com as suas palavras.
+
 ## O chat da mesa
 
 <table>
@@ -60,8 +80,8 @@ Com a ficha numa mesa, o painel **Rolagens** é o chat da mesa inteira, igual em
 
 - Cada personagem tem a sua cor, escolhida ao ativar as rolagens. As rolagens seguidas de alguém ficam juntas, debaixo do
   nome dele, como numa conversa.
-- O total vem num dado desenhado como o dado rolado: 2d6 num d6, 1d8 num d8. O d20 se enche de dourado no 20 natural e de
-  vermelho no 1.
+- O total vem num dado sólido, na cor de quem rolou e desenhado como o dado rolado: 2d6 num d6, 1d8 num d8. O d20 fica
+  dourado no 20 natural e vermelho no 1. O dano vem num selo com o símbolo do tipo (cortante, fogo...).
 - Vantagem aparece em verde e desvantagem em vermelho, com o dado descartado riscado.
 - O campo de baixo manda **mensagens de texto** ou rola qualquer expressão, como `2d6+1d4-1`.
 - Filtros: **Tudo**, **Minhas** e **Críticos**.
@@ -111,8 +131,6 @@ Na ficha, o botão **Câmeras** abre uma janelinha por cima da folha, que se arr
 pelas bordas. Ela também se **encaixa na lateral**, em cima das rolagens, como uma chamada com o chat embaixo, e se solta de
 novo quando você quiser. O X fecha e sai da chamada.
 
-_Nos prints, as imagens das câmeras são ilustrações._
-
 ## Temas
 
 ![A ficha do Thorin Brasa no tema Claro](docs/prints/ficha-claro.png)
@@ -150,8 +168,8 @@ com o site: cada pessoa escolhe o próprio PDF uma vez, e ele fica guardado só 
     que muda numa tela aparece nas outras na hora. Se duas pessoas mexem ao mesmo tempo, as mudanças se juntam campo a
     campo. O cache do Firestore deixa a ficha abrir mesmo sem internet, e o que mudou sobe quando a conexão volta.
   - As **regras de segurança** ([`firestore.rules`](firestore.rules)) garantem que só o dono edita, rola e exclui a ficha
-    dele. Também garantem que ninguém lista as fichas ou as mesas dos outros e que, na chamada, ninguém se passa por outra
-    conta.
+    dele. Também garantem que ninguém lista as fichas ou as mesas dos outros, que na chamada ninguém se passa por outra
+    conta e que itens só passam entre fichas da mesma mesa, com o nome verdadeiro de quem entregou.
 - **Câmeras com WebRTC**, feitas do zero: cada par de pessoas tem uma conexão direta entre os navegadores. O Firestore só ajuda
   os dois lados a se acharem; o vídeo nunca passa por ele.
 - **Testes:** a lógica de regras (cálculos, dados, magias, grade das câmeras, chat) é pura e testada com Vitest.

@@ -1,7 +1,14 @@
 <div class="aba-conteudo dossie">
-  <!-- Retrato: a imagem do link (ou a inicial), o nome e os dados físicos. -->
+  <!-- Retrato: a imagem (enviada ou de um link) ou a inicial, o nome e os dados físicos. Soltar um arquivo em cima
+       do quadro ou colar uma imagem (Ctrl+V) também troca o retrato. -->
   <aside class="retrato-cartao">
-    <div class="retrato-quadro">
+    <div
+      class="retrato-quadro"
+      [class.soltando]="soltandoImagem()"
+      (dragover)="arrastarPorCima($event)"
+      (dragleave)="soltandoImagem.set(false)"
+      (drop)="soltar($event)"
+    >
       @if (d.aparenciaImagem) {
         <img [src]="d.aparenciaImagem" alt="" />
       } @else {
@@ -20,11 +27,40 @@
         </label>
       }
     </div>
+    <div class="retrato-envio">
+      <label class="botao">
+        {{ d.aparenciaImagem ? 'Trocar imagem' : 'Enviar imagem' }}
+        <input
+          type="file"
+          accept="image/jpeg,image/png,image/webp,image/gif"
+          class="sr"
+          (change)="escolherArquivo($any($event.target))"
+        />
+      </label>
+      @if (d.aparenciaImagem) {
+        <button type="button" class="botao-texto" (click)="tirarImagem()">Tirar</button>
+      }
+    </div>
+    @if (avisoDaImagem()) {
+      <p class="retrato-aviso" role="alert">{{ avisoDaImagem() }}</p>
+    }
     <label class="retrato-link">
-      <span>Link da imagem</span>
-      <input class="entrada" [(ngModel)]="d.aparenciaImagem" placeholder="https://…" />
+      <span>Ou o link de uma imagem</span>
+      @if (ehImagemEnviada(d.aparenciaImagem)) {
+        <span class="retrato-enviada">Imagem enviada do seu computador.</span>
+      } @else {
+        <input class="entrada" [(ngModel)]="d.aparenciaImagem" placeholder="https://…" />
+      }
     </label>
   </aside>
+
+  @if (recortando(); as arquivo) {
+    <app-recorte-imagem
+      [arquivo]="arquivo"
+      (salvar)="usarImagem($event)"
+      (cancelar)="recortando.set(null)"
+    />
+  }
 
   <div class="dossie-corpo">
     <!-- As quatro partes da personalidade à vista, cada uma com a sua cor. -->

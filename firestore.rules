@@ -72,6 +72,26 @@ service cloud.firestore {
           && request.resource.data.json.size() < 20000
           && request.resource.data.quando is number;
       }
+
+      // Itens entregues por outra ficha da mesma mesa. Quem entrega precisa ser dono da ficha de origem, com o
+      // nome real dela; só o dono da ficha que recebe lê e apaga (ao receber).
+      match /entregas/{entrega} {
+        allow read, delete: if idValido(ficha)
+          && get(/databases/$(database)/documents/fichas/$(ficha)).data.get('dono', null) == request.auth.uid;
+        allow create: if idValido(ficha) && idValido(entrega)
+          && request.resource.data.keys().hasOnly(['item', 'de', 'deNome', 'uid', 'quando'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.item is string
+          && request.resource.data.item.size() < 20000
+          && request.resource.data.quando is number
+          && request.resource.data.de is string
+          && idValido(request.resource.data.de)
+          && request.resource.data.de != ficha
+          && get(/databases/$(database)/documents/fichas/$(request.resource.data.de)).data.get('dono', null) == request.auth.uid
+          && request.resource.data.deNome == get(/databases/$(database)/documents/fichas/$(request.resource.data.de)).data.get('nome', '')
+          && get(/databases/$(database)/documents/fichas/$(ficha)).data.get('mesa', null) != null
+          && get(/databases/$(database)/documents/fichas/$(ficha)).data.get('mesa', null) == get(/databases/$(database)/documents/fichas/$(request.resource.data.de)).data.get('mesa', null);
+      }
     }
 
     match /mesas/{mesa} {

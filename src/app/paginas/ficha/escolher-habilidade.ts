@@ -1,4 +1,6 @@
 import { Component, computed, input, OnInit, output, signal } from '@angular/core';
+import { Cartao5eTools } from '../../componentes/cartao-5etools';
+import { mostrarCartaoDo5eTools } from '../../regras/cinco-e-tools';
 import { corEscolhida, iconeDeHabilidade } from '../../componentes/icones-habilidades';
 import { ICONE_DE_PENA, ICONE_DE_RITUAL } from '../../componentes/icones-magias';
 import { Modal } from '../../componentes/modal';
@@ -29,7 +31,7 @@ const ORIGENS: readonly { id: OrigemHabilidade | ''; nome: string }[] = [
  */
 @Component({
   selector: 'app-escolher-habilidade',
-  imports: [Modal],
+  imports: [Modal, Cartao5eTools],
   template: `
     <app-modal
       [titulo]="modo() === 'livro' ? 'Habilidades do livro' : 'Adicionar habilidade'"
@@ -145,7 +147,17 @@ const ORIGENS: readonly { id: OrigemHabilidade | ''; nome: string }[] = [
                     </span>
                   </button>
                 } @empty {
-                  <p class="catalogo-vazio">Nenhuma habilidade com esses filtros.</p>
+                  @if (!mostrar5eTools()) {
+                    <p class="catalogo-vazio">Nenhuma habilidade com esses filtros.</p>
+                  }
+                }
+                <!-- O que não está no livro livre: a busca no 5e.tools e criar com o nome já escrito. -->
+                @if (mostrar5eTools()) {
+                  <app-cartao-5etools
+                    [termo]="texto()"
+                    artigo="a habilidade"
+                    (criar)="criarComNome.emit($event)"
+                  />
                 }
               </div>
 
@@ -218,6 +230,8 @@ export class EscolherHabilidade implements OnInit {
   readonly conhecidas = input<readonly string[]>([]);
 
   readonly criar = output<void>();
+  /** "Criar na minha ficha" do cartão do 5e.tools: uma entrada em branco já com o nome buscado. */
+  readonly criarComNome = output<string>();
   readonly escolher = output<HabilidadeDoLivro>();
   readonly fechar = output<void>();
 
@@ -242,6 +256,13 @@ export class EscolherHabilidade implements OnInit {
     return g ? subgruposDe(this.catalogo() ?? [], g) : [];
   });
 
+  /** A busca não achou o nome exato no livro: o cartão do 5e.tools aparece no fim da lista. */
+  protected readonly mostrar5eTools = computed(() =>
+    mostrarCartaoDo5eTools(
+      this.texto(),
+      this.resultados().flatMap((r) => [r.nome, r.nomeIngles]),
+    ),
+  );
   protected readonly resultados = computed(() =>
     filtrarHabilidades(this.catalogo() ?? [], {
       texto: this.texto(),

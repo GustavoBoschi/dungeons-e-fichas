@@ -1,4 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
+import { Cartao5eTools } from '../../componentes/cartao-5etools';
+import { mostrarCartaoDo5eTools } from '../../regras/cinco-e-tools';
 import { Component, computed, input, OnInit, output, signal } from '@angular/core';
 import { corEscolhida } from '../../componentes/icones-habilidades';
 import { ICONE_DE_PENA, ICONE_DE_RITUAL, iconeDaEscola } from '../../componentes/icones-magias';
@@ -22,7 +24,7 @@ import { tiposNoTexto } from '../../regras/turno';
  */
 @Component({
   selector: 'app-escolher-magia',
-  imports: [Modal, NgTemplateOutlet],
+  imports: [Modal, NgTemplateOutlet, Cartao5eTools],
   template: `
     <app-modal
       [titulo]="modo() === 'livro' ? 'Magias do livro' : 'Adicionar magia'"
@@ -134,7 +136,17 @@ import { tiposNoTexto } from '../../regras/turno';
                     </span>
                   </button>
                 } @empty {
-                  <p class="catalogo-vazio">Nenhuma magia com esses filtros.</p>
+                  @if (!mostrar5eTools()) {
+                    <p class="catalogo-vazio">Nenhuma magia com esses filtros.</p>
+                  }
+                }
+                <!-- O que não está no livro livre: a busca no 5e.tools e criar com o nome já escrito. -->
+                @if (mostrar5eTools()) {
+                  <app-cartao-5etools
+                    [termo]="texto()"
+                    artigo="a magia"
+                    (criar)="criarComNome.emit($event)"
+                  />
                 }
               </div>
 
@@ -234,6 +246,8 @@ export class EscolherMagia implements OnInit {
   readonly conhecidas = input<readonly string[]>([]);
 
   readonly criar = output<number | null>();
+  /** "Criar na minha ficha" do cartão do 5e.tools: uma entrada em branco já com o nome buscado. */
+  readonly criarComNome = output<string>();
   readonly escolher = output<MagiaDoLivro>();
   readonly fechar = output<void>();
 
@@ -253,6 +267,13 @@ export class EscolherMagia implements OnInit {
   protected readonly escola = signal('');
   protected readonly previa = signal<MagiaDoLivro | null>(null);
 
+  /** A busca não achou o nome exato no livro: o cartão do 5e.tools aparece no fim da lista. */
+  protected readonly mostrar5eTools = computed(() =>
+    mostrarCartaoDo5eTools(
+      this.texto(),
+      this.resultados().flatMap((r) => [r.nome, r.nomeIngles]),
+    ),
+  );
   protected readonly resultados = computed(() =>
     filtrarMagias(this.catalogo() ?? [], {
       texto: this.texto(),

@@ -116,9 +116,9 @@ export class PainelHabilidades {
     return this.p.habilidades.map((h) => h.catalogo).filter(Boolean);
   }
 
-  protected criarEmBranco(): void {
+  protected criarEmBranco(nome = ''): void {
     this.adicionando.set(false);
-    this.nova('classe');
+    this.nova('classe', nome);
   }
 
   protected escolherDoLivro(escolhida: HabilidadeDoLivro): void {
@@ -127,8 +127,9 @@ export class PainelHabilidades {
     this.estado.salvarDepois();
   }
 
-  protected nova(origem: OrigemHabilidade): void {
+  protected nova(origem: OrigemHabilidade, nome = ''): void {
     const h = habilidadeVazia(origem);
+    h.nome = nome;
     this.p.habilidades.push(h);
     this.abrir(h, true);
   }

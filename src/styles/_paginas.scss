@@ -1057,23 +1057,39 @@
 
 .dado-valor {
   position: relative;
-  color: var(--tinta);
-  font-size: 19px;
-  font-weight: 800;
-  font-variant-numeric: lining-nums tabular-nums;
-  text-shadow:
-    0 0 3px var(--papel),
-    0 0 6px var(--papel);
-}
-
-// O total fica em cima da face da frente (o triângulo do meio), um pouco abaixo do centro da caixa.
-.dado-d20 .dado-valor {
-  margin-top: 4px;
+  color: var(--papel);
   font-size: 17px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -0.02em;
 }
 
-// Nos outros dados, o total vai no meio da face da frente: no d4, na parte larga do triângulo; no d6, no quadrado
-// da frente (o topo e o lado ficam acima e à direita).
+// No chat, todo dado é sólido na cor de quem rolou: as faces com a mesma cor e as arestas mais escuras dão o
+// volume (o d10 e o d12 trazem o brilho de cada face inline; aqui ele não vale). A face da frente é um pouco mais
+// clara, para o número ficar em cima dela.
+.rolagem .dado .dado-icone-face {
+  fill: color-mix(in srgb, currentColor 86%, black);
+  fill-opacity: 1 !important;
+  stroke: color-mix(in srgb, currentColor 62%, black);
+  stroke-width: 3;
+}
+
+.rolagem .dado .dado-icone-face:nth-child(1) {
+  fill: currentColor;
+}
+
+.rolagem .dado[data-dado='d20'] .dado-icone-face:is(:nth-child(3), :nth-child(5), :nth-child(8)) {
+  fill: color-mix(in srgb, currentColor 74%, black);
+}
+
+.rolagem .dado .dado-forma {
+  fill: currentColor;
+  stroke: color-mix(in srgb, currentColor 62%, black);
+}
+
+// O total vai no meio da face da frente. No d20, d8, d10 e d12 ela está no centro da caixa; no d4, é a parte larga
+// do triângulo (mais abaixo); no d6, o quadrado da frente (o topo e o lado ficam acima e à direita).
 .dado[data-dado='d4'] .dado-valor {
   transform: translate(-3px, 4px);
   font-size: 14px;
@@ -1083,55 +1099,49 @@
   transform: translate(-3px, 3px);
 }
 
-.dado[data-dado='d8'] .dado-valor {
-  margin-top: 8px;
+.dado:is([data-dado='d8'], [data-dado='d10'], [data-dado='d12']) .dado-valor {
   font-size: 16px;
 }
 
-.dado:is([data-dado='d6'], [data-dado='d10'], [data-dado='d12']) .dado-valor {
-  font-size: 16px;
-}
-
-// Crítico e falha: o dado inteiro se enche da cor, sólido (o número precisa ler em qualquer fundo);
-// o volume vem de tons mais escuros da mesma cor nas faces laterais.
-.critico,
-.falha {
-  .dado-d20 .dado-icone-face {
-    fill-opacity: 1;
-    fill: color-mix(in srgb, currentColor 88%, black);
-    stroke: color-mix(in srgb, currentColor 72%, black);
-  }
-  .dado-d20 .dado-icone-face:nth-child(1) {
+// O selo do dano: o símbolo do tipo (cortante, fogo...) e o total, no lugar de um dado.
+.dano-selo {
+  width: 46px;
+  height: 51px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border: 1.5px solid color-mix(in srgb, var(--perigo) 55%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--perigo) 12%, var(--papel));
+  color: var(--perigo);
+  svg {
+    width: 17px;
+    height: 17px;
     fill: currentColor;
   }
-  .dado-d20 .dado-icone-face:is(:nth-child(3), :nth-child(5), :nth-child(8)) {
-    fill: color-mix(in srgb, currentColor 74%, black);
-  }
-  .dado-valor {
-    text-shadow: none;
-  }
-  .dado-forma {
-    fill: currentColor;
-    stroke: currentColor;
-  }
 }
 
-.critico {
-  .dado {
-    color: var(--ouro);
-  }
-  .dado-valor {
-    color: #1c1a17;
-  }
+.dano-selo-valor {
+  color: var(--tinta);
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
-.falha {
-  .dado {
-    color: var(--perigo);
-  }
-  .dado-valor {
-    color: var(--sobre-destaque);
-  }
+.nova .dano-selo {
+  animation: rolar-dado 0.55s cubic-bezier(0.2, 0.8, 0.3, 1.25);
+}
+
+// Crítico e falha: o dado sólido fica dourado ou vermelho.
+.critico .dado {
+  color: var(--ouro);
+}
+
+.falha .dado {
+  color: var(--perigo);
 }
 
 // O único movimento automático do site: o dado novo gira ao chegar.

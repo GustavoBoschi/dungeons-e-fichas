@@ -1131,6 +1131,43 @@
   text-transform: lowercase;
 }
 
+// O cartão do 5e.tools no fim da lista: tracejado e sem a faixa de cor das cartas do livro (não é do livro livre).
+.carta-cat.carta-5etools {
+  --cor-item: var(--tinta-suave);
+  border-style: dashed !important;
+  background: none !important;
+  &::after {
+    display: none;
+  }
+  &:hover {
+    transform: none;
+  }
+  .selo-cat {
+    border-style: dashed;
+    background: none;
+    svg {
+      fill: none;
+      stroke: var(--tinta-suave);
+      stroke-width: 2;
+      stroke-linecap: round;
+    }
+  }
+}
+
+.carta-5etools-acoes {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  .botao {
+    justify-content: center;
+    padding: 5px 10px;
+    font-size: 13px;
+    text-decoration: none;
+  }
+}
+
 .catalogo-vazio {
   grid-column: 1 / -1;
   padding: 30px 8px;

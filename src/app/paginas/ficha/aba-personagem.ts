@@ -1,8 +1,10 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { corEscolhida } from '../../componentes/icones-habilidades';
+import { RecorteImagem } from '../../componentes/recorte-imagem';
 import { TextoRicoCaixa } from '../../componentes/texto-rico-caixa';
 import { Personagem } from '../../modelos/personagem';
+import { ehImagemEnviada, problemaDoArquivo } from '../../regras/arquivo-de-imagem';
 import { inicialDoNome, linhaDoPersonagem } from '../../regras/retrato';
 import { EstadoFicha } from '../../servicos/estado-ficha.service';
 
@@ -51,8 +53,9 @@ const FISICO = [
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-aba-personagem',
-  imports: [FormsModule, TextoRicoCaixa],
+  imports: [FormsModule, TextoRicoCaixa, RecorteImagem],
   templateUrl: './aba-personagem.html',
+  host: { '(document:paste)': 'colar($event)' },
 })
 export class AbaPersonagem {
   protected readonly estado = inject(EstadoFicha);
@@ -73,5 +76,58 @@ export class AbaPersonagem {
 
   protected subtitulo(): string {
     return linhaDoPersonagem(this.p);
+  }
+
+  /** O arquivo escolhido, esperando o recorte. */
+  protected readonly recortando = signal<Blob | null>(null);
+  protected readonly avisoDaImagem = signal('');
+  protected readonly soltandoImagem = signal(false);
+  protected readonly ehImagemEnviada = ehImagemEnviada;
+
+  protected escolherArquivo(campo: HTMLInputElement): void {
+    const arquivo = campo.files?.[0];
+    campo.value = '';
+    if (arquivo) this.receberArquivo(arquivo);
+  }
+
+  protected soltar(evento: DragEvent): void {
+    evento.preventDefault();
+    this.soltandoImagem.set(false);
+    const arquivo = evento.dataTransfer?.files?.[0];
+    if (arquivo) this.receberArquivo(arquivo);
+  }
+
+  protected arrastarPorCima(evento: DragEvent): void {
+    if (!evento.dataTransfer?.types.includes('Files')) return;
+    evento.preventDefault();
+    this.soltandoImagem.set(true);
+  }
+
+  /** Ctrl+V com uma imagem copiada (texto colado num campo segue normal). */
+  protected colar(evento: ClipboardEvent): void {
+    if (this.estado.somenteLeitura()) return;
+    const arquivo = [...(evento.clipboardData?.files ?? [])].find((f) =>
+      f.type.startsWith('image/'),
+    );
+    if (!arquivo) return;
+    evento.preventDefault();
+    this.receberArquivo(arquivo);
+  }
+
+  private receberArquivo(arquivo: File): void {
+    const problema = problemaDoArquivo(arquivo);
+    this.avisoDaImagem.set(problema ?? '');
+    if (!problema) this.recortando.set(arquivo);
+  }
+
+  protected usarImagem(dados: string): void {
+    this.d.aparenciaImagem = dados;
+    this.recortando.set(null);
+    this.estado.salvarDepois();
+  }
+
+  protected tirarImagem(): void {
+    this.d.aparenciaImagem = '';
+    this.estado.salvarDepois();
   }
 }

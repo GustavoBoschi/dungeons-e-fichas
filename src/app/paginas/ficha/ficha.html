@@ -89,6 +89,23 @@
               para ver, as mudanças são de quem é a ficha.
             </p>
           }
+          @for (a of entregas.avisos(); track a.id) {
+            <!-- Um item que outra ficha da mesa entregou (já está no inventário). -->
+            <p class="aviso-entrega" role="status">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8" />
+              </svg>
+              <span>{{ a.texto }} Está no Inventário.</span>
+              <button
+                type="button"
+                class="botao-icone"
+                (click)="entregas.dispensar(a.id)"
+                aria-label="Fechar o aviso"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+              </button>
+            </p>
+          }
           <app-cabecalho
             [attr.inert]="estado.somenteLeitura() ? '' : null"
             (abrirPersonagem)="escolherAba('personagem')"

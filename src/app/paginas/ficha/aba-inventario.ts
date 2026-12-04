@@ -22,6 +22,7 @@ import {
   totalEmOuro,
 } from '../../regras/inventario';
 import { reordenar } from '../../regras/ordem';
+import { EntregasService } from '../../servicos/entregas.service';
 import { EstadoFicha } from '../../servicos/estado-ficha.service';
 import { EscolherItem } from './escolher-item';
 
@@ -72,6 +73,13 @@ export class AbaInventario {
   protected readonly aberto = signal<Item | null>(null);
   protected readonly confirmandoExclusao = signal(false);
   protected readonly escolhendoIcone = signal(false);
+  protected readonly entregas = inject(EntregasService);
+  /** Entregar o item aberto a outra ficha da mesa: a quem e quantos. */
+  protected readonly entregando = signal(false);
+  protected readonly entregarPara = signal('');
+  protected readonly entregarQuantos = signal(1);
+  protected readonly erroDaEntrega = signal('');
+  protected readonly enviandoEntrega = signal(false);
 
   protected get p(): Personagem {
     return this.estado.personagem()!;
@@ -119,9 +127,10 @@ export class AbaInventario {
     return this.p.itens.map((i) => i.nome);
   }
 
-  protected criarEmBranco(): void {
+  protected criarEmBranco(nome = ''): void {
     this.adicionando.set(false);
     const item = itemVazio();
+    item.nome = nome;
     this.p.itens = [...this.p.itens, item];
     this.abrir(item);
   }
@@ -153,7 +162,32 @@ export class AbaInventario {
     this.estado.salvarDepois();
   }
 
+  protected comecarEntrega(item: Item): void {
+    this.entregando.set(true);
+    this.entregarPara.set(this.entregas.destinos()[0]?.id ?? '');
+    this.entregarQuantos.set(Math.max(1, item.quantidade || 1));
+    this.erroDaEntrega.set('');
+  }
+
+  /** Entrega e fecha a janela do item (que saiu deste inventário, todo ou em parte). */
+  protected async entregar(item: Item): Promise<void> {
+    const para = this.entregas.destinos().find((d) => d.id === this.entregarPara());
+    if (!para) return;
+    this.enviandoEntrega.set(true);
+    this.erroDaEntrega.set('');
+    try {
+      await this.entregas.entregar(item, this.entregarQuantos(), para);
+      this.entregando.set(false);
+      this.aberto.set(null);
+    } catch {
+      this.erroDaEntrega.set('Não deu para entregar agora. Confira a conexão e tente de novo.');
+    } finally {
+      this.enviandoEntrega.set(false);
+    }
+  }
+
   protected abrir(item: Item): void {
+    this.entregando.set(false);
     this.aberto.set(item);
     this.confirmandoExclusao.set(false);
     this.escolhendoIcone.set(false);

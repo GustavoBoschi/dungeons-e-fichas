@@ -73,6 +73,7 @@
     [gruposDaFicha]="gruposDaFicha()"
     [conhecidas]="doCatalogo()"
     (criar)="criarEmBranco()"
+    (criarComNome)="criarEmBranco($event)"
     (escolher)="escolherDoLivro($event)"
     (fechar)="adicionando.set(false)"
   />
