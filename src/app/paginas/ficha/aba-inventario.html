@@ -83,7 +83,7 @@
             @if (vestivel(i)) {
               <button
                 type="button"
-                class="inv-vestir"
+                class="inv-vestir inv-coluna-vestir"
                 [attr.aria-pressed]="i.equipado"
                 (click)="alternarVestido(i)"
                 [title]="i.equipado ? 'Guardar' : 'Vestir ou empunhar'"
@@ -91,8 +91,47 @@
                 {{ i.equipado ? 'vestido' : 'guardado' }}
               </button>
             } @else {
-              <span></span>
+              <span class="inv-coluna-vestir"></span>
             }
+            <!-- Os três pontinhos: o que dá para fazer com o item sem abrir a janela dele. -->
+            <span class="inv-menu">
+              <button
+                type="button"
+                class="botao-icone"
+                [attr.aria-expanded]="menuAberto() === i.id"
+                (click)="alternarMenu(i.id, $event)"
+                [attr.aria-label]="'Mais opções de ' + i.nome"
+                title="Mais opções"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="5" r="1.7" />
+                  <circle cx="12" cy="12" r="1.7" />
+                  <circle cx="12" cy="19" r="1.7" />
+                </svg>
+              </button>
+              @if (menuAberto() === i.id) {
+                <span
+                  class="inv-menu-lista"
+                  role="menu"
+                  [style.top.px]="posicaoDoMenu().cima"
+                  [style.bottom.px]="posicaoDoMenu().baixo"
+                  [style.right.px]="posicaoDoMenu().direita"
+                >
+                  <button type="button" role="menuitem" (click)="menuAberto.set(null); abrir(i)">
+                    Editar
+                  </button>
+                  @if (entregas.destinos().length && i.nome.trim()) {
+                    <button type="button" role="menuitem" (click)="comecarEntrega(i)">
+                      Entregar para…
+                    </button>
+                  } @else {
+                    <span class="inv-menu-dica">
+                      Entregar: a ficha precisa estar numa mesa com outros personagens.
+                    </span>
+                  }
+                </span>
+              }
+            </span>
           </li>
         }
       </ul>
@@ -223,50 +262,8 @@
         ></textarea>
       </label>
     </div>
-    @if (entregando()) {
-      <!-- Entregar a outra ficha da mesa: o item sai daqui e chega lá quando a pessoa abrir a ficha dela. -->
-      <div class="entrega" role="group" aria-label="Entregar o item">
-        <label class="campo">
-          <span>Entregar para</span>
-          <select
-            [value]="entregarPara()"
-            (change)="entregarPara.set($any($event.target).value)"
-            aria-label="Ficha que recebe o item"
-          >
-            @for (d of entregas.destinos(); track d.id) {
-              <option [value]="d.id">{{ d.nome }}</option>
-            }
-          </select>
-        </label>
-        @if ((i.quantidade || 1) > 1) {
-          <label class="campo">
-            <span>Quantos (de {{ i.quantidade }})</span>
-            <input
-              type="number"
-              min="1"
-              [max]="i.quantidade"
-              [value]="entregarQuantos()"
-              (input)="entregarQuantos.set($any($event.target).valueAsNumber || 1)"
-            />
-          </label>
-        }
-        @if (erroDaEntrega()) {
-          <p class="lista-erro" role="alert">{{ erroDaEntrega() }}</p>
-        }
-      </div>
-    }
     <div modal-rodape class="rodape-acoes">
-      @if (entregando()) {
-        <button type="button" class="botao" (click)="entregando.set(false)">Cancelar</button>
-        <button
-          type="button"
-          class="botao principal"
-          [disabled]="!entregarPara() || enviandoEntrega()"
-          (click)="entregar(i)"
-        >
-          {{ enviandoEntrega() ? 'Entregando…' : 'Entregar' }}
-        </button>
-      } @else if (confirmandoExclusao()) {
+      @if (confirmandoExclusao()) {
         <span class="aviso-excluir">Excluir este item?</span>
         <button type="button" class="botao perigo" (click)="excluir()">Excluir</button>
         <button type="button" class="botao" (click)="confirmandoExclusao.set(false)">
@@ -276,11 +273,54 @@
         <button type="button" class="botao perigo" (click)="confirmandoExclusao.set(true)">
           Excluir
         </button>
-        @if (entregas.destinos().length && i.nome.trim()) {
-          <button type="button" class="botao" (click)="comecarEntrega(i)">Entregar para…</button>
-        }
         <button type="button" class="botao principal" (click)="fechar()">Concluir</button>
       }
+    </div>
+  </app-modal>
+}
+
+@if (entregando(); as e) {
+  <!-- Entregar a outra ficha da mesa: o item sai daqui e chega lá quando a pessoa abrir a ficha dela. -->
+  <app-modal [titulo]="'Entregar ' + e.nome" (fechar)="entregando.set(null)">
+    <div class="entrega" role="group" aria-label="Entregar o item">
+      <label class="campo">
+        <span>Para</span>
+        <select
+          [value]="entregarPara()"
+          (change)="entregarPara.set($any($event.target).value)"
+          aria-label="Ficha que recebe o item"
+        >
+          @for (d of entregas.destinos(); track d.id) {
+            <option [value]="d.id">{{ d.nome }}</option>
+          }
+        </select>
+      </label>
+      @if ((e.quantidade || 1) > 1) {
+        <label class="campo">
+          <span>Quantos (de {{ e.quantidade }})</span>
+          <input
+            type="number"
+            min="1"
+            [max]="e.quantidade"
+            [value]="entregarQuantos()"
+            (input)="entregarQuantos.set($any($event.target).valueAsNumber || 1)"
+          />
+        </label>
+      }
+      @if (erroDaEntrega()) {
+        <p class="lista-erro" role="alert">{{ erroDaEntrega() }}</p>
+      }
+    </div>
+    <div modal-rodape class="rodape-acoes">
+      <button type="button" class="botao" (click)="entregando.set(null)">Cancelar</button>
+      <button
+        type="button"
+        class="botao principal"
+        [disabled]="!entregarPara() || enviandoEntrega()"
+        (click)="entregar(e)"
+      >
+        {{ enviandoEntrega() ? 'Entregando…' : 'Entregar' }}
+      </button>
     </div>
   </app-modal>
 }

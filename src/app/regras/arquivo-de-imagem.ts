@@ -20,8 +20,3 @@ export function problemaDoArquivo(arquivo: {
   if (arquivo.size > MAXIMO_DO_ARQUIVO) return 'A imagem passa de 10 MB: escolha uma menor.';
   return null;
 }
-
-/** Um retrato enviado do computador (guardado na ficha) e não um link. */
-export function ehImagemEnviada(valor: string): boolean {
-  return valor.startsWith('data:image/');
-}

@@ -44,8 +44,9 @@ Magias, Inventário, Personagem). A lateral do site fica recolhida na ficha, só
 - **Retrato enviado do computador:** escolha, arraste ou cole (Ctrl+V) uma imagem de até 10 MB, ajuste o recorte (arrastar e
   aproximar, com as prévias do círculo e do cartão) e pronto. O site reduz para 512×512 e guarda junto com a ficha, então o
   retrato aparece em todo lugar: no cabeçalho, nos cartões, na mesa.
-- **Entregar itens:** na mesma mesa, um item (ou parte dele, como 2 de 3 poções) vai do inventário de um personagem para o de
-  outro. Quem recebe ganha o item ao abrir a ficha, com um aviso de quem mandou.
+- **Entregar itens:** na mesma mesa, os três pontinhos no fim de cada item do inventário levam a **Entregar para…**: o item
+  (ou parte dele, como 2 de 3 poções) vai para o inventário de outro personagem. Quem recebe ganha o item ao abrir a ficha,
+  com um aviso de quem mandou.
 
 ### Magias
 

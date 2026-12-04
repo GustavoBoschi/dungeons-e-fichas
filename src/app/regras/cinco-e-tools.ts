@@ -1,10 +1,10 @@
 import { semAcentos } from './catalogo-magias';
 
 /**
- * A busca do 5e.tools: o termo vai depois do "?". O site só leva a pessoa até lá (nada dele é copiado). O 5e.tools
- * fica atrás de uma checagem contra robôs, então o formato não é conferido por teste automático: mudou lá, muda aqui.
+ * A busca do 5e.tools: a página de busca lê o parâmetro `q` e já mostra os resultados (`_PARAM_QUERY` em js/search.js
+ * do código do 5e.tools). O site só leva a pessoa até lá; nada dele é copiado.
  */
-export const BUSCA_DO_5ETOOLS = 'https://5e.tools/search.html?';
+export const BUSCA_DO_5ETOOLS = 'https://5e.tools/search.html?q=';
 
 /** Menos que isto não é uma busca de verdade (uma letra só acharia tudo). */
 const MINIMO_DE_LETRAS = 3;

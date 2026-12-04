@@ -50,11 +50,15 @@ const TITULOS: Record<CategoriaDeItem, string> = {
  * vestidos. No alto, as moedas (com o total em ouro) e a carga contra a Força.
  */
 // Eager: os campos alteram o objeto do personagem direto (sem signals), então a tela confere tudo a cada evento.
+/** Altura que o menu dos três pontinhos precisa abaixo do botão (px); sem ela, ele abre para cima. */
+const ALTURA_DO_MENU = 140;
+
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-aba-inventario',
   imports: [FormsModule, Modal, CdkDropList, CdkDrag, EscolherItem],
   templateUrl: './aba-inventario.html',
+  host: { '(document:click)': 'fecharMenu()' },
 })
 export class AbaInventario {
   protected readonly estado = inject(EstadoFicha);
@@ -74,8 +78,17 @@ export class AbaInventario {
   protected readonly confirmandoExclusao = signal(false);
   protected readonly escolhendoIcone = signal(false);
   protected readonly entregas = inject(EntregasService);
-  /** Entregar o item aberto a outra ficha da mesa: a quem e quantos. */
-  protected readonly entregando = signal(false);
+  /** O item cujo menu (os três pontinhos) está aberto. */
+  protected readonly menuAberto = signal<string | null>(null);
+  /**
+   * Onde o menu aparece, na tela (ele fica fixo, por cima de tudo: a lista da categoria corta o que passa da borda).
+   * Perto do pé da janela, abre para cima.
+   */
+  protected readonly posicaoDoMenu = signal<{ cima?: number; baixo?: number; direita: number }>({
+    direita: 0,
+  });
+  /** O item sendo entregue a outra ficha da mesa (na janela de entregar): a quem e quantos. */
+  protected readonly entregando = signal<Item | null>(null);
   protected readonly entregarPara = signal('');
   protected readonly entregarQuantos = signal(1);
   protected readonly erroDaEntrega = signal('');
@@ -162,14 +175,32 @@ export class AbaInventario {
     this.estado.salvarDepois();
   }
 
+  protected alternarMenu(id: string, evento: MouseEvent): void {
+    evento.stopPropagation();
+    const caixa = (evento.currentTarget as HTMLElement).getBoundingClientRect();
+    const direita = Math.max(8, window.innerWidth - caixa.right);
+    this.posicaoDoMenu.set(
+      window.innerHeight - caixa.bottom < ALTURA_DO_MENU
+        ? { baixo: window.innerHeight - caixa.top + 4, direita }
+        : { cima: caixa.bottom + 4, direita },
+    );
+    this.menuAberto.update((atual) => (atual === id ? null : id));
+  }
+
+  /** Clique fora do menu o fecha. */
+  protected fecharMenu(): void {
+    this.menuAberto.set(null);
+  }
+
   protected comecarEntrega(item: Item): void {
-    this.entregando.set(true);
+    this.menuAberto.set(null);
+    this.entregando.set(item);
     this.entregarPara.set(this.entregas.destinos()[0]?.id ?? '');
     this.entregarQuantos.set(Math.max(1, item.quantidade || 1));
     this.erroDaEntrega.set('');
   }
 
-  /** Entrega e fecha a janela do item (que saiu deste inventário, todo ou em parte). */
+  /** Entrega e fecha a janela de entregar (o item saiu deste inventário, todo ou em parte). */
   protected async entregar(item: Item): Promise<void> {
     const para = this.entregas.destinos().find((d) => d.id === this.entregarPara());
     if (!para) return;
@@ -177,8 +208,7 @@ export class AbaInventario {
     this.erroDaEntrega.set('');
     try {
       await this.entregas.entregar(item, this.entregarQuantos(), para);
-      this.entregando.set(false);
-      this.aberto.set(null);
+      this.entregando.set(null);
     } catch {
       this.erroDaEntrega.set('Não deu para entregar agora. Confira a conexão e tente de novo.');
     } finally {
@@ -187,7 +217,6 @@ export class AbaInventario {
   }
 
   protected abrir(item: Item): void {
-    this.entregando.set(false);
     this.aberto.set(item);
     this.confirmandoExclusao.set(false);
     this.escolhendoIcone.set(false);

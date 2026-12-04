@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ehImagemEnviada, MAXIMO_DO_ARQUIVO, problemaDoArquivo } from './arquivo-de-imagem';
+import { MAXIMO_DO_ARQUIVO, problemaDoArquivo } from './arquivo-de-imagem';
 
 describe('arquivo do retrato', () => {
   it('aceita JPG, PNG, WebP e GIF até 10 MB', () => {
@@ -17,10 +17,5 @@ describe('arquivo do retrato', () => {
       'JPG',
     );
     expect(problemaDoArquivo({ type: '', size: 10, name: 'IMG_0001.HEIC' })).toContain('HEIC');
-  });
-
-  it('separa a imagem enviada de um link', () => {
-    expect(ehImagemEnviada('data:image/webp;base64,AAAA')).toBe(true);
-    expect(ehImagemEnviada('https://exemplo.com/a.png')).toBe(false);
   });
 });

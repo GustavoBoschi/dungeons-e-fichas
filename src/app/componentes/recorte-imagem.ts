@@ -65,23 +65,40 @@ const MAXIMO_GRAVADO = 160_000;
               <img class="previa-cartao" [src]="p" alt="Prévia no cartão do personagem" />
             }
           </div>
-          <label class="recorte-zoom">
-            <span>Aproximar</span>
+          <span class="recorte-titulo">Aproximar</span>
+          <div class="recorte-zoom">
+            <button
+              type="button"
+              class="botao-icone"
+              (click)="zoomPelaBarra(recorte().zoom - 0.25)"
+              aria-label="Afastar"
+            >
+              −
+            </button>
             <input
               type="range"
               min="1"
               [max]="ZOOM_MAXIMO"
               step="0.01"
               [value]="recorte().zoom"
+              [style.--progresso.%]="((recorte().zoom - 1) / (ZOOM_MAXIMO - 1)) * 100"
               (input)="zoomPelaBarra($any($event.target).valueAsNumber)"
               aria-label="Aproximar a imagem"
             />
-          </label>
+            <button
+              type="button"
+              class="botao-icone"
+              (click)="zoomPelaBarra(recorte().zoom + 0.25)"
+              aria-label="Aproximar"
+            >
+              +
+            </button>
+          </div>
           <p class="recorte-dica">Arraste a imagem para escolher a parte que aparece.</p>
         </div>
       </div>
-      <div modal-rodape>
-        <button type="button" class="botao-texto" (click)="cancelar.emit()">Cancelar</button>
+      <div modal-rodape class="recorte-rodape">
+        <button type="button" class="botao" (click)="cancelar.emit()">Cancelar</button>
         <button type="button" class="botao principal" [disabled]="!url()" (click)="gravar()">
           Usar esta imagem
         </button>

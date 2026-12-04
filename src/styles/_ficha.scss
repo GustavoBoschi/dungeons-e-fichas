@@ -1549,13 +1549,6 @@ textarea {
   font-weight: 700;
 }
 
-.retrato-enviada {
-  font-family: inherit !important;
-  font-size: 13px !important;
-  font-weight: 400 !important;
-  text-transform: none !important;
-}
-
 // Arrastando um arquivo por cima do retrato.
 .retrato-quadro.soltando {
   outline: 2px dashed var(--destaque);
@@ -1603,10 +1596,14 @@ textarea {
 
 .recorte-lado {
   flex: 1;
-  min-width: 180px;
+  min-width: 220px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
+}
+
+.recorte-lado .recorte-titulo + .recorte-zoom {
+  margin-bottom: 6px;
 }
 
 .recorte-titulo {
@@ -1620,8 +1617,9 @@ textarea {
 .recorte-previas {
   display: flex;
   align-items: flex-end;
-  gap: 14px;
+  gap: 18px;
   min-height: 100px;
+  margin-bottom: 8px;
   img {
     display: block;
     object-fit: cover;
@@ -1643,38 +1641,64 @@ textarea {
 
 .recorte-zoom {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-weight: 700;
-  font-size: 13px;
-  input {
-    width: 100%;
-    accent-color: var(--destaque);
+  align-items: center;
+  gap: 10px;
+  .botao-icone {
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--linha-fina);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1;
   }
+  // Barra fina, preenchida até onde está o zoom, com um botão redondo.
+  input {
+    flex: 1;
+    min-width: 0;
+    height: 6px;
+    margin: 0;
+    appearance: none;
+    border-radius: 3px;
+    background: linear-gradient(
+      to right,
+      var(--destaque) var(--progresso, 0%),
+      var(--linha) var(--progresso, 0%)
+    );
+    cursor: pointer;
+    &::-webkit-slider-thumb {
+      width: 18px;
+      height: 18px;
+      appearance: none;
+      border: 2px solid var(--destaque);
+      border-radius: 50%;
+      background: var(--papel);
+    }
+    &::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border: 2px solid var(--destaque);
+      border-radius: 50%;
+      background: var(--papel);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--destaque);
+      outline-offset: 4px;
+    }
+  }
+}
+
+.recorte-rodape {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  width: 100%;
 }
 
 .recorte-dica {
   margin: 0;
   color: var(--tinta-suave);
   font-size: 13px;
-}
-
-.retrato-link {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding-top: 10px;
-  border-top: 1px solid var(--linha-fina);
-  span {
-    font-family: var(--fonte-versalete);
-    font-size: 12.5px;
-    font-weight: 700;
-    text-transform: lowercase;
-    color: var(--tinta-suave);
-  }
-  .entrada {
-    font-size: 13.5px;
-  }
 }
 
 .persona-grade {
@@ -2726,9 +2750,6 @@ textarea {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  margin-top: 14px;
-  padding-top: 14px;
-  border-top: 1px solid var(--linha-fina);
   .campo {
     flex: 1;
     min-width: 160px;

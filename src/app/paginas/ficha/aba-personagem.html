@@ -1,6 +1,6 @@
 <div class="aba-conteudo dossie">
-  <!-- Retrato: a imagem (enviada ou de um link) ou a inicial, o nome e os dados físicos. Soltar um arquivo em cima
-       do quadro ou colar uma imagem (Ctrl+V) também troca o retrato. -->
+  <!-- Retrato: a imagem enviada (ou a inicial), o nome e os dados físicos. Soltar um arquivo em cima do quadro ou
+       colar uma imagem (Ctrl+V) também troca o retrato. -->
   <aside class="retrato-cartao">
     <div
       class="retrato-quadro"
@@ -44,14 +44,6 @@
     @if (avisoDaImagem()) {
       <p class="retrato-aviso" role="alert">{{ avisoDaImagem() }}</p>
     }
-    <label class="retrato-link">
-      <span>Ou o link de uma imagem</span>
-      @if (ehImagemEnviada(d.aparenciaImagem)) {
-        <span class="retrato-enviada">Imagem enviada do seu computador.</span>
-      } @else {
-        <input class="entrada" [(ngModel)]="d.aparenciaImagem" placeholder="https://…" />
-      }
-    </label>
   </aside>
 
   @if (recortando(); as arquivo) {

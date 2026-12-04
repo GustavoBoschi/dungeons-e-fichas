@@ -4,7 +4,7 @@ import { corEscolhida } from '../../componentes/icones-habilidades';
 import { RecorteImagem } from '../../componentes/recorte-imagem';
 import { TextoRicoCaixa } from '../../componentes/texto-rico-caixa';
 import { Personagem } from '../../modelos/personagem';
-import { ehImagemEnviada, problemaDoArquivo } from '../../regras/arquivo-de-imagem';
+import { problemaDoArquivo } from '../../regras/arquivo-de-imagem';
 import { inicialDoNome, linhaDoPersonagem } from '../../regras/retrato';
 import { EstadoFicha } from '../../servicos/estado-ficha.service';
 
@@ -82,7 +82,6 @@ export class AbaPersonagem {
   protected readonly recortando = signal<Blob | null>(null);
   protected readonly avisoDaImagem = signal('');
   protected readonly soltandoImagem = signal(false);
-  protected readonly ehImagemEnviada = ehImagemEnviada;
 
   protected escolherArquivo(campo: HTMLInputElement): void {
     const arquivo = campo.files?.[0];

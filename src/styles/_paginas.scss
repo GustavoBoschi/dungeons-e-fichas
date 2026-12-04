@@ -1055,6 +1055,7 @@
   stroke-linejoin: round;
 }
 
+// O número: na cor do papel, com um brilho claro em volta que o destaca da face do dado.
 .dado-valor {
   position: relative;
   color: var(--papel);
@@ -1063,6 +1064,9 @@
   line-height: 1;
   font-variant-numeric: lining-nums tabular-nums;
   letter-spacing: -0.02em;
+  text-shadow:
+    0 0 2px rgba(255, 255, 255, 0.75),
+    0 0 6px rgba(255, 255, 255, 0.45);
 }
 
 // No chat, todo dado é sólido na cor de quem rolou: as faces com a mesma cor e as arestas mais escuras dão o
@@ -1077,10 +1081,6 @@
 
 .rolagem .dado .dado-icone-face:nth-child(1) {
   fill: currentColor;
-}
-
-.rolagem .dado[data-dado='d20'] .dado-icone-face:is(:nth-child(3), :nth-child(5), :nth-child(8)) {
-  fill: color-mix(in srgb, currentColor 74%, black);
 }
 
 .rolagem .dado .dado-forma {
