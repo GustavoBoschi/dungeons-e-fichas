@@ -286,10 +286,29 @@
 
 // Ficha -----------------------------------------------------------------------
 
-// A largura do painel vem dele mesmo (a pessoa a muda pela borda esquerda).
+// A largura da coluna da direita vem do painel de rolagens (a pessoa a muda pela borda esquerda dele).
 .ficha-pagina.com-painel {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
+}
+
+// A coluna da direita da ficha: as câmeras encaixadas em cima e as rolagens no resto da altura.
+.coluna-direita {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  min-width: 320px;
+  display: flex;
+  flex-direction: column;
+  background: var(--barra);
+  border-left: 1px solid var(--linha-fina);
+  > .painel-rolagens {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    height: auto;
+    border-left: 0;
+  }
 }
 
 .ficha-conteudo {
@@ -867,10 +886,15 @@
   font-size: 17px;
 }
 
-// Nos outros dados, o total vai onde o desenho é mais largo: o d4 é um triângulo (embaixo), o d8 também.
+// Nos outros dados, o total vai no meio da face da frente: no d4, na parte larga do triângulo; no d6, no quadrado
+// da frente (o topo e o lado ficam acima e à direita).
 .dado[data-dado='d4'] .dado-valor {
-  margin-top: 16px;
-  font-size: 15px;
+  transform: translate(-3px, 4px);
+  font-size: 14px;
+}
+
+.dado[data-dado='d6'] .dado-valor {
+  transform: translate(-3px, 3px);
 }
 
 .dado[data-dado='d8'] .dado-valor {
@@ -979,6 +1003,10 @@
 @media (max-width: 1099px) {
   .ficha-pagina.com-painel {
     display: block;
+  }
+  // Sem coluna: as rolagens viram a gaveta de sempre (e as câmeras ficam na janelinha).
+  .coluna-direita {
+    display: contents;
   }
   .painel-rolagens {
     position: fixed;

@@ -43,6 +43,9 @@ const ABAS: readonly { id: Aba; nome: string }[] = [
 
 /** Largura a partir da qual o painel de rolagens abre sozinho, ao lado da ficha. */
 const LARGURA_PAINEL_FIXO = 1280;
+const CHAVE_CAMERAS_NA_LATERAL = 'fichas.camerasNaLateral';
+/** Acima disto o painel de rolagens é uma coluna ao lado da ficha (abaixo, uma gaveta: ver `_paginas.scss`). */
+const TELA_LARGA = '(min-width: 1100px)';
 
 /** As abas à vista: a da esquerda e, com a tela dividida, a da direita (null = uma aba só). */
 type Paineis = readonly [Aba, Aba | null];
@@ -114,6 +117,13 @@ export class FichaPagina {
   protected readonly ABAS = ABAS;
   protected readonly paineis = signal<Paineis>(paineisSalvos());
   protected readonly camerasAbertas = signal(false);
+  /** A pessoa encaixou as câmeras na coluna da direita (a escolha fica guardada). */
+  private readonly camerasNaLateral = signal(lerLocal<boolean>(CHAVE_CAMERAS_NA_LATERAL) === true);
+  /** A coluna da direita só existe em tela larga; na estreita, as rolagens viram gaveta e as câmeras, janelinha. */
+  protected readonly telaLarga = signal(window.matchMedia(TELA_LARGA).matches);
+  protected readonly camerasEncaixadas = computed(
+    () => this.camerasNaLateral() && this.telaLarga(),
+  );
   /** Com a chamada ligada, as câmeras ficam à vista (fechar o painel não pode deixar câmera escondida). */
   protected readonly camerasVisiveis = computed(
     () => this.camerasAbertas() || !!this.chamada.mesa(),
@@ -149,6 +159,10 @@ export class FichaPagina {
     });
     // Os dados só rolam com o painel de Rolagens aberto (onde o resultado aparece).
     effect(() => this.rolagens.painelAberto.set(this.painelAberto()));
+    const largura = window.matchMedia(TELA_LARGA);
+    const mudouLargura = () => this.telaLarga.set(largura.matches);
+    largura.addEventListener('change', mudouLargura);
+    inject(DestroyRef).onDestroy(() => largura.removeEventListener('change', mudouLargura));
     inject(DestroyRef).onDestroy(() => this.rolagens.painelAberto.set(false));
   }
 
@@ -210,6 +224,12 @@ export class FichaPagina {
       this.chamandoRolagens.set(true);
       setTimeout(() => this.chamandoRolagens.set(false), 1200);
     });
+  }
+
+  /** Encaixa as câmeras na coluna da direita ou as solta na janelinha. */
+  protected encaixarCameras(sim: boolean): void {
+    this.camerasNaLateral.set(sim);
+    gravarLocal(CHAVE_CAMERAS_NA_LATERAL, sim);
   }
 
   protected alternarPainel(): void {

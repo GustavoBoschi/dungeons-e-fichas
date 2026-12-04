@@ -62,9 +62,10 @@
       <span class="nav-texto">Rolagens</span>
     </button>
   </div>
+  @let camerasNaColuna = camerasVisiveis() && !!mesaDasCameras() && camerasEncaixadas();
   <div
     class="ficha-pagina"
-    [class.com-painel]="painelAberto()"
+    [class.com-painel]="painelAberto() || camerasNaColuna"
     [class.sem-rolagens]="!rolagens.podeRolar()"
   >
     <div class="ficha-conteudo">
@@ -218,22 +219,39 @@
       }
     </div>
 
-    @if (camerasVisiveis() && mesaDasCameras(); as mesaId) {
+    @if (camerasVisiveis() && !camerasEncaixadas() && mesaDasCameras(); as mesaId) {
       <app-cameras
         [mesa]="mesaId"
         [nome]="nomeNasCameras()"
         [ficha]="estado.somenteLeitura() ? '' : (estado.personagem()?.id ?? '')"
         [flutuante]="true"
+        [podeEncaixar]="telaLarga()"
         (fechar)="camerasAbertas.set(false)"
+        (paraLateral)="encaixarCameras(true)"
       />
     }
 
-    @if (painelAberto()) {
-      <app-painel-rolagens
-        [podeLimpar]="!!mesa()"
-        [personagem]="estado.personagem()?.nome ?? ''"
-        (fechar)="alternarPainel()"
-      />
+    <!-- A coluna da direita: as câmeras encaixadas em cima e as rolagens embaixo, como uma chamada com o chat. -->
+    @if (painelAberto() || camerasNaColuna) {
+      <div class="coluna-direita">
+        @if (camerasNaColuna && mesaDasCameras(); as mesaId) {
+          <app-cameras
+            [mesa]="mesaId"
+            [nome]="nomeNasCameras()"
+            [ficha]="estado.somenteLeitura() ? '' : (estado.personagem()?.id ?? '')"
+            [encaixada]="true"
+            (fechar)="camerasAbertas.set(false)"
+            (paraJanelinha)="encaixarCameras(false)"
+          />
+        }
+        @if (painelAberto()) {
+          <app-painel-rolagens
+            [podeLimpar]="!!mesa()"
+            [personagem]="estado.personagem()?.nome ?? ''"
+            (fechar)="alternarPainel()"
+          />
+        }
+      </div>
     }
   </div>
 </app-casca>

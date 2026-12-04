@@ -630,6 +630,37 @@ video.espelho {
       }
     }
   }
+  // Encaixada na coluna da direita da ficha: sem moldura própria, a largura da coluna e no máximo metade da altura.
+  &.encaixada {
+    // A largura é a da coluna (a das rolagens): os vídeos (640 px de largura própria) não podem alargá-la.
+    contain: inline-size;
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    max-height: 50vh;
+    margin: 0;
+    padding: 10px 12px;
+    border: 0;
+    border-bottom: 1px solid var(--linha-fina);
+    border-radius: 0;
+    background: none;
+    .cameras-casa {
+      min-height: 0;
+      overflow-y: auto;
+    }
+    .cameras-grade {
+      gap: 6px;
+    }
+    .camera {
+      border-radius: 10px;
+    }
+    .camera-nome {
+      font-size: 11.5px;
+    }
+    .camera-inicial {
+      font-size: 34px;
+    }
+  }
   // Na chamada: o tamanho padrão, até a pessoa puxar uma borda (aí vale o dela, posto no próprio elemento).
   &.flutuante.na-chamada {
     width: 300px;
@@ -824,6 +855,7 @@ video.espelho {
   padding: 0;
   // Na ficha e na janela à parte, colunas contadas para todos caberem.
   .flutuante &,
+  .encaixada &,
   .cameras-janela & {
     grid-template-columns: repeat(var(--colunas, 2), minmax(0, 1fr));
   }

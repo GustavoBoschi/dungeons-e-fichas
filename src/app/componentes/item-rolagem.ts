@@ -80,7 +80,7 @@ import { IconeDado, iconeDoDado, TipoIconeDado } from './icone-dado';
           [attr.aria-label]="'Total ' + resultado.total"
         >
           @if (forma) {
-            <svg [appIconeDado]="forma"></svg>
+            <svg [appIconeDado]="desenhoNoChat(forma)"></svg>
           } @else {
             <svg viewBox="0 0 40 44" aria-hidden="true">
               <rect class="dado-forma" x="4" y="6" width="32" height="32" rx="6" />
@@ -119,6 +119,11 @@ export class ItemRolagem {
       if (m) return iconeDoDado(Number(m[1]));
     }
     return null;
+  }
+
+  /** O d4 e o d6 têm um desenho próprio para o total, com a face da frente grande. */
+  protected desenhoNoChat(forma: TipoIconeDado): TipoIconeDado {
+    return forma === 'd4' ? 'd4-frente' : forma === 'd6' ? 'd6-frente' : forma;
   }
 
   protected partes(r: ResultadoExpressao): string {

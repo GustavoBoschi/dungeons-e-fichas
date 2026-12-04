@@ -57,6 +57,7 @@ const CHAVE_JANELA = 'fichas.camerasJanela';
   host: {
     class: 'cameras',
     '[class.flutuante]': 'flutuante()',
+    '[class.encaixada]': 'encaixada()',
     '[class.faixa]': 'faixa()',
     '[class.na-chamada]': '!!chamada.mesa()',
     '[class.mexendo]': 'movel.mexendo()',
@@ -68,7 +69,7 @@ const CHAVE_JANELA = 'fichas.camerasJanela';
     '(pointerdown)': 'flutuante() && movel.arrastar($event)',
   },
   template: `
-    @if (!flutuante()) {
+    @if (!naFicha()) {
       <header class="cameras-topo">
         <h2>Câmeras</h2>
         @if (chamada.mesa()) {
@@ -77,7 +78,7 @@ const CHAVE_JANELA = 'fichas.camerasJanela';
           </div>
         }
       </header>
-    } @else {
+    } @else if (flutuante()) {
       <!-- Arrastar por qualquer ponto leva a janelinha para outro lugar; a alça só mostra que dá. -->
       <div class="mini-alca" title="Arraste para mudar de lugar" aria-hidden="true">
         <span></span>
@@ -94,7 +95,7 @@ const CHAVE_JANELA = 'fichas.camerasJanela';
       }
     }
 
-    @if (!chamada.mesa() && flutuante()) {
+    @if (!chamada.mesa() && naFicha()) {
       <div class="mini-entrar">
         <span>Câmeras da mesa</span>
         <button
@@ -148,7 +149,7 @@ const CHAVE_JANELA = 'fichas.camerasJanela';
         </button>
       </div>
     } @else {
-      @if (desencaixada() && !flutuante()) {
+      @if (desencaixada() && !naFicha()) {
         <p class="cameras-texto cameras-fora">
           As câmeras estão numa janela à parte.
           <button type="button" class="botao-texto" (click)="encaixar()">Trazer de volta</button>
@@ -217,7 +218,7 @@ const CHAVE_JANELA = 'fichas.camerasJanela';
           }
         </div>
       </div>
-      @if (flutuante()) {
+      @if (naFicha()) {
         <div class="mini-rodape">
           <span class="mini-quantos">
             @if (desencaixada()) {
@@ -228,6 +229,34 @@ const CHAVE_JANELA = 'fichas.camerasJanela';
           </span>
           <div class="cameras-controles">
             <ng-container *ngTemplateOutlet="controles" />
+            @if (flutuante() && podeEncaixar()) {
+              <button
+                type="button"
+                class="botao-icone"
+                (click)="paraLateral.emit()"
+                title="Encaixar na lateral, em cima das rolagens"
+                aria-label="Encaixar as câmeras na lateral"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2" />
+                  <path d="M14 4v16" />
+                  <rect x="15.5" y="6" width="4" height="5" rx="0.8" class="cheio" />
+                </svg>
+              </button>
+            } @else if (encaixada()) {
+              <button
+                type="button"
+                class="botao-icone"
+                (click)="paraJanelinha.emit()"
+                title="Soltar numa janelinha por cima da ficha"
+                aria-label="Soltar as câmeras numa janelinha"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2" />
+                  <rect x="5.5" y="12" width="8" height="5.5" rx="1" class="cheio" />
+                </svg>
+              </button>
+            }
             <button
               type="button"
               class="botao-icone"
@@ -276,7 +305,7 @@ const CHAVE_JANELA = 'fichas.camerasJanela';
           </svg>
         </button>
       }
-      @if (!flutuante()) {
+      @if (!naFicha()) {
         <button
           type="button"
           class="botao-icone"
@@ -318,7 +347,7 @@ const CHAVE_JANELA = 'fichas.camerasJanela';
           </svg>
         </button>
       }
-      @if (!flutuante()) {
+      @if (!naFicha()) {
         <button
           type="button"
           class="botao-icone cameras-sair"
@@ -363,7 +392,15 @@ export class Cameras {
   readonly ficha = input('');
   /** As câmeras numa faixa fina de quadros pequenos (a mesa no modo Escudo). */
   readonly faixa = input(false);
+  /** Na ficha, encaixada na coluna da direita (em cima das rolagens), em vez da janelinha. */
+  readonly encaixada = input(false);
+  /** A janelinha mostra o botão de encaixar (só em tela larga, onde a coluna da direita existe). */
+  readonly podeEncaixar = input(true);
   readonly fechar = output<void>();
+  readonly paraLateral = output<void>();
+  readonly paraJanelinha = output<void>();
+  /** Na ficha (janelinha ou encaixada): poucos símbolos, no pé. */
+  protected readonly naFicha = computed(() => this.flutuante() || this.encaixada());
 
   protected readonly chamada = inject(ChamadaService);
   protected readonly modo = signal<Modo>(
@@ -437,6 +474,8 @@ export class Cameras {
     const n = this.chamada.participantes().length;
     // Na janela à parte, quase quadrado: todos cabem na tela, sem rolar.
     if (this.desencaixada()) return Math.max(1, Math.ceil(Math.sqrt(n)));
+    // Encaixada, a coluna é estreita: no máximo duas lado a lado.
+    if (this.encaixada()) return n <= 1 ? 1 : 2;
     return n <= 1 ? 1 : n <= 4 ? 2 : 3;
   });
 

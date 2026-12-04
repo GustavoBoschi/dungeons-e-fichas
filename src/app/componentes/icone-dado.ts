@@ -31,6 +31,14 @@ const FACES = {
   d4: faces('60,24 28,88 60,66', '60,24 92,88 60,66', '28,88 92,88 60,66'),
   d6: faces('30,42 60,24 90,42 60,60', '30,42 60,60 60,96 30,78', '90,42 90,78 60,96 60,60'),
   d8: faces('60,24 30,78 90,78', '60,24 30,42 30,78', '60,24 90,42 90,78', '30,78 60,96 90,78'),
+  // d4 e d6 para o total do chat: uma face grande de frente (onde o número cabe sem aresta por cima) e as outras
+  // em perspectiva, estreitas. A face da frente vem primeiro (a mais clara, pelo :nth-child).
+  'd4-frente': faces(['56,28 28,84 84,84', 0.5], ['56,28 84,84 92,72', 0.16]),
+  'd6-frente': faces(
+    ['32,42 78,42 78,88 32,88', 0.5],
+    ['32,42 44,30 90,30 78,42', 0.3],
+    ['78,42 90,30 90,76 78,88', 0.16],
+  ),
   // d10 e d12: o sólido de verdade visto de frente para uma face (uma pipa e um pentágono), projetado.
   d10: faces(
     ['60,28 93,52.5 93,67.5 80.4,67.6', 0.29],

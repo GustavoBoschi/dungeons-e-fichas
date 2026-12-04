@@ -92,8 +92,9 @@ ninguém rola nela. Quem edita e rola é sempre quem é dono da ficha.
 
 O site tem chamada de vídeo própria, só com imagem (a voz fica no programa que a mesa já usa). Na mesa, cada câmera aparece
 no lugar do personagem. Na ficha, o botão **Câmeras** abre uma janelinha por cima da folha, que se arrasta para qualquer lugar
-e muda de tamanho pelas bordas, com os quadros se rearrumando para caber, como no Discord. As câmeras também podem ir para uma
-janela à parte do navegador, para levar a outro monitor.
+e muda de tamanho pelas bordas, com os quadros se rearrumando para caber, como no Discord. Ela também se **encaixa na lateral**,
+em cima das rolagens, como uma chamada com o chat embaixo, e se solta de novo quando você quiser. As câmeras ainda podem ir para
+uma janela à parte do navegador, para levar a outro monitor.
 
 ## Temas
 
