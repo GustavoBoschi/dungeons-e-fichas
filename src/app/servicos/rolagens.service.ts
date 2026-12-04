@@ -8,7 +8,9 @@ import {
   rolarD20,
   rolarExpressao,
 } from '../regras/dados';
+import { notacaoDos3d } from '../regras/dados-3d';
 import { gravarLocal, lerLocal } from './armazenamento';
+import { Dados3dService } from './dados-3d.service';
 import { Cancelar, NuvemService } from './nuvem.service';
 
 export interface Rolagem {
@@ -58,6 +60,7 @@ const MAX_NO_PAINEL = 200;
 @Injectable({ providedIn: 'root' })
 export class RolagensService {
   private readonly nuvem = inject(NuvemService);
+  private readonly dados3d = inject(Dados3dService);
   private readonly locais = signal<Rolagem[]>(lerLocal<Rolagem[]>(CHAVE) ?? []);
   /** Rolagens vindas da nuvem, por ficha (a aberta e as da mesa dela). */
   private readonly porFicha = signal<Record<string, Rolagem[]>>({});
@@ -70,6 +73,8 @@ export class RolagensService {
   private ficha: { id: string } | null = null;
   /** Arma (chave) cujo último acerto foi 20 natural, e quando. */
   private readonly criticos = new Map<string, number>();
+  /** A hora da última rolagem registrada aqui (ms). */
+  private ultimoQuando = 0;
 
   readonly lista = computed(() => {
     if (!this.naNuvem()) return this.locais();
@@ -171,10 +176,29 @@ export class RolagensService {
     });
   }
 
+  /**
+   * Com os dados 3D ligados, a rolagem com dados primeiro cai na tela (só para quem rolou) e entra no chat depois que
+   * o total aparece; sem eles, ou sem dados (texto, avisos), entra na hora.
+   */
   private adicionar(r: Omit<Rolagem, 'id' | 'quando'>): void {
     // Na ficha dos outros nada se grava (as regras também recusariam).
     if (this.visitante()) return;
-    const rolagem: Rolagem = { ...r, id: novoId(), quando: Date.now() };
+    const resultado = r.d20 ?? r.expressao;
+    const notacao = this.dados3d.ligado() && resultado ? notacaoDos3d(r) : null;
+    if (!notacao || !resultado) {
+      this.registrar(r);
+      return;
+    }
+    void this.dados3d
+      .mostrar({ notacao, cor: this.cor(), total: resultado.total, rotulo: r.rotulo })
+      .then(() => this.registrar(r));
+  }
+
+  private registrar(r: Omit<Rolagem, 'id' | 'quando'>): void {
+    // A hora ordena o chat: duas rolagens no mesmo milissegundo (a fila dos dados 3D solta várias juntas) ficam
+    // uma depois da outra.
+    this.ultimoQuando = Math.max(Date.now(), this.ultimoQuando + 1);
+    const rolagem: Rolagem = { ...r, id: novoId(), quando: this.ultimoQuando };
     if (this.cor()) rolagem.cor = this.cor();
     if (this.ficha) {
       rolagem.fichaId = this.ficha.id;

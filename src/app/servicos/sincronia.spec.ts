@@ -5,6 +5,7 @@ import { normalizarPersonagem, novoId, Personagem } from '../modelos/personagem'
 import { EstadoFicha } from './estado-ficha.service';
 import { FichasService } from './fichas.service';
 import { Cancelar, FichaRemota, NuvemService } from './nuvem.service';
+import { Dados3dService } from './dados-3d.service';
 import { Rolagem, RolagensService } from './rolagens.service';
 
 /** O "Firestore" em memória, compartilhado pelas abas do teste. Avisa os ouvintes na hora, como o SDK faz. */
@@ -82,6 +83,8 @@ function abrirAba(banco: Banco) {
     [FichasService, RolagensService, EstadoFicha, { provide: NuvemService, useValue: nuvem }],
     TestBed.inject(EnvironmentInjector),
   );
+  // Sem os dados 3D: a rolagem entra no chat na hora.
+  injetor.get(Dados3dService).ligado.set(false);
   injetor.get(RolagensService).painelAberto.set(true);
   injetor.get(RolagensService).ativas.set(true);
   return {

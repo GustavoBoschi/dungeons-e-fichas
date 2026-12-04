@@ -1,0 +1,71 @@
+// Os dados 3D: a camada com o canvas fica no meio da tela, por cima de tudo, sem pegar cliques (a ficha continua
+// usável enquanto os dados rolam). As bordas dela são as paredes onde os dados batem. O total aparece no meio quando
+// os dados param.
+.dados-3d {
+  position: fixed;
+  inset: max(40px, 12vh) max(16px, 16vw);
+  z-index: 1000;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  &.rolando {
+    opacity: 1;
+  }
+  canvas {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+  }
+}
+
+.dados-3d-total {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  z-index: 1001;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 10px 26px 12px;
+  border: 2px solid var(--cor-dado, var(--destaque));
+  border-radius: 6px;
+  background: var(--barra);
+  color: var(--tinta);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.85);
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease;
+  b {
+    font-family: var(--fonte-titulo);
+    font-size: 64px;
+    line-height: 1;
+    color: var(--cor-dado, var(--destaque));
+  }
+  span {
+    max-width: 60vw;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--tinta-suave);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  &.aparece {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dados-3d-total {
+    transition: none;
+  }
+}
+
+// Botões de ligar e desligar no topo do painel de rolagens: ligado fica na cor de destaque.
+.botao-alterna[aria-pressed='true'] {
+  color: var(--destaque);
+}

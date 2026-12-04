@@ -17,6 +17,7 @@ import { lerEntradaDoChat, MAX_MENSAGEM } from '../../regras/entrada-do-chat';
 import { gravarLocal, lerLocal } from '../../servicos/armazenamento';
 import { EstadoFicha } from '../../servicos/estado-ficha.service';
 import { RolagensService } from '../../servicos/rolagens.service';
+import { Dados3dService } from '../../servicos/dados-3d.service';
 
 const CHAVE_LARGURA = 'fichas.rolagensLargura';
 const LARGURA_PADRAO = 340;
@@ -45,6 +46,7 @@ export class PainelRolagens {
   readonly fechar = output<void>();
 
   protected readonly rolagens = inject(RolagensService);
+  protected readonly dados3d = inject(Dados3dService);
   protected readonly estado = inject(EstadoFicha);
   private readonly entregas = inject(EntregasService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;

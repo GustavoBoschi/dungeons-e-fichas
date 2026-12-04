@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { Dados3dService } from './dados-3d.service';
 import { RolagensService } from './rolagens.service';
 
 /** Faz o próximo sorteio sair `valor` - 1 no buffer (d20 → `valor`, se `valor` ≤ 20). */
@@ -15,6 +16,8 @@ describe('RolagensService: acerto e dano separados', () => {
 
   beforeEach(() => {
     localStorage.clear();
+    // Sem os dados 3D: a rolagem entra no chat na hora.
+    TestBed.inject(Dados3dService).ligado.set(false);
     rolagens = TestBed.inject(RolagensService);
     rolagens.painelAberto.set(true);
     rolagens.ativas.set(true);

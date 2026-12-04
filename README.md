@@ -97,6 +97,17 @@ Com a ficha numa mesa, o painel **Rolagens** é o chat da mesa inteira, igual em
   </tr>
 </table>
 
+### Dados 3D
+
+![Os dados de 2d6+1d8+1d4+3 caindo na ficha, na cor do jogador, com o total no meio](docs/prints/dados-3d.png)
+
+Com os **dados 3D** ligados, cada rolagem cai no meio da tela antes de ir para o chat: os dados certos (dois d20 com
+vantagem, 2d6 e 1d8 no dano), na cor de quem rolou, quicando com física e com o barulho de dado na mesa. Quando param, o
+total aparece e só então a rolagem entra no chat. Os dados caem no número que o site sorteou, então o que se vê é o que vai
+para a mesa. Só quem rola vê a animação; os outros recebem a rolagem no chat. O botão do dado no alto do painel de rolagens
+liga e desliga, e o do alto-falante tira o som. A escolha fica no navegador de cada jogador (para quem pede menos movimento
+no sistema, começa desligado).
+
 ## A mesa do mestre
 
 ![As mesas em cartões, com a capa que o mestre escolheu](docs/prints/mesas.png)
@@ -200,6 +211,9 @@ com o site: cada pessoa escolhe o próprio PDF uma vez, e ele fica guardado só 
     dele. Também garantem que ninguém lista as fichas ou as mesas dos outros, que na chamada ninguém se passa por outra
     conta e que itens só passam entre fichas da mesma mesa, com o nome verdadeiro de quem entregou. As fichas de inimigo só o
     mestre lê, e na iniciativa cada jogador escreve só a linha do próprio personagem.
+- **Dados 3D** com [dice-box-threejs](https://github.com/3d-dice/dice-box-threejs) (three.js e cannon-es), baixado só na
+  primeira rolagem. O resultado é sempre o sorteio do site; a biblioteca recebe o número e escolhe só como o dado cai. O
+  som é gerado na hora pelo navegador (Web Audio), sem arquivos de áudio.
 - **Câmeras com WebRTC**, feitas do zero: cada par de pessoas tem uma conexão direta entre os navegadores. O Firestore só ajuda
   os dois lados a se acharem; o vídeo nunca passa por ele.
 - **Testes:** a lógica de regras (cálculos, dados, magias, grade das câmeras, chat) é pura e testada com Vitest.
@@ -247,4 +261,6 @@ Precisa do Node 20.19 ou mais novo.
   [game-icons.net](https://game-icons.net) (Lorc, Delapouite e outros), licença
   [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
 - Dados em 2D (d4 a d20): portados do Overlay Dinâmico de Lives.
+- Dados 3D: [dice-box-threejs](https://github.com/3d-dice/dice-box-threejs) (MIT), com [three.js](https://threejs.org)
+  (MIT) e [cannon-es](https://github.com/pmndrs/cannon-es) (MIT).
 - Arrastar para reordenar: [Angular CDK](https://material.angular.dev/cdk/drag-drop) (MIT).
