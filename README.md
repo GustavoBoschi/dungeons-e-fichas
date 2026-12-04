@@ -105,8 +105,8 @@ Com os **dados 3D** ligados, cada rolagem cai no meio da tela antes de ir para o
 vantagem, 2d6 e 1d8 no dano), na cor de quem rolou, quicando com física e com o barulho de dado na mesa. Quando param, o
 total aparece e só então a rolagem entra no chat. Os dados caem no número que o site sorteou, então o que se vê é o que vai
 para a mesa. Só quem rola vê a animação; os outros recebem a rolagem no chat. O botão do dado no alto do painel de rolagens
-liga e desliga, e o do alto-falante abre o volume do som (de 0 a 100%, com mudo e uma batida de amostra ao soltar a barra). As escolhas ficam no navegador de cada jogador (para quem pede menos movimento
-no sistema, começa desligado).
+liga e desliga, e o do alto-falante abre o volume do som (de 0 a 100%, com mudo e uma batida de amostra ao soltar a
+barra). As escolhas ficam no navegador de cada jogador (para quem pede menos movimento no sistema, começa desligado).
 
 ## A mesa do mestre
 
