@@ -32,8 +32,16 @@ const FISICA = {
 };
 /** Abaixo disto (unidades por segundo da biblioteca) a batida não faz som: é o dado assentando. */
 const VELOCIDADE_DO_SOM = 200;
-/** Quantas gravações há de cada tipo em `public/sons-dados` (`dado-1.mp3`..., `mesa-1.mp3`...). */
-const SONS = { dado: 15, mesa: 7 };
+/**
+ * Quantas gravações há de cada tipo em `public/sons-dados` (`dado-1.mp3`..., `mesa-1.mp3`...). Só entram batidas
+ * únicas: as gravações com duas batidas no mesmo arquivo soavam como eco.
+ */
+const SONS = { dado: 10, mesa: 7 };
+/**
+ * A batida na mesa é cortada aqui (s): o "toc" acaba em uns 50 ms e o resto da gravação é a ressonância da sala onde
+ * ela foi feita (até 270 ms), que soava como eco. Mantém o som inteiro até `CORTE_MESA[0]` e some até `CORTE_MESA[1]`.
+ */
+const CORTE_MESA = [0.05, 0.11] as const;
 
 export interface Lance3d {
   notacao: string;
@@ -176,12 +184,15 @@ export class Dados3dService {
     try {
       if (!this.audio) {
         this.audio = new AudioContext();
-        // Um compressor na saída: várias batidas juntas não estouram e as fracas ainda se ouvem.
+        // Um limitador na saída: só segura os picos de várias batidas juntas, sem levantar o fim baixo das gravações.
         const compressor = this.audio.createDynamicsCompressor();
-        compressor.threshold.value = -20;
-        compressor.ratio.value = 3;
+        compressor.threshold.value = -6;
+        compressor.knee.value = 0;
+        compressor.ratio.value = 20;
+        compressor.attack.value = 0.001;
+        compressor.release.value = 0.05;
         this.saida = this.audio.createGain();
-        this.saida.gain.value = 1.4;
+        this.saida.gain.value = 1;
         this.saida.connect(compressor).connect(this.audio.destination);
         void this.carregarSons(this.audio);
       }
@@ -213,8 +224,8 @@ export class Dados3dService {
 
   /**
    * Uma batida: uma das gravações sorteada (dado contra dado ou dado na mesa), mais alta quanto mais rápido o dado
-   * vinha e com a velocidade de reprodução um pouco variada para duas batidas não soarem iguais. Batidas a menos de
-   * 20 ms uma da outra viram uma só.
+   * vinha e com a velocidade de reprodução um pouco variada para duas batidas não soarem iguais; na mesa, sem a
+   * ressonância do fim (`CORTE_MESA`). Batidas a menos de 20 ms uma da outra viram uma só.
    */
   private batida(velocidade: number, dadoComDado: boolean): void {
     const ctx = this.audio;
@@ -228,9 +239,16 @@ export class Dados3dService {
     fonte.buffer = lista[Math.floor(Math.random() * lista.length)];
     fonte.playbackRate.value = 0.92 + Math.random() * 0.16;
     const ganho = ctx.createGain();
-    ganho.gain.value = Math.min(Math.max(velocidade / 2500, 0.12), 1);
+    const volume = Math.min(Math.max(velocidade / 2500, 0.12), 1);
+    ganho.gain.setValueAtTime(volume, agora);
     fonte.connect(ganho).connect(saida);
+    // `stop` só vale depois de `start` (antes, o navegador recusa com erro).
     fonte.start(agora);
+    if (!dadoComDado) {
+      ganho.gain.setValueAtTime(volume, agora + CORTE_MESA[0]);
+      ganho.gain.linearRampToValueAtTime(0, agora + CORTE_MESA[1]);
+      fonte.stop(agora + CORTE_MESA[1]);
+    }
   }
 }
 
