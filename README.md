@@ -212,8 +212,9 @@ com o site: cada pessoa escolhe o próprio PDF uma vez, e ele fica guardado só 
     conta e que itens só passam entre fichas da mesma mesa, com o nome verdadeiro de quem entregou. As fichas de inimigo só o
     mestre lê, e na iniciativa cada jogador escreve só a linha do próprio personagem.
 - **Dados 3D** com [dice-box-threejs](https://github.com/3d-dice/dice-box-threejs) (three.js e cannon-es), baixado só na
-  primeira rolagem. O resultado é sempre o sorteio do site; a biblioteca recebe o número e escolhe só como o dado cai. O
-  som é gerado na hora pelo navegador (Web Audio), sem arquivos de áudio.
+  primeira rolagem, com a física ajustada para dado de resina (pesado, quica pouco, para logo). O resultado é sempre o
+  sorteio do site; a biblioteca recebe o número e escolhe só como o dado cai. O som são gravações de dados de verdade
+  (dado contra dado e dado na mesa de madeira), tocadas pelo Web Audio com o volume pela força de cada batida.
 - **Câmeras com WebRTC**, feitas do zero: cada par de pessoas tem uma conexão direta entre os navegadores. O Firestore só ajuda
   os dois lados a se acharem; o vídeo nunca passa por ele.
 - **Testes:** a lógica de regras (cálculos, dados, magias, grade das câmeras, chat) é pura e testada com Vitest.
@@ -263,4 +264,6 @@ Precisa do Node 20.19 ou mais novo.
 - Dados em 2D (d4 a d20): portados do Overlay Dinâmico de Lives.
 - Dados 3D: [dice-box-threejs](https://github.com/3d-dice/dice-box-threejs) (MIT), com [three.js](https://threejs.org)
   (MIT) e [cannon-es](https://github.com/pmndrs/cannon-es) (MIT).
+- Sons dos dados: as gravações que vêm com o dice-box-threejs (MIT), herdadas do
+  [Major's 3D Dice](https://majorvictory.github.io/3DDiceRoller/).
 - Arrastar para reordenar: [Angular CDK](https://material.angular.dev/cdk/drag-drop) (MIT).

@@ -13,6 +13,27 @@ const SUMIR_MS = 250;
 const LIMITE_MS = 9000;
 /** Rolagens esperando a vez: com mais que isto na fila, as próximas vão direto para o chat. */
 const MAX_NA_FILA = 3;
+/** Acabamento brilhante de resina (o "glass" da biblioteca: pouca aspereza, sem metal). */
+const MATERIAL = 'glass';
+/**
+ * A física dos dados. `gravidade` multiplica 9,8 (unidades da biblioteca); `tamanho` é o `baseScale` (px); `forca`, a
+ * do arremesso; os quiques são a restituição (0 a 1); `paradoPor` é quanto tempo (s) o dado fica parado até contar.
+ */
+const FISICA = {
+  gravidade: 900,
+  tamanho: 125,
+  forca: 1.3,
+  quiqueNaMesa: 0.3,
+  quiqueNaParede: 0.45,
+  atrito: 0.75,
+  freioAoAndar: 0.2,
+  freioAoGirar: 0.3,
+  paradoPor: 0.3,
+};
+/** Abaixo disto (unidades por segundo da biblioteca) a batida não faz som: é o dado assentando. */
+const VELOCIDADE_DO_SOM = 200;
+/** Quantas gravações há de cada tipo em `public/sons-dados` (`dado-1.mp3`..., `mesa-1.mp3`...). */
+const SONS = { dado: 15, mesa: 7 };
 
 export interface Lance3d {
   notacao: string;
@@ -39,7 +60,9 @@ export class Dados3dService {
   private fila: Promise<void> = Promise.resolve();
   private naFila = 0;
   private audio: AudioContext | null = null;
+  private saida: GainNode | null = null;
   private ultimaBatida = 0;
+  private readonly sons: { dado: AudioBuffer[]; mesa: AudioBuffer[] } = { dado: [], mesa: [] };
 
   ligar(ligar: boolean): void {
     this.ligado.set(ligar);
@@ -81,7 +104,7 @@ export class Dados3dService {
         background: fundo.hex,
         outline: fundo.hex,
         texture: 'none',
-        material: 'plastic',
+        material: MATERIAL,
       },
     });
     this.placar.classList.remove('aparece');
@@ -126,27 +149,42 @@ export class Dados3dService {
     this.camada = camada;
     this.placar = placar;
     const caixa = new Caixa('#dados-3d', {
-      // Sem os sons da biblioteca (arquivos de áudio): o som é gerado aqui, em `batida`.
+      // O som da biblioteca fica desligado: ela trava a abertura até baixar todas as gravações e não toca duas iguais
+      // juntas. As mesmas gravações tocam aqui, em `batida`.
       sounds: false,
       shadows: true,
       theme_surface: 'green-felt',
-      theme_material: 'plastic',
-      gravity_multiplier: 400,
-      baseScale: 150,
-      strength: 1.2,
+      theme_material: MATERIAL,
+      gravity_multiplier: FISICA.gravidade,
+      baseScale: FISICA.tamanho,
+      strength: FISICA.forca,
     });
     await caixa.initialize();
     caixa.resizeWorld();
-    caixa.eventCollide = ({ body }) => {
+    pesarOsDados(caixa);
+    caixa.eventCollide = ({ body, target }) => {
       if (caixa.animstate === 'simulate' || !this.som()) return;
-      this.batida(body?.velocity?.length() ?? 0);
+      // Na batida contra a mesa, o outro corpo é a mesa (parada): a velocidade que conta é a do dado.
+      const velocidade = Math.max(body?.velocity?.length() ?? 0, target?.velocity?.length() ?? 0);
+      this.batida(velocidade, (body?.mass ?? 0) > 0 && (target?.mass ?? 0) > 0);
     };
     return caixa;
   }
 
+  /** Abre o áudio (precisa nascer de um clique) e começa a baixar as gravações, uma vez só. */
   private prepararAudio(): void {
     try {
-      this.audio ??= new AudioContext();
+      if (!this.audio) {
+        this.audio = new AudioContext();
+        // Um compressor na saída: várias batidas juntas não estouram e as fracas ainda se ouvem.
+        const compressor = this.audio.createDynamicsCompressor();
+        compressor.threshold.value = -20;
+        compressor.ratio.value = 3;
+        this.saida = this.audio.createGain();
+        this.saida.gain.value = 1.4;
+        this.saida.connect(compressor).connect(this.audio.destination);
+        void this.carregarSons(this.audio);
+      }
       if (this.audio.state === 'suspended') void this.audio.resume();
     } catch {
       this.audio = null;
@@ -154,41 +192,67 @@ export class Dados3dService {
   }
 
   /**
-   * O estalo de um dado batendo: um sopro curto de ruído filtrado (o plástico) mais um tique agudo, mais alto quanto
-   * mais rápido o dado vinha. Batidas a menos de 35 ms uma da outra viram uma só.
+   * As gravações de dado de verdade (as da biblioteca dos dados 3D, copiadas para `public/sons-dados`): batidas de
+   * dado de resina contra dado e de dado numa mesa de madeira. Cada uma entra na lista assim que chega, então as
+   * primeiras batidas já tocam enquanto o resto baixa.
    */
-  private batida(velocidade: number): void {
-    const ctx = this.audio;
-    if (!ctx || velocidade < 250) return;
-    const agora = ctx.currentTime;
-    if (agora - this.ultimaBatida < 0.035) return;
-    this.ultimaBatida = agora;
-    const volume = Math.min(velocidade / 6000, 0.5);
-    const duracao = 0.05;
-    const ruido = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * duracao), ctx.sampleRate);
-    const dados = ruido.getChannelData(0);
-    for (let i = 0; i < dados.length; i++)
-      dados[i] = (Math.random() * 2 - 1) * (1 - i / dados.length) ** 3;
-    const fonte = ctx.createBufferSource();
-    fonte.buffer = ruido;
-    const filtro = ctx.createBiquadFilter();
-    filtro.type = 'bandpass';
-    filtro.frequency.value = 2200 + Math.random() * 1800;
-    filtro.Q.value = 1.4;
-    const ganho = ctx.createGain();
-    ganho.gain.setValueAtTime(volume, agora);
-    ganho.gain.exponentialRampToValueAtTime(0.001, agora + duracao);
-    fonte.connect(filtro).connect(ganho).connect(ctx.destination);
-    fonte.start(agora);
-    const tique = ctx.createOscillator();
-    tique.frequency.value = 3200 + Math.random() * 1500;
-    const ganhoTique = ctx.createGain();
-    ganhoTique.gain.setValueAtTime(volume * 0.25, agora);
-    ganhoTique.gain.exponentialRampToValueAtTime(0.001, agora + 0.02);
-    tique.connect(ganhoTique).connect(ctx.destination);
-    tique.start(agora);
-    tique.stop(agora + 0.03);
+  private async carregarSons(ctx: AudioContext): Promise<void> {
+    const baixar = async (nome: string, lista: AudioBuffer[]) => {
+      try {
+        const resposta = await fetch(new URL('sons-dados/' + nome, document.baseURI));
+        lista.push(await ctx.decodeAudioData(await resposta.arrayBuffer()));
+      } catch {
+        // Uma gravação que falhou só fica de fora; as outras tocam.
+      }
+    };
+    await Promise.all([
+      ...Array.from({ length: SONS.dado }, (_, i) => baixar(`dado-${i + 1}.mp3`, this.sons.dado)),
+      ...Array.from({ length: SONS.mesa }, (_, i) => baixar(`mesa-${i + 1}.mp3`, this.sons.mesa)),
+    ]);
   }
+
+  /**
+   * Uma batida: uma das gravações sorteada (dado contra dado ou dado na mesa), mais alta quanto mais rápido o dado
+   * vinha e com a velocidade de reprodução um pouco variada para duas batidas não soarem iguais. Batidas a menos de
+   * 20 ms uma da outra viram uma só.
+   */
+  private batida(velocidade: number, dadoComDado: boolean): void {
+    const ctx = this.audio;
+    const saida = this.saida;
+    const lista = dadoComDado ? this.sons.dado : this.sons.mesa;
+    if (!ctx || !saida || !lista.length || velocidade < VELOCIDADE_DO_SOM) return;
+    const agora = ctx.currentTime;
+    if (agora - this.ultimaBatida < 0.02) return;
+    this.ultimaBatida = agora;
+    const fonte = ctx.createBufferSource();
+    fonte.buffer = lista[Math.floor(Math.random() * lista.length)];
+    fonte.playbackRate.value = 0.92 + Math.random() * 0.16;
+    const ganho = ctx.createGain();
+    ganho.gain.value = Math.min(Math.max(velocidade / 2500, 0.12), 1);
+    fonte.connect(ganho).connect(saida);
+    fonte.start(agora);
+  }
+}
+
+/**
+ * Deixa os dados pesados como os de resina: quicam pouco nas paredes e na mesa, giram menos tempo e param logo
+ * (a biblioteca vem com paredes que devolvem toda a força e espera quase um segundo parado antes de dar o resultado).
+ * Vale também para a simulação que decide como os dados caem, porque os dois passam por `addBody`.
+ */
+function pesarOsDados(caixa: DiceBox): void {
+  for (const contato of caixa.world.contactmaterials) {
+    contato.restitution = contato.restitution >= 1 ? FISICA.quiqueNaParede : FISICA.quiqueNaMesa;
+    contato.friction = FISICA.atrito;
+  }
+  const adicionar = caixa.world.addBody.bind(caixa.world);
+  caixa.world.addBody = (corpo) => {
+    if (corpo.mass > 0) {
+      corpo.linearDamping = FISICA.freioAoAndar;
+      corpo.angularDamping = FISICA.freioAoGirar;
+      corpo.sleepTimeLimit = FISICA.paradoPor;
+    }
+    adicionar(corpo);
+  };
 }
 
 function esperar(ms: number): Promise<void> {
