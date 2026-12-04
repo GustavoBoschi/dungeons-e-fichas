@@ -7,7 +7,9 @@ import {
   input,
   output,
   signal,
+  viewChild,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { ChatRolagens } from '../../componentes/chat-rolagens';
 import { Iniciativa, NaIniciativa } from '../../componentes/iniciativa';
 import { EntregasService } from '../../servicos/entregas.service';
@@ -29,13 +31,14 @@ const LARGURA_MINIMA = 280;
  */
 @Component({
   selector: 'app-painel-rolagens',
-  imports: [ChatRolagens, SeletorCor, Iniciativa],
+  imports: [ChatRolagens, SeletorCor, Iniciativa, NgTemplateOutlet],
   templateUrl: './painel-rolagens.html',
   host: {
     class: 'painel-rolagens',
     role: 'complementary',
     'aria-label': 'Rolagens',
     '[style.width.px]': 'largura()',
+    '(document:click)': 'fecharVolumeFora($event)',
   },
 })
 export class PainelRolagens {
@@ -54,6 +57,9 @@ export class PainelRolagens {
   protected readonly largura = signal(lerLocal<number>(CHAVE_LARGURA) ?? LARGURA_PADRAO);
   protected readonly corAtual = computed(() => this.estado.personagem()?.corRolagens ?? '');
   protected readonly invalida = signal(false);
+  /** A barra de volume dos dados aberta. */
+  protected readonly volumeAberto = signal(false);
+  private readonly volume = viewChild<ElementRef<HTMLElement>>('volume');
   /** A ficha aberta, quando é de quem está vendo: o filtro "Minhas" do chat. */
   protected readonly minhaFicha = computed(() =>
     this.estado.somenteLeitura() ? '' : (this.estado.personagem()?.id ?? ''),
@@ -69,6 +75,13 @@ export class PainelRolagens {
   protected readonly editaveis = computed(
     () => new Set(this.minhaFicha() ? [this.minhaFicha()] : []),
   );
+
+  /** Fecha a barra de volume ao clicar fora dela. */
+  protected fecharVolumeFora(evento: MouseEvent): void {
+    const caixa = this.volume()?.nativeElement;
+    if (this.volumeAberto() && caixa && !evento.composedPath().includes(caixa))
+      this.volumeAberto.set(false);
+  }
 
   constructor() {
     // A cor da ficha aberta vai em cada rolagem.

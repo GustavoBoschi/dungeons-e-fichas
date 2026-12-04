@@ -69,3 +69,37 @@
 .botao-alterna[aria-pressed='true'] {
   color: var(--destaque);
 }
+
+// O volume do som dos dados: a barra abre embaixo do alto-falante, alinhada à direita do botão.
+.volume-dados {
+  position: relative;
+}
+
+.volume-dados-painel {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 6px;
+  border: 1px solid var(--linha);
+  border-radius: 4px;
+  background: var(--barra);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  input[type='range'] {
+    width: 130px;
+    accent-color: var(--destaque);
+    cursor: pointer;
+  }
+}
+
+.volume-dados-valor {
+  min-width: 4ch;
+  text-align: right;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--tinta-suave);
+}

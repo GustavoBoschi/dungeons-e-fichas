@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { corDosNumeros, MAX_DADOS_3D, notacaoDos3d } from './dados-3d';
+import {
+  corDosNumeros,
+  ganhoDoVolume,
+  MAX_DADOS_3D,
+  notacaoDos3d,
+  VOLUME_PADRAO,
+  volumeInicial,
+} from './dados-3d';
 
 describe('notacaoDos3d', () => {
   it('um d20 cai no número sorteado', () => {
@@ -77,5 +84,27 @@ describe('corDosNumeros', () => {
   it('número branco em dado escuro e escuro em dado claro', () => {
     expect(corDosNumeros(40, 60, 160)).toBe('#ffffff');
     expect(corDosNumeros(240, 220, 120)).toBe('#1a1a1e');
+  });
+});
+
+describe('volume dos dados', () => {
+  it('sem nada guardado vale o padrão; com o som antigo desligado, começa em 0', () => {
+    expect(volumeInicial(null, null)).toBe(VOLUME_PADRAO);
+    expect(volumeInicial(null, true)).toBe(VOLUME_PADRAO);
+    expect(volumeInicial(null, false)).toBe(0);
+  });
+
+  it('o volume guardado vale, preso entre 0 e 100', () => {
+    expect(volumeInicial(35, false)).toBe(35);
+    expect(volumeInicial(140, null)).toBe(100);
+    expect(volumeInicial(-5, null)).toBe(0);
+    expect(volumeInicial(Number.NaN, null)).toBe(VOLUME_PADRAO);
+  });
+
+  it('o ganho sobe ao quadrado, de 0 a 1,5', () => {
+    expect(ganhoDoVolume(0)).toBe(0);
+    expect(ganhoDoVolume(50)).toBeCloseTo(0.375);
+    expect(ganhoDoVolume(100)).toBe(1.5);
+    expect(ganhoDoVolume(150)).toBe(1.5);
   });
 });

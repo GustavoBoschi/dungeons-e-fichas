@@ -38,27 +38,58 @@
       </svg>
     </button>
     @if (dados3d.ligado()) {
-      <button
-        type="button"
-        class="botao-icone botao-alterna"
-        [attr.aria-pressed]="dados3d.som()"
-        (click)="dados3d.ligarSom(!dados3d.som())"
-        [title]="dados3d.som() ? 'Som dos dados ligado' : 'Som dos dados desligado'"
-        aria-label="Som dos dados"
-      >
-        @if (dados3d.som()) {
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
-            <path d="M15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11" />
-          </svg>
-        } @else {
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
-            <path d="M16 9.5l5 5M21 9.5l-5 5" />
-          </svg>
+      <!-- O volume do som dos dados: o alto-falante abre a barra; o botão dentro dela tira e volta o som. -->
+      <div class="volume-dados" #volume (keydown.escape)="volumeAberto.set(false)">
+        <button
+          type="button"
+          class="botao-icone botao-alterna"
+          [attr.aria-pressed]="dados3d.som()"
+          [attr.aria-expanded]="volumeAberto()"
+          (click)="volumeAberto.set(!volumeAberto())"
+          [title]="'Volume dos dados: ' + dados3d.volume() + '%'"
+          aria-label="Volume dos dados"
+        >
+          <ng-container *ngTemplateOutlet="altoFalante" />
+        </button>
+        @if (volumeAberto()) {
+          <div class="volume-dados-painel" role="group" aria-label="Volume dos dados">
+            <button
+              type="button"
+              class="botao-icone"
+              (click)="dados3d.alternarMudo()"
+              [attr.aria-label]="dados3d.som() ? 'Tirar o som dos dados' : 'Voltar o som dos dados'"
+              [title]="dados3d.som() ? 'Tirar o som' : 'Voltar o som'"
+            >
+              <ng-container *ngTemplateOutlet="altoFalante" />
+            </button>
+            <input
+              type="range"
+              min="0"
+              max="100"
+              step="5"
+              [value]="dados3d.volume()"
+              (input)="dados3d.mudarVolume(+$any($event.target).value)"
+              (change)="dados3d.testarVolume()"
+              aria-label="Volume do som dos dados"
+            />
+            <span class="volume-dados-valor">{{ dados3d.volume() }}%</span>
+          </div>
         }
-      </button>
+      </div>
     }
+    <!-- O alto-falante com as ondas pelo volume: sem som, baixo ou alto. -->
+    <ng-template #altoFalante>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
+        @if (!dados3d.som()) {
+          <path d="M16 9.5l5 5M21 9.5l-5 5" />
+        } @else if (dados3d.volume() <= 50) {
+          <path d="M15.5 9a4 4 0 010 6" />
+        } @else {
+          <path d="M15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11" />
+        }
+      </svg>
+    </ng-template>
     <button
       type="button"
       class="botao-icone"

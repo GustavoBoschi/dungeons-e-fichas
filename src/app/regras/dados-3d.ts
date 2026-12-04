@@ -43,3 +43,25 @@ export function corDosNumeros(r: number, g: number, b: number): string {
   const luz = 0.2126 * canal(r) + 0.7152 * canal(g) + 0.0722 * canal(b);
   return luz > 0.4 ? '#1a1a1e' : '#ffffff';
 }
+
+/** O volume (0 a 100) que vale quando a pessoa ainda não escolheu nenhum. */
+export const VOLUME_PADRAO = 80;
+
+/**
+ * O volume guardado neste navegador. Quem só tinha o interruptor antigo do som (`somLigado`) desligado continua sem
+ * som; sem nada guardado, vale o padrão.
+ */
+export function volumeInicial(salvo: number | null, somLigado: boolean | null): number {
+  if (typeof salvo === 'number' && Number.isFinite(salvo))
+    return Math.min(Math.max(Math.round(salvo), 0), 100);
+  return somLigado === false ? 0 : VOLUME_PADRAO;
+}
+
+/**
+ * O ganho do som para um volume de 0 a 100. Sobe ao quadrado, como os controles de volume costumam fazer: o começo da
+ * barra dá ajuste fino nos volumes baixos. 100 vai a 1,5 (mais alto que as gravações como vieram).
+ */
+export function ganhoDoVolume(volume: number): number {
+  const v = Math.min(Math.max(volume, 0), 100) / 100;
+  return 1.5 * v * v;
+}

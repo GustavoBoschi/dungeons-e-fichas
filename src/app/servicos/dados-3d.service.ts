@@ -1,10 +1,12 @@
-import { Injectable, signal } from '@angular/core';
+import { computed, Injectable, signal } from '@angular/core';
 import type DiceBox from '@3d-dice/dice-box-threejs';
-import { corDosNumeros } from '../regras/dados-3d';
+import { corDosNumeros, ganhoDoVolume, VOLUME_PADRAO, volumeInicial } from '../regras/dados-3d';
 import { gravarLocal, lerLocal } from './armazenamento';
 
 const CHAVE_LIGADO = 'fichas.dados3d';
+/** O interruptor antigo do som (só lido, para quem o tinha desligado continuar sem som). */
 const CHAVE_SOM = 'fichas.dados3dSom';
+const CHAVE_VOLUME = 'fichas.dados3dVolume';
 /** Quanto tempo o total fica na tela depois que os dados param, antes de ir para o chat (ms). */
 const TOTAL_NA_TELA_MS = 1300;
 /** Os dados somem nisto (ms; igual à transição de `.dados-3d`). */
@@ -60,7 +62,13 @@ export interface Lance3d {
 export class Dados3dService {
   /** Preferência deste navegador; começa desligada para quem pede menos movimento no sistema. */
   readonly ligado = signal(lerLocal<boolean>(CHAVE_LIGADO) ?? !menosMovimento());
-  readonly som = signal(lerLocal<boolean>(CHAVE_SOM) ?? true);
+  /** Volume do som dos dados, de 0 (sem som) a 100; preferência deste navegador. */
+  readonly volume = signal(
+    volumeInicial(lerLocal<number>(CHAVE_VOLUME), lerLocal<boolean>(CHAVE_SOM)),
+  );
+  readonly som = computed(() => this.volume() > 0);
+  /** O volume de antes do mudo, para o botão de mudo voltar a ele. */
+  private volumeAntesDoMudo = VOLUME_PADRAO;
 
   private caixa: Promise<DiceBox | null> | null = null;
   private camada: HTMLElement | null = null;
@@ -71,15 +79,37 @@ export class Dados3dService {
   private saida: GainNode | null = null;
   private ultimaBatida = 0;
   private readonly sons: { dado: AudioBuffer[]; mesa: AudioBuffer[] } = { dado: [], mesa: [] };
+  private carregandoSons: Promise<void> | null = null;
 
   ligar(ligar: boolean): void {
     this.ligado.set(ligar);
     gravarLocal(CHAVE_LIGADO, ligar);
   }
 
-  ligarSom(ligar: boolean): void {
-    this.som.set(ligar);
-    gravarLocal(CHAVE_SOM, ligar);
+  mudarVolume(volume: number): void {
+    const v = volumeInicial(volume, null);
+    this.volume.set(v);
+    gravarLocal(CHAVE_VOLUME, v);
+    if (this.saida) this.saida.gain.value = ganhoDoVolume(v);
+  }
+
+  /** Sem som, ou de volta ao volume de antes. */
+  alternarMudo(): void {
+    if (this.som()) {
+      this.volumeAntesDoMudo = this.volume();
+      this.mudarVolume(0);
+    } else {
+      this.mudarVolume(this.volumeAntesDoMudo || VOLUME_PADRAO);
+    }
+  }
+
+  /** Uma batida de amostra no volume escolhido (ao soltar a barra), para a pessoa ouvir como ficou. */
+  async testarVolume(): Promise<void> {
+    if (!this.som()) return;
+    this.prepararAudio();
+    await this.carregandoSons;
+    this.ultimaBatida = 0;
+    this.batida(2500, false);
   }
 
   /** Rola na tela e resolve quando a rolagem pode ir para o chat (nunca rejeita). */
@@ -192,9 +222,9 @@ export class Dados3dService {
         compressor.attack.value = 0.001;
         compressor.release.value = 0.05;
         this.saida = this.audio.createGain();
-        this.saida.gain.value = 1;
+        this.saida.gain.value = ganhoDoVolume(this.volume());
         this.saida.connect(compressor).connect(this.audio.destination);
-        void this.carregarSons(this.audio);
+        this.carregandoSons = this.carregarSons(this.audio);
       }
       if (this.audio.state === 'suspended') void this.audio.resume();
     } catch {
