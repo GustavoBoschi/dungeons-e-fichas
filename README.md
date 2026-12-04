@@ -96,10 +96,22 @@ ninguém rola nela. Quem edita e rola é sempre quem é dono da ficha.
 ## Câmeras
 
 O site tem chamada de vídeo própria, só com imagem (a voz fica no programa que a mesa já usa). Na mesa, cada câmera aparece
-no lugar do personagem. Na ficha, o botão **Câmeras** abre uma janelinha por cima da folha, que se arrasta para qualquer lugar
-e muda de tamanho pelas bordas, com os quadros se rearrumando para caber, como no Discord. Ela também se **encaixa na lateral**,
-em cima das rolagens, como uma chamada com o chat embaixo, e se solta de novo quando você quiser. As câmeras ainda podem ir para
-uma janela à parte do navegador, para levar a outro monitor.
+no lugar do personagem, em cima da vida e da CA dele.
+
+![As câmeras numa janela à parte: Elara Vane, Mestre e Thorin Brasa em quadros 16:9](docs/prints/janela.png)
+
+As câmeras vão para uma **janela à parte** do navegador, para levar a outro monitor, e ali ficam como numa call do Discord:
+quadros 16:9 do mesmo tamanho, o maior que cabe, refeitos a cada vez que a janela muda de tamanho ou alguém entra e sai. Cada
+quadro leva o nome do personagem no canto; quem desliga a câmera vira um círculo com a inicial. Os controles aparecem numa
+barrinha embaixo quando o mouse passa pela janela.
+
+![A ficha da Elara com as câmeras encaixadas na lateral, em cima do chat de rolagens](docs/prints/ficha-cameras.png)
+
+Na ficha, o botão **Câmeras** abre uma janelinha por cima da folha, que se arrasta para qualquer lugar e muda de tamanho
+pelas bordas. Ela também se **encaixa na lateral**, em cima das rolagens, como uma chamada com o chat embaixo, e se solta de
+novo quando você quiser. O X fecha e sai da chamada.
+
+_Nos prints, as imagens das câmeras são ilustrações._
 
 ## Temas
 

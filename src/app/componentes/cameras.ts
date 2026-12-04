@@ -374,7 +374,7 @@ const CHAVE_JANELA = 'fichas.camerasJanela';
         <video [appFluxo]="p.stream" autoplay playsinline muted></video>
         <span class="camera-inicial" aria-hidden="true">{{ inicial(p.nome) }}</span>
         <span class="camera-nome">
-          {{ p.local ? p.nome + ' (você)' : p.nome }}
+          {{ p.local && !desencaixada() ? p.nome + ' (você)' : p.nome }}
           @if (!p.local && !p.conectado) {
             <small>conectando…</small>
           }
@@ -437,11 +437,12 @@ export class Cameras {
     if (!area?.largura || !area.altura) return null;
     // O espaço entre os quadros é o do CSS de cada lugar (8 px na janela à parte, 6 na janelinha).
     const espaco = this.desencaixada() ? 8 : 6;
+    const proporcao = this.desencaixada() ? 16 / 9 : 4 / 3;
     return melhorGrade(
       this.chamada.participantes().length,
       area.largura,
       area.altura,
-      4 / 3,
+      proporcao,
       espaco,
     );
   });
@@ -577,11 +578,11 @@ export class Cameras {
     doc.body.append(palco);
     tocarVideos(palco);
     janela.addEventListener('pagehide', () => this.devolver(palco));
-    // A área das câmeras é a janela menos a margem (8 px de cada lado).
+    // A área das câmeras é a janela menos a margem (12 px de cada lado, a do `.cameras-janela`).
     const medir = () =>
       this.areaDaJanela.set({
-        largura: Math.max(0, janela!.innerWidth - 16),
-        altura: Math.max(0, janela!.innerHeight - 16),
+        largura: Math.max(0, janela!.innerWidth - 24),
+        altura: Math.max(0, janela!.innerHeight - 24),
       });
     medir();
     janela.addEventListener('resize', medir);

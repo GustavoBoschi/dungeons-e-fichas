@@ -976,7 +976,7 @@ video.espelho {
 .cameras-janela {
   margin: 0;
   height: 100vh;
-  padding: 8px;
+  padding: 12px;
   box-sizing: border-box;
   overflow: hidden;
   background: var(--mesa);
@@ -989,21 +989,33 @@ video.espelho {
     flex-direction: column;
     gap: 8px;
   }
+  // Os controles, como numa call do Discord: uma barrinha embaixo, no meio, que aparece com o mouse na janela.
   .palco-janela-barra {
     position: absolute;
-    top: 8px;
-    right: 8px;
+    left: 50%;
+    bottom: 14px;
     z-index: 2;
     display: flex;
-    gap: 4px;
-    padding: 4px;
-    border-radius: 8px;
-    background: color-mix(in srgb, var(--papel) 85%, transparent);
+    gap: 6px;
+    padding: 6px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--papel) 90%, transparent);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    transform: translate(-50%, 6px);
+    transition:
+      opacity 0.15s,
+      transform 0.15s;
     .botao-icone {
       border: 1px solid var(--linha-fina);
     }
   }
-  // Como no Discord: quadros do mesmo tamanho (calculado a cada mudança da janela), centralizados.
+  &:hover .palco-janela-barra,
+  .palco-janela-barra:focus-within {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  // Quadros 16:9 do mesmo tamanho, o maior que cabe na janela (refeito a cada mudança de tamanho), centralizados.
   .cameras-grade {
     flex: 1;
     min-height: 0;
@@ -1014,18 +1026,37 @@ video.espelho {
     gap: 8px;
     li {
       flex: 0 0 var(--quadro-l, 320px);
-      height: var(--quadro-a, 240px);
+      height: var(--quadro-a, 180px);
     }
   }
   .camera {
     height: 100%;
     aspect-ratio: auto;
+    border-radius: 8px;
+    // O tamanho do círculo e do nome segue o do quadro.
+    container-type: size;
   }
+  // Câmera desligada: um círculo com a inicial no meio do quadro, como o avatar numa call.
+  .sem-imagem .camera-inicial {
+    inset: auto;
+    top: 50%;
+    left: 50%;
+    width: 38cqh;
+    height: 38cqh;
+    border-radius: 50%;
+    background: var(--destaque);
+    color: var(--sobre-destaque);
+    font-size: 22cqh;
+    line-height: 1;
+    transform: translate(-50%, -50%);
+  }
+  // O nome do personagem num rótulo no canto de baixo.
   .camera-nome {
-    font-size: 15px;
-  }
-  .camera-inicial {
-    font-size: 80px;
+    left: 8px;
+    bottom: 8px;
+    padding: 3px 9px;
+    border-radius: 6px;
+    font-size: 14px;
   }
   .camera-principal {
     flex: 1;
@@ -1039,6 +1070,7 @@ video.espelho {
     flex: none;
     li {
       flex-basis: 160px;
+      height: 90px;
     }
   }
 }
