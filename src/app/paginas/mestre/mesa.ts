@@ -16,6 +16,9 @@ import { Casca } from '../../componentes/casca';
 import { Cameras, FluxoVideo } from '../../componentes/cameras';
 import { corEscolhida } from '../../componentes/icones-habilidades';
 import { ChatRolagens } from '../../componentes/chat-rolagens';
+import { Iniciativa, NaIniciativa } from '../../componentes/iniciativa';
+import { JanelaInimigos } from '../../componentes/janela-inimigos';
+import { Inimigo } from '../../modelos/inimigo';
 import { CORES_DAS_ROLAGENS, Personagem } from '../../modelos/personagem';
 import { caDoPersonagem, cdDeMagia, percepcaoPassiva } from '../../regras/calculos';
 import { linkDoConvite } from '../../regras/links';
@@ -50,7 +53,16 @@ interface Observada {
  */
 @Component({
   selector: 'app-mesa',
-  imports: [RouterLink, NgTemplateOutlet, Casca, ChatRolagens, Cameras, FluxoVideo],
+  imports: [
+    RouterLink,
+    NgTemplateOutlet,
+    Casca,
+    ChatRolagens,
+    Cameras,
+    FluxoVideo,
+    Iniciativa,
+    JanelaInimigos,
+  ],
   templateUrl: './mesa.html',
 })
 export class MesaPagina {
@@ -95,6 +107,28 @@ export class MesaPagina {
   });
   /** Mensagens até este momento ficam escondidas nesta mesa (o "Limpar" do mestre, só na vista dele). */
   private readonly limpoAte = signal(0);
+  /** As fichas da mesa para a iniciativa (as que já carregaram, com o nome). */
+  protected readonly participantes = computed<NaIniciativa[]>(() => {
+    const fichas = this.fichas();
+    return (this.mesa()?.fichas ?? []).flatMap((id) =>
+      fichas[id] ? [{ id, nome: fichas[id]!.nome || 'Sem nome' }] : [],
+    );
+  });
+  /** As fichas da mesa que são desta conta: só essas linhas da iniciativa o jogador edita. */
+  protected readonly editaveis = computed(() => {
+    const ids = new Set(this.mesa()?.fichas ?? []);
+    return new Set(
+      this.fichasService
+        .fichas()
+        .filter((p) => ids.has(p.id))
+        .map((p) => p.id),
+    );
+  });
+  /** Os inimigos da mesa (só o mestre os ouve: as regras não deixam os jogadores lerem). */
+  protected readonly inimigos = signal<Inimigo[]>([]);
+  /** A janela dos inimigos (só o mestre) aberta. */
+  protected readonly inimigosAbertos = signal(false);
+  private pararInimigos: Cancelar | undefined;
 
   protected readonly mensagens = computed(() => {
     const filtro = this.filtro();
@@ -160,6 +194,19 @@ export class MesaPagina {
       const m = this.mesa();
       titulo.setTitle(m?.nome ? `${m.nome} | Mesa` : 'Mesa | Dungeons & Fichas');
     });
+
+    // Só o mestre ouve os inimigos.
+    effect(() => {
+      const m = this.mesa();
+      const mestre = this.souMestre();
+      this.pararInimigos?.();
+      this.pararInimigos = undefined;
+      this.inimigos.set([]);
+      if (m && mestre) {
+        this.pararInimigos = this.nuvem.observarInimigos(m.id, (l) => this.inimigos.set(l));
+      }
+    });
+    inject(DestroyRef).onDestroy(() => this.pararInimigos?.());
 
     // A mesa é uma tela de câmeras: a chamada continua enquanto ela estiver aberta.
     const cancelarRegistro = this.chamada.registrarTela();

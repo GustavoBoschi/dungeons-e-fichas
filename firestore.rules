@@ -48,7 +48,9 @@ service cloud.firestore {
     }
 
     function mesaValida() {
-      return request.resource.data.keys().hasOnly(['nome', 'fichas', 'criadaEm', 'dono'])
+      return request.resource.data.keys().hasOnly(['nome', 'fichas', 'criadaEm', 'dono', 'imagem'])
+        && (!('imagem' in request.resource.data)
+          || (request.resource.data.imagem is string && request.resource.data.imagem.size() < 300000))
         && request.resource.data.nome is string
         && request.resource.data.nome.size() <= 80
         && request.resource.data.fichas is list
@@ -102,6 +104,45 @@ service cloud.firestore {
       allow update: if idValido(mesa) && mesaValida() && donoAoEditar()
         && (ehDoDono() || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['fichas']));
       allow delete: if idValido(mesa) && resource != null && ehDoDono();
+
+      // O mestre desta mesa (a conta que a criou).
+      function mestreDaMesa() {
+        return get(/databases/$(database)/documents/mesas/$(mesa)).data.get('dono', null) == request.auth.uid;
+      }
+
+      // As fichas de inimigo: só o mestre lê e grava (os jogadores nunca veem os números).
+      match /inimigos/{inimigo} {
+        allow read, delete: if idValido(mesa) && mestreDaMesa();
+        allow create, update: if idValido(mesa) && idValido(inimigo) && mestreDaMesa()
+          && request.resource.data.keys().hasOnly(['json', 'nome', 'atualizadoEm'])
+          && request.resource.data.json is string
+          && request.resource.data.json.size() < 400000
+          && request.resource.data.nome is string
+          && request.resource.data.nome.size() <= 120
+          && request.resource.data.atualizadoEm is number;
+      }
+
+      // A iniciativa: todos da mesa leem. O mestre grava e apaga qualquer linha; o jogador, só a da ficha dele (o id
+      // da linha é o da ficha, que precisa estar nesta mesa, com o nome real dela).
+      match /iniciativa/{entrada} {
+        allow read: if idValido(mesa);
+        allow create, update: if idValido(mesa) && idValido(entrada)
+          && request.resource.data.keys().hasOnly(['nome', 'valor', 'tipo', 'uid', 'quando'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.nome is string
+          && request.resource.data.nome.size() <= 120
+          && (request.resource.data.valor == null || request.resource.data.valor is number)
+          && request.resource.data.quando is number
+          && request.resource.data.tipo in ['ficha', 'inimigo']
+          && (mestreDaMesa()
+            || (request.resource.data.tipo == 'ficha'
+              && get(/databases/$(database)/documents/fichas/$(entrada)).data.get('dono', null) == request.auth.uid
+              && get(/databases/$(database)/documents/fichas/$(entrada)).data.get('mesa', null) == mesa
+              && request.resource.data.nome == get(/databases/$(database)/documents/fichas/$(entrada)).data.get('nome', '')));
+        allow delete: if idValido(mesa)
+          && (mestreDaMesa()
+            || get(/databases/$(database)/documents/fichas/$(entrada)).data.get('dono', null) == request.auth.uid);
+      }
 
       // Câmeras: quem está na chamada. O vídeo em si vai direto entre os navegadores, nunca passa pelo banco.
       // Cada presença leva a conta de quem a gravou (`uid`): só ela a muda, e a ficha só vale se for dela. Uma presença

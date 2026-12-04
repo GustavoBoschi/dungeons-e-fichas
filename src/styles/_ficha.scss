@@ -1563,10 +1563,10 @@ textarea {
   align-items: flex-start;
 }
 
+// O tamanho do quadro vem do componente (quadrado no retrato, largo na capa da mesa).
 .recorte-quadro {
   position: relative;
-  width: var(--lado);
-  height: var(--lado);
+  flex: none;
   overflow: hidden;
   border-radius: 8px;
   background: var(--painel);
@@ -1631,6 +1631,12 @@ textarea {
   width: 72px;
   height: 72px;
   border-radius: 50%;
+}
+
+.previa-capa {
+  width: 250px;
+  height: 100px;
+  border-radius: 8px;
 }
 
 .previa-cartao {

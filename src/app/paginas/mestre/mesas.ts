@@ -101,13 +101,13 @@ function corDoId(id: string): string {
             @for (m of mesas.daPessoa(); track m.id) {
               @let gente = personagensDa(m.id);
               <li class="mesa-cartao" [style.--cor-mesa]="corDaMesa(m.id)">
-                <a
-                  class="mesa-capa"
-                  [routerLink]="['/mesa', m.id]"
-                  tabindex="-1"
-                  aria-hidden="true"
-                >
-                  <span class="mesa-capa-letra">{{ inicial(m.nome || 'Mesa') }}</span>
+                @let destino = m.papel === 'mestre' ? ['/mesa', m.id, 'painel'] : ['/mesa', m.id];
+                <a class="mesa-capa" [routerLink]="destino" tabindex="-1" aria-hidden="true">
+                  @if (imagemDa(m.id); as img) {
+                    <img class="mesa-capa-img" [src]="img" alt="" />
+                  } @else {
+                    <span class="mesa-capa-letra">{{ inicial(m.nome || 'Mesa') }}</span>
+                  }
                   <span
                     class="papel"
                     [class.mestre]="m.papel === 'mestre'"
@@ -117,7 +117,7 @@ function corDoId(id: string): string {
                   </span>
                 </a>
                 <div class="mesa-corpo">
-                  <a class="mesa-cartao-nome" [routerLink]="['/mesa', m.id]">{{
+                  <a class="mesa-cartao-nome" [routerLink]="destino">{{
                     m.nome || 'Mesa sem nome'
                   }}</a>
                   <p class="mesa-linha">
@@ -150,7 +150,7 @@ function corDoId(id: string): string {
                       Cancelar
                     </button>
                   } @else {
-                    <a class="botao principal" [routerLink]="['/mesa', m.id]">Abrir mesa</a>
+                    <a class="botao principal" [routerLink]="destino">Abrir mesa</a>
                     @if (mesas.minhas().has(m.id)) {
                       <button type="button" class="botao" (click)="copiarConvite(m.id)">
                         {{ conviteCopiado() === m.id ? 'Link copiado' : 'Convidar' }}
@@ -240,6 +240,11 @@ export class MesasPagina {
     return ids.map((id) => todos[id]).filter((p): p is Personagem => !!p);
   }
 
+  /** A capa que o mestre pôs na mesa ('' = a letra). */
+  protected imagemDa(mesaId: string): string {
+    return this.dasMesas()[mesaId]?.imagem ?? '';
+  }
+
   protected corDaMesa(id: string): string {
     return corEscolhida(corDoId(id), '--destaque');
   }
@@ -266,7 +271,7 @@ export class MesasPagina {
 
   protected criar(campo: HTMLInputElement): void {
     const id = this.mesas.criar(campo.value.trim() || 'Mesa sem nome');
-    this.router.navigate(['/mesa', id]);
+    this.router.navigate(['/mesa', id, 'painel']);
   }
 
   protected abrir(campo: HTMLInputElement): void {

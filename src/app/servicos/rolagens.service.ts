@@ -182,6 +182,16 @@ export class RolagensService {
     if (this.nuvem.ativa && this.ficha) {
       // Volta pelo observador na hora (o Firestore avisa antes mesmo de o servidor confirmar).
       this.nuvem.gravarRolagem(this.ficha.id, rolagem);
+      // A iniciativa rolada pelo site já entra na ordem do combate da mesa.
+      if (rolagem.rotulo === 'Iniciativa' && rolagem.d20 && this.mesaAcompanhada) {
+        this.nuvem.gravarIniciativa(
+          this.mesaAcompanhada,
+          this.ficha.id,
+          rolagem.personagem,
+          rolagem.d20.total,
+          'ficha',
+        );
+      }
       return;
     }
     this.locais.update((l) => [...l, rolagem].slice(-MAX_ROLAGENS));

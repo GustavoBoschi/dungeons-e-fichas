@@ -1,3 +1,5 @@
+import { Inimigo, normalizarInimigo } from '../modelos/inimigo';
+import { EntradaDeIniciativa } from '../regras/iniciativa';
 import { Injectable, signal } from '@angular/core';
 import type { FirebaseApp, FirebaseOptions } from 'firebase/app';
 import type { Auth } from 'firebase/auth';
@@ -23,6 +25,8 @@ export interface MesaRemota {
   fichas: string[];
   /** A conta do mestre (quem criou a mesa); '' = mesa antiga, sem dono. */
   dono: string;
+  /** A capa (`data:`, recortada larga); '' = sem capa. */
+  imagem?: string;
 }
 
 /** Quem está na chamada de câmeras de uma mesa. */
@@ -95,7 +99,10 @@ const CONFIGURACAO: FirebaseOptions | null = EMULADOR
  * - `fichas/{id}/rolagens/{id}`: `{ json, quando }`;
  * - `fichas/{id}/entregas/{id}`: `{ item, de, deNome, uid, quando }`, itens que outra ficha da mesma mesa entregou
  *   (só o dono da ficha que recebe lê; ao abrir a ficha, o item entra no inventário e a entrega é apagada);
- * - `mesas/{id}`: `{ nome, fichas: [ids], criadaEm }`;
+ * - `mesas/{id}`: `{ nome, fichas: [ids], criadaEm, imagem? }`;
+ * - `mesas/{id}/inimigos/{id}`: `{ json, nome, atualizadoEm }`, as fichas de inimigo (só o mestre lê e grava);
+ * - `mesas/{id}/iniciativa/{id}`: `{ nome, valor, tipo, uid, quando }`, a ordem do combate (todos da mesa leem; o
+ *   jogador grava a linha da ficha dele, cujo id é o da ficha; o mestre grava todas);
  * - `mesas/{id}/camera/{participante}`: `{ nome, camera, vivo }` (quem está na chamada);
  * - `mesas/{id}/sinais/{auto}`: `{ de, para, tipo, dados, quando }` (apagados ao serem lidos).
  *
@@ -472,6 +479,10 @@ export class NuvemService {
             nome: typeof dados['nome'] === 'string' ? dados['nome'] : '',
             fichas,
             dono: typeof dados['dono'] === 'string' ? dados['dono'] : '',
+            imagem:
+              typeof dados['imagem'] === 'string' && dados['imagem'].startsWith('data:image/')
+                ? dados['imagem']
+                : '',
           });
         },
         (e) => this.falhou(e),
@@ -486,6 +497,100 @@ export class NuvemService {
 
   renomearMesa(id: string, nome: string): Promise<void> {
     return this.gravar(({ fs, db }) => fs.updateDoc(fs.doc(db, 'mesas', id), { nome }));
+  }
+
+  /** A capa da mesa ('' tira). Só o mestre (as regras recusam os outros). */
+  definirImagemDaMesa(id: string, imagem: string): Promise<void> {
+    return this.gravar(({ fs, db }) =>
+      fs.updateDoc(fs.doc(db, 'mesas', id), { imagem: imagem || fs.deleteField() }),
+    );
+  }
+
+  // Inimigos da mesa (só o mestre) ---------------------------------------------------
+
+  observarInimigos(mesaId: string, aoMudar: (lista: Inimigo[]) => void): Cancelar {
+    return this.ouvir(({ fs, db }) =>
+      fs.onSnapshot(
+        fs.collection(db, 'mesas', mesaId, 'inimigos'),
+        (snap) => {
+          const lista: Inimigo[] = [];
+          for (const d of snap.docs) {
+            try {
+              lista.push({ ...normalizarInimigo(JSON.parse(d.data()['json'])), id: d.id });
+            } catch {
+              // Um inimigo estragado não derruba os outros.
+            }
+          }
+          aoMudar(lista.sort((a, b) => a.criadoEm - b.criadoEm));
+        },
+        (e) => this.falhou(e),
+      ),
+    );
+  }
+
+  gravarInimigo(mesaId: string, inimigo: Inimigo): Promise<void> {
+    return this.gravar(({ fs, db }) =>
+      fs.setDoc(fs.doc(db, 'mesas', mesaId, 'inimigos', inimigo.id), {
+        json: JSON.stringify(inimigo),
+        nome: inimigo.nome.slice(0, 120),
+        atualizadoEm: Date.now(),
+      }),
+    );
+  }
+
+  apagarInimigo(mesaId: string, id: string): Promise<void> {
+    return this.gravar(({ fs, db }) => fs.deleteDoc(fs.doc(db, 'mesas', mesaId, 'inimigos', id)));
+  }
+
+  // Iniciativa da mesa ---------------------------------------------------------------
+
+  observarIniciativa(mesaId: string, aoMudar: (lista: EntradaDeIniciativa[]) => void): Cancelar {
+    return this.ouvir(({ fs, db }) =>
+      fs.onSnapshot(
+        fs.collection(db, 'mesas', mesaId, 'iniciativa'),
+        (snap) =>
+          aoMudar(
+            snap.docs.map((d) => {
+              const x = d.data();
+              return {
+                id: d.id,
+                nome: typeof x['nome'] === 'string' ? x['nome'] : '',
+                valor: typeof x['valor'] === 'number' ? x['valor'] : null,
+                tipo: x['tipo'] === 'inimigo' ? 'inimigo' : 'ficha',
+                quando: typeof x['quando'] === 'number' ? x['quando'] : 0,
+              };
+            }),
+          ),
+        (e) => this.falhou(e),
+      ),
+    );
+  }
+
+  /** Uma linha da iniciativa: o jogador só a da ficha dele (com o nome dela); o mestre, qualquer uma. */
+  gravarIniciativa(
+    mesaId: string,
+    id: string,
+    nome: string,
+    valor: number | null,
+    tipo: 'ficha' | 'inimigo',
+  ): Promise<void> {
+    return this.gravar(({ fs, db, auth }) =>
+      fs.setDoc(fs.doc(db, 'mesas', mesaId, 'iniciativa', id), {
+        nome: nome.slice(0, 120),
+        valor,
+        tipo,
+        uid: auth.currentUser?.uid ?? '',
+        quando: Date.now(),
+      }),
+    );
+  }
+
+  apagarIniciativa(mesaId: string, ids: readonly string[]): Promise<void> {
+    return this.gravar(async ({ fs, db }) => {
+      const lote = fs.writeBatch(db);
+      for (const id of ids) lote.delete(fs.doc(db, 'mesas', mesaId, 'iniciativa', id));
+      await lote.commit();
+    });
   }
 
   adicionarFichaNaMesa(mesaId: string, fichaId: string): Promise<void> {

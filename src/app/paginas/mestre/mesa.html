@@ -45,6 +45,16 @@
             </button>
           </div>
           @if (souMestre()) {
+            <a class="botao" [routerLink]="['/mesa', m.id, 'painel']">Painel do mestre</a>
+            <button
+              type="button"
+              class="botao"
+              [attr.aria-pressed]="inimigosAbertos()"
+              (click)="inimigosAbertos.set(!inimigosAbertos())"
+              title="Os inimigos desta mesa, numa janela só sua"
+            >
+              Inimigos
+            </button>
             <button
               type="button"
               class="botao principal"
@@ -58,6 +68,15 @@
             <p class="lista-erro" role="alert">{{ nuvem.erro() }}</p>
           }
         </header>
+
+        @if (souMestre() && inimigosAbertos()) {
+          <!-- Os inimigos, só para o mestre, por cima da mesa. -->
+          <app-janela-inimigos
+            [mesa]="m.id"
+            [inimigos]="inimigos()"
+            (fechar)="inimigosAbertos.set(false)"
+          />
+        }
 
         @if (conviteManual()) {
           <!-- Sem acesso à área de transferência: o link fica à mostra para copiar à mão. -->
@@ -437,7 +456,18 @@
             </select>
           </div>
         }
-        <app-chat-rolagens [rolagens]="mensagens()" [minhaFicha]="minhaFicha()?.id ?? ''">
+        <app-iniciativa
+          [mesa]="m.id"
+          [mestre]="souMestre()"
+          [participantes]="participantes()"
+          [editaveis]="editaveis()"
+          [inimigos]="inimigos()"
+        />
+        <app-chat-rolagens
+          [rolagens]="mensagens()"
+          [minhaFicha]="minhaFicha()?.id ?? ''"
+          [comCriticos]="souMestre()"
+        >
           As rolagens, magias, descansos e danos dos personagens da mesa aparecem aqui, ao vivo.
         </app-chat-rolagens>
       </aside>

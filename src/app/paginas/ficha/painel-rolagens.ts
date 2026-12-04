@@ -9,6 +9,8 @@ import {
   signal,
 } from '@angular/core';
 import { ChatRolagens } from '../../componentes/chat-rolagens';
+import { Iniciativa, NaIniciativa } from '../../componentes/iniciativa';
+import { EntregasService } from '../../servicos/entregas.service';
 import { travarSelecao } from '../../componentes/janela-movel';
 import { SeletorCor } from '../../componentes/seletor-cor';
 import { lerEntradaDoChat, MAX_MENSAGEM } from '../../regras/entrada-do-chat';
@@ -26,7 +28,7 @@ const LARGURA_MINIMA = 280;
  */
 @Component({
   selector: 'app-painel-rolagens',
-  imports: [ChatRolagens, SeletorCor],
+  imports: [ChatRolagens, SeletorCor, Iniciativa],
   templateUrl: './painel-rolagens.html',
   host: {
     class: 'painel-rolagens',
@@ -43,7 +45,8 @@ export class PainelRolagens {
   readonly fechar = output<void>();
 
   protected readonly rolagens = inject(RolagensService);
-  private readonly estado = inject(EstadoFicha);
+  protected readonly estado = inject(EstadoFicha);
+  private readonly entregas = inject(EntregasService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   protected readonly MAX_MENSAGEM = MAX_MENSAGEM;
   protected readonly largura = signal(lerLocal<number>(CHAVE_LARGURA) ?? LARGURA_PADRAO);
@@ -52,6 +55,17 @@ export class PainelRolagens {
   /** A ficha aberta, quando é de quem está vendo: o filtro "Minhas" do chat. */
   protected readonly minhaFicha = computed(() =>
     this.estado.somenteLeitura() ? '' : (this.estado.personagem()?.id ?? ''),
+  );
+
+  /** As fichas da mesa para a iniciativa: a aberta (se é de quem vê) e as outras da mesa. */
+  protected readonly participantes = computed<NaIniciativa[]>(() => {
+    const p = this.estado.personagem();
+    const propria =
+      p && !this.estado.somenteLeitura() ? [{ id: p.id, nome: p.nome || 'Sem nome' }] : [];
+    return [...propria, ...this.entregas.destinos()];
+  });
+  protected readonly editaveis = computed(
+    () => new Set(this.minhaFicha() ? [this.minhaFicha()] : []),
   );
 
   constructor() {

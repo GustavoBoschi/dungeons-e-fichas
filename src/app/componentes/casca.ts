@@ -104,7 +104,7 @@ const CHAVE_COMPACTA = 'fichas.lateralRecolhidaNaFicha';
           @for (m of mesas.daPessoa(); track m.id) {
             <li>
               @if (m.papel === 'mestre') {
-                <a [routerLink]="['/mesa', m.id]">
+                <a [routerLink]="['/mesa', m.id, 'painel']">
                   <span>{{ m.nome || 'Mesa sem nome' }}</span>
                   <small class="papel mestre">mestre</small>
                 </a>

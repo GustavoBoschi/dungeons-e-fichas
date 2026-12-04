@@ -35,6 +35,9 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
   </button>
 </header>
+@if (estado.mesaDaFicha(); as mesa) {
+  <app-iniciativa [mesa]="mesa" [participantes]="participantes()" [editaveis]="editaveis()" />
+}
 <app-chat-rolagens [rolagens]="rolagens.lista()" [minhaFicha]="minhaFicha()">
   Clique num atributo, perícia, teste ou ataque da ficha para rolar o dado.
 </app-chat-rolagens>
@@ -43,7 +46,6 @@
   <form class="rolar-livre" (submit)="$event.preventDefault(); enviar(campo)">
     <input
       #campo
-      placeholder="Mensagem ou dados (2d6+3)"
       aria-label="Escreva uma mensagem ou uma expressão de dados"
       autocomplete="off"
       [attr.maxlength]="MAX_MENSAGEM"

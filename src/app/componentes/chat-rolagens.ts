@@ -16,7 +16,7 @@ type Filtro = 'tudo' | 'minhas' | 'criticos';
   imports: [ItemRolagem],
   host: { class: 'chat-rolagens' },
   template: `
-    @if (rolagens().length) {
+    @if (rolagens().length && (temOutros() || comCriticos())) {
       <div class="chat-filtros" role="group" aria-label="Mostrar no chat">
         <button
           type="button"
@@ -34,14 +34,16 @@ type Filtro = 'tudo' | 'minhas' | 'criticos';
             Minhas
           </button>
         }
-        <button
-          type="button"
-          [attr.aria-pressed]="filtro() === 'criticos'"
-          (click)="filtro.set('criticos')"
-          title="Só os 20 e os 1 naturais"
-        >
-          Críticos
-        </button>
+        @if (comCriticos()) {
+          <button
+            type="button"
+            [attr.aria-pressed]="filtro() === 'criticos'"
+            (click)="filtro.set('criticos')"
+            title="Só os 20 e os 1 naturais"
+          >
+            Críticos
+          </button>
+        }
       </div>
     }
     <ol class="rolagens-lista chat-lista" #lista>
@@ -80,6 +82,8 @@ export class ChatRolagens {
   readonly rolagens = input.required<readonly Rolagem[]>();
   /** A ficha de quem está vendo: o filtro "Minhas" e o lado do balão. */
   readonly minhaFicha = input('');
+  /** O filtro Críticos (só o mestre o tem, na mesa). */
+  readonly comCriticos = input(false);
 
   protected readonly filtro = signal<Filtro>('tudo');
   private readonly lista = viewChild<ElementRef<HTMLElement>>('lista');

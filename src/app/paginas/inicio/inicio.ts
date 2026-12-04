@@ -127,7 +127,7 @@ function saudacao(hora = new Date().getHours()): string {
                 @for (m of mesas.daPessoa(); track m.id) {
                   <li>
                     @if (m.papel === 'mestre') {
-                      <a [routerLink]="['/mesa', m.id]">
+                      <a [routerLink]="['/mesa', m.id, 'painel']">
                         <span class="inicio-mesa-nome">{{ m.nome || 'Mesa sem nome' }}</span>
                         <small class="lista-sub">Você conduz esta mesa</small>
                         <span class="papel mestre">mestre</span>

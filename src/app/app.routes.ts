@@ -25,6 +25,19 @@ export const routes: Routes = [
     loadComponent: () => import('./paginas/mestre/mesas').then((m) => m.MesasPagina),
     title: 'Mesas | Dungeons & Fichas',
   },
+  // O painel do mestre de uma mesa (a primeira página ao criá-la) e as fichas de inimigo, só dele.
+  {
+    path: 'mesa/:id/painel',
+    canActivate: [exigirConta],
+    loadComponent: () => import('./paginas/mestre/painel-mesa').then((m) => m.PainelMesaPagina),
+    title: 'Painel da mesa | Dungeons & Fichas',
+  },
+  {
+    path: 'mesa/:id/inimigo/:inimigo',
+    canActivate: [exigirConta],
+    loadComponent: () => import('./paginas/mestre/inimigo').then((m) => m.InimigoPagina),
+    title: 'Inimigo | Dungeons & Fichas',
+  },
   // A mesma mesa para o mestre e para os jogadores (estes só veem).
   {
     path: 'mesa/:id',

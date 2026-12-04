@@ -85,7 +85,10 @@ Com a ficha numa mesa, o painel **Rolagens** é o chat da mesa inteira, igual em
   dourado no 20 natural e vermelho no 1. O dano vem num selo com o símbolo do tipo (cortante, fogo...).
 - Vantagem aparece em verde e desvantagem em vermelho, com o dado descartado riscado.
 - O campo de baixo manda **mensagens de texto** ou rola qualquer expressão, como `2d6+1d4-1`.
-- Filtros: **Tudo**, **Minhas** e **Críticos**.
+- **Iniciativa** no alto do chat, à vista de todos: uma faixa com a ordem do combate que abre para editar. Rolar a
+  iniciativa pela ficha já preenche a linha do personagem; cada um corrige só a sua. O mestre põe os inimigos (da lista
+  dele ou só pelo nome), rola o d20 deles e limpa tudo para o próximo combate.
+- Filtros: **Tudo** e **Minhas**; o mestre tem também **Críticos**.
 
 </td>
   </tr>
@@ -93,10 +96,30 @@ Com a ficha numa mesa, o painel **Rolagens** é o chat da mesa inteira, igual em
 
 ## A mesa do mestre
 
-![As mesas em cartões: Nova mesa, A Cripta de Valdren com dois personagens e Sombras de Neverwinter](docs/prints/mesas.png)
+![As mesas em cartões, com a capa que o mestre escolheu](docs/prints/mesas.png)
 
-As mesas ficam em cartões, cada um com a capa na cor da mesa, o seu papel (mestre ou jogador) e os personagens que estão
-nela. O primeiro cartão cria uma mesa nova. Em **Convidar**, o link do convite já vai para a área de transferência.
+As mesas ficam em cartões, cada um com a capa (uma imagem que o mestre envia e recorta, ou a inicial na cor da mesa), o seu
+papel (mestre ou jogador) e os personagens que estão nela. O primeiro cartão cria uma mesa nova. Em **Convidar**, o link do
+convite já vai para a área de transferência.
+
+### O painel do mestre
+
+![O painel da mesa: a capa, Ir para a mesa, os personagens e os inimigos](docs/prints/painel.png)
+
+Ao criar uma mesa, o mestre cai no **painel** dela, que é como um Início só daquela mesa: a capa, o convite, os personagens
+que já entraram, os **inimigos** que ele prepara e o botão **Ir para a mesa**, onde os jogadores estão.
+
+![A ficha do Goblin: o editor do bloco à esquerda e, à direita, o bloco como fica na mesa, já rolando](docs/prints/inimigo.png)
+
+Cada inimigo tem a sua ficha, só do mestre (as regras do banco não deixam os jogadores lerem): imagem, CA, vida, atributos,
+desafio (com XP e proficiência pela tabela do livro), sentidos, resistências e as ações em grupos (traços, ações, ações
+bônus, reações e lendárias), cada uma com acerto e dano para rolar. **Duplicar** faz o "Goblin 2" para o mesmo encontro.
+
+![A mesa com a janela de inimigos do mestre aberta e a iniciativa no alto das mensagens](docs/prints/mesa-inimigos.png)
+
+Na mesa, o botão **Inimigos** abre uma janela só do mestre, que ele arrasta e redimensiona por cima da mesa enquanto vê os
+jogadores: a lista com a vida de cada inimigo e, num clique, o bloco dele, com dano e cura, rolagens que só ele vê e
+**Pôr na iniciativa**.
 
 ![A mesa "A Cripta de Valdren" no modo Palco, com o mestre e os personagens lado a lado e as mensagens da mesa](docs/prints/mesa.png)
 
@@ -170,7 +193,8 @@ com o site: cada pessoa escolhe o próprio PDF uma vez, e ele fica guardado só 
     campo. O cache do Firestore deixa a ficha abrir mesmo sem internet, e o que mudou sobe quando a conexão volta.
   - As **regras de segurança** ([`firestore.rules`](firestore.rules)) garantem que só o dono edita, rola e exclui a ficha
     dele. Também garantem que ninguém lista as fichas ou as mesas dos outros, que na chamada ninguém se passa por outra
-    conta e que itens só passam entre fichas da mesma mesa, com o nome verdadeiro de quem entregou.
+    conta e que itens só passam entre fichas da mesma mesa, com o nome verdadeiro de quem entregou. As fichas de inimigo só o
+    mestre lê, e na iniciativa cada jogador escreve só a linha do próprio personagem.
 - **Câmeras com WebRTC**, feitas do zero: cada par de pessoas tem uma conexão direta entre os navegadores. O Firestore só ajuda
   os dois lados a se acharem; o vídeo nunca passa por ele.
 - **Testes:** a lógica de regras (cálculos, dados, magias, grade das câmeras, chat) é pura e testada com Vitest.
