@@ -72,6 +72,11 @@ Com a ficha numa mesa, o painel **Rolagens** é o chat da mesa inteira, igual em
 
 ## A mesa do mestre
 
+![As mesas em cartões: Nova mesa, A Cripta de Valdren com dois personagens e Sombras de Neverwinter](docs/prints/mesas.png)
+
+As mesas ficam em cartões, cada um com a capa na cor da mesa, o seu papel (mestre ou jogador) e os personagens que estão
+nela. O primeiro cartão cria uma mesa nova. Em **Convidar**, o link do convite já vai para a área de transferência.
+
 ![A mesa "A Cripta de Valdren" no modo Palco, com o mestre e os personagens lado a lado e as mensagens da mesa](docs/prints/mesa.png)
 
 O mestre cria a mesa, clica em **Convidar jogadores** e manda o link. Quem recebe escolhe qual personagem entra (ou cria um na

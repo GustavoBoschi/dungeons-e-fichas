@@ -37,4 +37,12 @@ describe('links', () => {
     expect(idDaMesaNoTexto(linkDaMesa(ID, 'http://x/'))).toBe(ID);
     expect(idDaFichaNoTexto(linkDaMesa(ID, 'http://x/'))).toBeNull();
   });
+
+  it('acha a mesa no link novo, no do convite e no antigo', () => {
+    expect(idDaMesaNoTexto(`https://x.io/fichas/#/mesa/${ID}`)).toBe(ID);
+    expect(idDaMesaNoTexto(linkDoConvite(ID, 'https://x.io/fichas/'))).toBe(ID);
+    expect(idDaMesaNoTexto(`https://x.io/fichas/#/mestre/mesa/${ID}`)).toBe(ID);
+    expect(idDaMesaNoTexto(ID)).toBe(ID);
+    expect(idDaMesaNoTexto(`https://x.io/fichas/#/ficha/${ID}`)).toBeNull();
+  });
 });

@@ -21,8 +21,12 @@ export function idDaFichaNoTexto(texto: string): string | null {
   return idNoTexto(texto, 'ficha');
 }
 
+/** Aceita o link da mesa (`#/mesa/`, ou o antigo `#/mestre/mesa/`), o do convite (`#/convite/`) ou só o id. */
 export function idDaMesaNoTexto(texto: string): string | null {
-  return idNoTexto(texto, 'mestre/mesa');
+  for (const caminho of ['mestre/mesa', 'mesa', 'convite']) {
+    if (texto.includes(`#/${caminho}/`)) return idNoTexto(texto, caminho);
+  }
+  return idNoTexto(texto, 'mesa');
 }
 
 function idNoTexto(texto: string, caminho: string): string | null {

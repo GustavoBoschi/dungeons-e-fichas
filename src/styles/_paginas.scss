@@ -36,6 +36,208 @@
   font-weight: 700;
 }
 
+// Mesas em cartões: a capa na cor da mesa (tirada do id), o papel, os personagens; o primeiro cartão cria uma.
+.mesas-topo {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  h1 {
+    margin: 0;
+    font-family: var(--fonte-titulo);
+    font-size: 60px;
+    font-weight: 600;
+    line-height: 0.9;
+  }
+  .botao-texto {
+    flex: none;
+    font-weight: 700;
+  }
+}
+
+.mesas-link {
+  display: flex;
+  gap: 10px;
+  margin: 20px 0 0;
+}
+
+.mesas-grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 18px;
+  margin: 30px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mesa-cartao {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--linha);
+  border-top: 3px solid var(--cor-mesa, var(--destaque-3));
+  border-radius: 12px;
+  background: var(--papel);
+}
+
+.mesa-capa {
+  position: relative;
+  height: 118px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  text-decoration: none;
+  background:
+    radial-gradient(
+      120% 90% at 30% 0%,
+      color-mix(in srgb, var(--cor-mesa) 38%, transparent),
+      transparent 70%
+    ),
+    repeating-linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--cor-mesa) 8%, transparent) 0 2px,
+      transparent 2px 12px
+    ),
+    var(--painel);
+  .papel {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    margin: 0;
+  }
+}
+
+.mesa-capa-letra {
+  font-family: var(--fonte-titulo);
+  font-size: 84px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--cor-mesa);
+  text-shadow: 0 4px 24px color-mix(in srgb, var(--cor-mesa) 40%, transparent);
+}
+
+.mesa-corpo {
+  flex: 1;
+  padding: 14px 16px 4px;
+}
+
+.mesa-cartao-nome {
+  display: block;
+  color: inherit;
+  font-family: var(--fonte-titulo);
+  font-size: 27px;
+  font-weight: 600;
+  line-height: 1.05;
+  text-decoration: none;
+  &:hover {
+    color: var(--destaque-texto);
+  }
+}
+
+.mesa-linha {
+  margin: 4px 0 0;
+  color: var(--tinta-suave);
+  font-size: 14px;
+}
+
+// Os personagens da mesa: círculos com a inicial, cada um na cor que escolheu para o chat, um sobre o outro.
+.mesa-gente {
+  display: flex;
+  margin: 12px 0 0;
+  padding: 0 0 0 6px;
+  list-style: none;
+  li {
+    width: 32px;
+    height: 32px;
+    margin-left: -6px;
+    display: grid;
+    place-items: center;
+    border: 2px solid var(--papel);
+    border-radius: 50%;
+    background: var(--cor-item);
+    color: var(--sobre-destaque);
+    font-family: var(--fonte-titulo);
+    font-size: 16px;
+    font-weight: 700;
+  }
+}
+
+.mesa-pe {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px 14px;
+  .botao {
+    padding: 5px 12px;
+    font-size: 14px;
+  }
+  .aviso-excluir {
+    flex-basis: 100%;
+    font-size: 13.5px;
+  }
+}
+
+.mesa-tirar {
+  margin-left: auto;
+}
+
+.mesa-convite-manual {
+  max-width: none;
+  margin: 0 16px 14px;
+}
+
+.mesa-cartao.mesa-nova {
+  border: 1.5px dashed var(--linha);
+  background: none;
+  form {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+    padding: 22px 20px;
+  }
+  h2 {
+    margin: 0;
+    font-family: var(--fonte-titulo);
+    font-size: 30px;
+    font-weight: 600;
+  }
+  p {
+    margin: 0;
+    color: var(--tinta-suave);
+    font-size: 14px;
+  }
+  .campo-linha {
+    flex: none;
+    max-width: none;
+  }
+  .botao {
+    align-self: flex-start;
+  }
+}
+
+.mesa-nova-sinal {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid var(--destaque);
+  border-radius: 50%;
+  color: var(--destaque);
+  font-size: 26px;
+  line-height: 1;
+}
+
+@media (max-width: 760px) {
+  .mesas-topo {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
 // Lista em linhas (mesas e fichas do mestre).
 .registro {
   list-style: none;
