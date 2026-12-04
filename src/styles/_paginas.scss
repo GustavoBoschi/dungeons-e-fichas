@@ -88,18 +88,7 @@
   place-items: center;
   overflow: hidden;
   text-decoration: none;
-  background:
-    radial-gradient(
-      120% 90% at 30% 0%,
-      color-mix(in srgb, var(--cor-mesa) 38%, transparent),
-      transparent 70%
-    ),
-    repeating-linear-gradient(
-      135deg,
-      color-mix(in srgb, var(--cor-mesa) 8%, transparent) 0 2px,
-      transparent 2px 12px
-    ),
-    var(--painel);
+  background: var(--painel);
   .papel {
     position: absolute;
     top: 10px;
@@ -114,7 +103,6 @@
   font-weight: 600;
   line-height: 1;
   color: var(--cor-mesa);
-  text-shadow: 0 4px 24px color-mix(in srgb, var(--cor-mesa) 40%, transparent);
 }
 
 .mesa-corpo {
@@ -320,11 +308,7 @@
   overflow: hidden;
   border: 1px solid var(--linha-fina);
   border-radius: 8px;
-  background: radial-gradient(
-    circle at 50% 35%,
-    color-mix(in srgb, var(--destaque) 25%, var(--painel)),
-    var(--painel) 70%
-  );
+  background: var(--painel);
   img {
     width: 100%;
     height: 100%;
