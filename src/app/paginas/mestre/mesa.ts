@@ -14,16 +14,23 @@ import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { Casca } from '../../componentes/casca';
 import { Cameras, FluxoVideo } from '../../componentes/cameras';
-import { corEscolhida } from '../../componentes/icones-habilidades';
+import { corDoPersonagem } from '../../componentes/cor-do-personagem';
 import { ChatRolagens } from '../../componentes/chat-rolagens';
+import { Combate, PersonagemNoCombate } from '../../componentes/combate';
 import { Iniciativa, NaIniciativa } from '../../componentes/iniciativa';
-import { JanelaInimigos } from '../../componentes/janela-inimigos';
+import { FocoNaJanela, JanelaInimigos } from '../../componentes/janela-inimigos';
+import { travarSelecao } from '../../componentes/janela-movel';
 import { Inimigo } from '../../modelos/inimigo';
-import { CORES_DAS_ROLAGENS, Personagem } from '../../modelos/personagem';
+import { Personagem } from '../../modelos/personagem';
 import { caDoPersonagem, cdDeMagia, percepcaoPassiva } from '../../regras/calculos';
 import { linkDoConvite } from '../../regras/links';
 import { inicialDoNome } from '../../regras/retrato';
-import { estadoDaVida, porcentagemDaVida, porcentagemTemporaria } from '../../regras/vida';
+import {
+  estadoDaVida,
+  porcentagemDaVida,
+  porcentagemTemporaria,
+  textoDaVida,
+} from '../../regras/vida';
 import { gravarLocal, lerLocal } from '../../servicos/armazenamento';
 import { ChamadaService, Participante } from '../../servicos/chamada.service';
 import { ContaService } from '../../servicos/conta.service';
@@ -32,9 +39,16 @@ import { MesasService } from '../../servicos/mesas.service';
 import { Cancelar, MesaRemota, NuvemService } from '../../servicos/nuvem.service';
 import { Rolagem } from '../../servicos/rolagens.service';
 
-/** Palco (a câmera de cada jogador com a ficha embaixo) ou Escudo (cartões grandes, câmeras numa faixa). */
-type Vista = 'palco' | 'escudo';
+/**
+ * Palco (a câmera de cada jogador com a ficha embaixo), Escudo (cartões grandes, câmeras numa faixa) ou Combate (só o
+ * mestre: os inimigos em jogo e a vez de cada um).
+ */
+type Vista = 'palco' | 'escudo' | 'combate';
+const VISTAS: readonly Vista[] = ['palco', 'escudo', 'combate'];
+const CHAVE_LARGURA = 'fichas.mensagensLargura';
+const LARGURA_MINIMA = 280;
 const CHAVE_VISTA = 'fichas.mesaVista';
+const CHAVE_CAMERAS_NO_COMBATE = 'fichas.camerasNoCombate';
 
 /** Mensagens mostradas de uma vez: as mais recentes de todas as fichas juntas. */
 const MAX_MENSAGENS = 200;
@@ -62,6 +76,7 @@ interface Observada {
     FluxoVideo,
     Iniciativa,
     JanelaInimigos,
+    Combate,
   ],
   templateUrl: './mesa.html',
 })
@@ -84,8 +99,17 @@ export class MesaPagina {
   protected readonly conviteCopiado = signal(false);
   protected readonly linkDoConvite = linkDoConvite;
   protected readonly vista = signal<Vista>(
-    lerLocal<Vista>(CHAVE_VISTA) === 'escudo' ? 'escudo' : 'palco',
+    VISTAS.find((v) => v === lerLocal<Vista>(CHAVE_VISTA)) ?? 'palco',
   );
+  /**
+   * A faixa das câmeras à mostra no Combate (vem escondida). Escondida, ela continua montada: sem nenhuma tela das
+   * câmeras, o mestre sairia da chamada.
+   */
+  protected readonly camerasNoCombate = signal(
+    lerLocal<boolean>(CHAVE_CAMERAS_NO_COMBATE) ?? false,
+  );
+  /** A largura das mensagens da mesa, em px; a borda esquerda delas muda. */
+  protected readonly larguraDasMensagens = signal(lerLocal<number>(CHAVE_LARGURA) ?? 380);
   /** O link do convite à mostra (quando o navegador não deixa copiar). */
   protected readonly conviteManual = signal(false);
   protected readonly chamada = inject(ChamadaService);
@@ -128,7 +152,34 @@ export class MesaPagina {
   protected readonly inimigos = signal<Inimigo[]>([]);
   /** A janela dos inimigos (só o mestre) aberta. */
   protected readonly inimigosAbertos = signal(false);
+  /** A ficha que o combate pediu para abrir na janela dos inimigos. */
+  protected readonly focoNaJanela = signal<FocoNaJanela | null>(null);
   private pararInimigos: Cancelar | undefined;
+
+  /** A vista à mostra: quem não é o mestre nunca fica no Combate (nem se o navegador lembrar dele). */
+  protected readonly vistaAtual = computed<Vista>(() =>
+    this.vista() === 'combate' && !this.souMestre() ? 'palco' : this.vista(),
+  );
+  /** Os personagens como o combate os mostra: o nome, a vida, a cor, a CA e o retrato deles. */
+  protected readonly noCombate = computed<PersonagemNoCombate[]>(() => {
+    const fichas = this.fichas();
+    return (this.mesa()?.fichas ?? []).flatMap((id) => {
+      const p = fichas[id];
+      return p
+        ? [
+            {
+              id,
+              nome: p.nome || 'Sem nome',
+              vida: textoDaVida(p),
+              porcentagem: porcentagemDaVida(p),
+              cor: this.corDe(p),
+              ca: caDoPersonagem(p),
+              imagem: p.detalhes.aparenciaImagem,
+            },
+          ]
+        : [];
+    });
+  });
 
   protected readonly mensagens = computed(() => {
     const filtro = this.filtro();
@@ -298,6 +349,39 @@ export class MesaPagina {
     }
   }
 
+  protected verFicha(id: string): void {
+    this.inimigosAbertos.set(true);
+    this.focoNaJanela.set({ id, vez: Date.now() });
+  }
+
+  /** Puxar a borda esquerda das mensagens muda a largura delas (a mesa ocupa o resto). */
+  protected puxarLargura(evento: PointerEvent): void {
+    if (evento.button !== 0) return;
+    evento.preventDefault();
+    const x0 = evento.clientX;
+    const inicio = this.larguraDasMensagens();
+    const maxima = () => Math.max(LARGURA_MINIMA, Math.min(720, window.innerWidth * 0.5));
+    travarSelecao(true);
+    const mover = (e: PointerEvent) =>
+      this.larguraDasMensagens.set(
+        Math.round(Math.min(maxima(), Math.max(LARGURA_MINIMA, inicio - (e.clientX - x0)))),
+      );
+    const soltar = () => {
+      document.removeEventListener('pointermove', mover);
+      document.removeEventListener('pointerup', soltar);
+      travarSelecao(false);
+      gravarLocal(CHAVE_LARGURA, this.larguraDasMensagens());
+    };
+    document.addEventListener('pointermove', mover);
+    document.addEventListener('pointerup', soltar);
+  }
+
+  protected alternarCamerasNoCombate(): void {
+    const ver = !this.camerasNoCombate();
+    this.camerasNoCombate.set(ver);
+    gravarLocal(CHAVE_CAMERAS_NO_COMBATE, ver);
+  }
+
   protected mudarVista(vista: Vista): void {
     this.vista.set(vista);
     gravarLocal(CHAVE_VISTA, vista);
@@ -319,19 +403,12 @@ export class MesaPagina {
     return this.chamada.participantes().find((c) => c.ficha === fichaId);
   }
 
-  /** A cor que o jogador escolheu para o chat de rolagens; sem escolha, uma da paleta pela ordem na mesa. */
   protected corDe(p: Personagem): string {
-    if (p.corRolagens) return corEscolhida(p.corRolagens, '--destaque');
-    const i = (this.mesa()?.fichas ?? []).indexOf(p.id);
-    const reserva = ['vermelho', 'azul', 'verde', 'dourado', 'roxo', 'turquesa', 'laranja', 'rosa'];
-    const cor = CORES_DAS_ROLAGENS.find((c) => c.id === reserva[Math.max(0, i) % reserva.length]);
-    return corEscolhida(cor?.id ?? 'vermelho', '--destaque');
+    return corDoPersonagem(p, (this.mesa()?.fichas ?? []).indexOf(p.id));
   }
 
   protected textoDaVida(p: Personagem): string {
-    const atual = p.pvAtual ?? p.pvMax;
-    if (atual === null || atual === undefined) return '–';
-    return `${atual}${p.pvMax ? '/' + p.pvMax : ''}${p.pvTemp ? ' +' + p.pvTemp : ''}`;
+    return textoDaVida(p) || '–';
   }
 
   /** "Maga 5, Ana, concentrando": a linha curta do palco. */

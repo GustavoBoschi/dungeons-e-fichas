@@ -87,3 +87,16 @@ export function mudarVida(i: Pick<Inimigo, 'pvAtual' | 'pvMax'>, dano: number): 
   const nova = Math.max(0, atual - dano);
   return i.pvMax !== null ? Math.min(i.pvMax, nova) : nova;
 }
+
+/**
+ * Separa a percepção passiva do resto dos sentidos ("visão no escuro 18 m, Percepção passiva 9" vira 9 e "visão no
+ * escuro 18 m"), para o combate mostrá-la como número. Sem ela no texto, `passiva` é null e o texto fica como está.
+ */
+export function sentidosDoInimigo(sentidos: string): { passiva: number | null; resto: string } {
+  const achado = /percep[cç][aã]o\s+passiva\s*:?\s*(\d+)/i.exec(sentidos);
+  if (!achado) return { passiva: null, resto: sentidos.trim() };
+  const resto = (sentidos.slice(0, achado.index) + sentidos.slice(achado.index + achado[0].length))
+    .replace(/\s*[,;]\s*[,;]\s*/g, ', ')
+    .replace(/^[\s,;]+|[\s,;]+$/g, '');
+  return { passiva: Number(achado[1]), resto };
+}

@@ -3,8 +3,8 @@ import { linkDo5eTools } from '../regras/cinco-e-tools';
 
 /**
  * O cartão do fim dos catálogos para o que não está no livro livre (o SRD): abre no 5e.tools, numa aba nova, a página
- * exata do nome buscado (ou a lista de resultados, se o primeiro não for o certo) e cria a entrada em branco na ficha
- * com o nome já escrito, para a pessoa completar com as palavras dela.
+ * exata do nome buscado (ou a lista de resultados, se o primeiro não for o certo) e cria a entrada em branco (na ficha
+ * ou, no bestiário, na mesa) com o nome já escrito, para a pessoa completar com as palavras dela.
  */
 @Component({
   selector: 'app-cartao-5etools',
@@ -23,7 +23,7 @@ import { linkDo5eTools } from '../regras/cinco-e-tools';
         >Abrir no 5e.tools</a
       >
       <button type="button" class="botao principal" (click)="criar.emit(termo().trim())">
-        Criar na minha ficha
+        {{ rotulo() }}
       </button>
     </span>
     <a class="carta-5etools-lista" [href]="link()" target="_blank" rel="noopener noreferrer"
@@ -33,6 +33,8 @@ import { linkDo5eTools } from '../regras/cinco-e-tools';
 })
 export class Cartao5eTools {
   readonly termo = input.required<string>();
+  /** O texto do botão que cria a entrada em branco. */
+  readonly rotulo = input('Criar na minha ficha');
   readonly criar = output<string>();
   protected readonly link = computed(() => linkDo5eTools(this.termo()));
   protected readonly linkDireto = computed(() => linkDo5eTools(this.termo(), true));

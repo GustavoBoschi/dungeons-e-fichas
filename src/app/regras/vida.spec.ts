@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { medidorDaVida } from './vida';
+import { medidorDaVida, textoDaVida } from './vida';
 
 describe('medidorDaVida', () => {
   it('sem temporários, a vida é a fração do máximo', () => {
@@ -27,5 +27,11 @@ describe('medidorDaVida', () => {
       vida: 0,
       temporarios: 0,
     });
+  });
+
+  it('o texto da vida: atual, máximo e temporários; sem nada, vazio', () => {
+    expect(textoDaVida({ pvAtual: 24, pvMax: 32, pvTemp: null })).toBe('24/32');
+    expect(textoDaVida({ pvAtual: null, pvMax: 32, pvTemp: 5 })).toBe('32/32 +5');
+    expect(textoDaVida({ pvAtual: null, pvMax: null, pvTemp: null })).toBe('');
   });
 });

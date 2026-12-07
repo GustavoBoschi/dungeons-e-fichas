@@ -58,6 +58,10 @@ export interface Inimigo {
   idiomas: string;
   acoes: AcaoDoInimigo[];
   notas: string;
+  /** A pasta em que o mestre o guardou ("Cripta", "Chefes"); '' = sem pasta. */
+  pasta: string;
+  /** As condições em que está no combate ("Caído", "Envenenado"), como o mestre marcou. */
+  condicoes: string[];
 }
 
 export function acaoVazia(tipo: TipoDeAcao = 'acao'): AcaoDoInimigo {
@@ -91,11 +95,18 @@ export function inimigoVazio(nome = ''): Inimigo {
     idiomas: '',
     acoes: [],
     notas: '',
+    pasta: '',
+    condicoes: [],
   };
 }
 
 const texto = (v: unknown, maximo = 4000) => (typeof v === 'string' ? v.slice(0, maximo) : '');
 const numero = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+
+/** O nome de uma pasta como fica guardado: sem espaços sobrando, até 40 letras; outra coisa vira '' (sem pasta). */
+export function nomeDePasta(v: unknown): string {
+  return typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, 40) : '';
+}
 
 /** Completa um inimigo gravado (ou antigo) com o molde, campo a campo, sem confiar nos tipos de fora. */
 export function normalizarInimigo(dado: unknown): Inimigo {
@@ -149,5 +160,9 @@ export function normalizarInimigo(dado: unknown): Inimigo {
     idiomas: texto(d['idiomas'], 200),
     acoes,
     notas: texto(d['notas']),
+    pasta: nomeDePasta(d['pasta']),
+    condicoes: Array.isArray(d['condicoes'])
+      ? [...new Set(d['condicoes'].map((c) => texto(c, 40).trim()).filter(Boolean))].slice(0, 12)
+      : [],
   };
 }

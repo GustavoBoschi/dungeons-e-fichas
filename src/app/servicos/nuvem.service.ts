@@ -114,6 +114,9 @@ const CONFIGURACAO: FirebaseOptions | null = EMULADOR
  *
  * Os ids são aleatórios e as regras não deixam listar as coleções: quem tem o link lê e edita.
  */
+/** Quantas vezes a escuta dos inimigos tenta de novo quando o servidor ainda não conhece a mesa recém-criada. */
+const TENTATIVAS_DOS_INIMIGOS = 5;
+
 @Injectable({ providedIn: 'root' })
 export class NuvemService {
   readonly ativa = CONFIGURACAO !== null;
@@ -508,24 +511,47 @@ export class NuvemService {
 
   // Inimigos da mesa (só o mestre) ---------------------------------------------------
 
+  /**
+   * Logo depois de criar a mesa, ela pode existir só no cache deste navegador: o painel já sabe que é o mestre, mas o
+   * servidor ainda não tem a mesa e recusa a leitura (e a escuta recusada para de vez). Por isso a recusa é tentada de
+   * novo algumas vezes, com uma pausa, antes de virar aviso.
+   */
   observarInimigos(mesaId: string, aoMudar: (lista: Inimigo[]) => void): Cancelar {
-    return this.ouvir(({ fs, db }) =>
-      fs.onSnapshot(
-        fs.collection(db, 'mesas', mesaId, 'inimigos'),
-        (snap) => {
-          const lista: Inimigo[] = [];
-          for (const d of snap.docs) {
-            try {
-              lista.push({ ...normalizarInimigo(JSON.parse(d.data()['json'])), id: d.id });
-            } catch {
-              // Um inimigo estragado não derruba os outros.
+    let cancelar: Cancelar = () => {};
+    let cancelado = false;
+    let espera: ReturnType<typeof setTimeout> | undefined;
+    const abrir = (tentativa: number) => {
+      cancelar = this.ouvir(({ fs, db }) =>
+        fs.onSnapshot(
+          fs.collection(db, 'mesas', mesaId, 'inimigos'),
+          (snap) => {
+            const lista: Inimigo[] = [];
+            for (const d of snap.docs) {
+              try {
+                lista.push({ ...normalizarInimigo(JSON.parse(d.data()['json'])), id: d.id });
+              } catch {
+                // Um inimigo estragado não derruba os outros.
+              }
             }
-          }
-          aoMudar(lista.sort((a, b) => a.criadoEm - b.criadoEm));
-        },
-        (e) => this.falhou(e),
-      ),
-    );
+            aoMudar(lista.sort((a, b) => a.criadoEm - b.criadoEm));
+          },
+          (e) => {
+            const recusa = (e as { code?: string })?.code === 'permission-denied';
+            if (recusa && tentativa < TENTATIVAS_DOS_INIMIGOS && !cancelado) {
+              espera = setTimeout(() => !cancelado && abrir(tentativa + 1), 1500);
+            } else {
+              this.falhou(e);
+            }
+          },
+        ),
+      );
+    };
+    abrir(1);
+    return () => {
+      cancelado = true;
+      clearTimeout(espera);
+      cancelar();
+    };
   }
 
   gravarInimigo(mesaId: string, inimigo: Inimigo): Promise<void> {

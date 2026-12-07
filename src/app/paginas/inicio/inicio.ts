@@ -153,8 +153,8 @@ function saudacao(hora = new Date().getHours()): string {
 
         <!-- Crédito que a licença do SRD pede para o conteúdo dos catálogos. -->
         <p class="inicio-credito">
-          Magias, habilidades e equipamento dos catálogos: SRD 5.1 da Wizards of the Coast, sob a
-          licença
+          Magias, habilidades, equipamento e monstros dos catálogos: SRD 5.1 da Wizards of the
+          Coast, sob a licença
           <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener"
             >CC BY 4.0</a
           >, traduzido.

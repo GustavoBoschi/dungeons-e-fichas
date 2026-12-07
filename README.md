@@ -62,8 +62,8 @@ em…" no alto, até encerrar ou trocar por outra.
 
 ![O catálogo de magias do SRD como uma mesa de cartas, na cor de cada escola](docs/prints/catalogo.png)
 
-As 319 magias, os 248 recursos de classe, raça, talento e antecedente e os 238 itens do SRD 5.1 (a parte do livro de regras de
-uso livre) estão no site, traduzidos e com as medidas em metros. Cada um vira uma carta: dá para filtrar por nível, escola,
+As 319 magias, os 248 recursos de classe, raça, talento e antecedente, os 238 itens e os 334 monstros do SRD 5.1 (a parte do
+livro de regras de uso livre) estão no site, traduzidos e com as medidas em metros. Cada um vira uma carta: dá para filtrar por nível, escola,
 classe ou origem, buscar em português ou inglês e mandar para a ficha com tudo preenchido.
 
 ![Buscando "Kobold": o cartão que leva ao 5e.tools e cria a habilidade na ficha](docs/prints/cartao-5etools.png)
@@ -118,24 +118,60 @@ convite já vai para a área de transferência.
 
 ### O painel do mestre
 
-![O painel da mesa: a capa, Ir para a mesa, os personagens e os inimigos](docs/prints/painel.png)
+![O painel da mesa: a faixa com a capa e Ir para a mesa, os encontros prontos ao lado do grupo e os inimigos embaixo](docs/prints/painel.png)
 
-Ao criar uma mesa, o mestre cai no **painel** dela, que é como um Início só daquela mesa: a capa, o convite, os personagens
-que já entraram, os **inimigos** que ele prepara e o botão **Ir para a mesa**, onde os jogadores estão.
+Ao criar uma mesa, o mestre cai no **painel** dela, a preparação da sessão. No alto, uma faixa com a capa (ou uma paisagem
+desenhada, enquanto não houver capa), **Convidar jogadores** e **Ir para a mesa**, onde os jogadores estão. Embaixo, lado
+a lado:
 
-![A ficha do Goblin: o editor do bloco à esquerda e, à direita, o bloco como fica na mesa, já rolando](docs/prints/inimigo.png)
+- **Encontros:** cada pasta de inimigos é um encontro, com os rostos dos inimigos, quantos são e o XP somado pelo desafio.
+  **Começar este combate** põe os inimigos da pasta na iniciativa (d20 + Destreza de cada um) e abre a mesa já na vista
+  Combate; se o encontro já está no combate, o botão vira **Voltar ao combate**. A pasta vazia oferece **Abrir o
+  bestiário**, e **+ Novo encontro** cria outra pasta ali mesmo.
+- **O grupo:** os personagens que entraram, ao vivo das fichas, com a classe e o nível, a vida, a CA e a percepção
+  passiva. Um clique abre a ficha.
 
-Cada inimigo tem a sua ficha, só do mestre (as regras do banco não deixam os jogadores lerem): imagem, CA, vida, atributos,
-desafio (com XP e proficiência pela tabela do livro), sentidos, resistências e as ações em grupos (traços, ações, ações
-bônus, reações e lendárias), cada uma com acerto e dano para rolar. **Duplicar** faz o "Goblin 2" para o mesmo encontro.
+Mais abaixo fica a biblioteca dos **inimigos**, por pasta.
+
+![O Novo inimigo na aba Do bestiário: as cartas dos monstros com o desafio no selo, a ficha do Goblin ao lado e, no rodapé, Adicionar 3 × Goblin](docs/prints/bestiario.png)
+
+**Novo inimigo** tem dois caminhos, nas abas do alto:
+
+- **Do bestiário:** os 334 monstros do SRD 5.1 em cartas, na cor do tipo de criatura, com o desafio no selo. Dá para
+  filtrar pela faixa de desafio e pelo tipo e buscar em português ou inglês ("owlbear" acha o Urso-Coruja). A carta abre a
+  ficha inteira ao lado, onde já dá para rolar os ataques, e o rodapé diz o que vai acontecer: **Adicionar 3 × Goblin** põe
+  quantos iguais o encontro pedir, numerados ("Goblin", "Goblin 2", "Goblin 3"), com a vida cheia. O monstro que não está
+  no livro livre leva ao 5e.tools (**Abrir no 5e.tools**, direto na página dele) ou a **Criar do zero** com o nome buscado.
+- **Criar do zero:** só o nome; **Criar e escrever a ficha** abre o editor.
+
+O rodapé também avisa em que pasta o inimigo vai entrar.
+
+![Os inimigos do painel em pastas, com o Goblin 3 marcado e a barra de Mover para com as pastas](docs/prints/pastas.png)
+
+Os inimigos ficam em **pastas** que o mestre cria (**Nova pasta**): uma por encontro, por lugar, os chefes à parte. Cada
+pasta é uma lista que recolhe no título, com um **+** que cria o inimigo já dentro dela, o lápis para renomear (os
+inimigos vão junto) e a lixeira para apagar (os inimigos ficam sem pasta, nenhum é apagado). Para mudar inimigos de pasta,
+marque-os: a barra que aparece tem **Mover para** com cada pasta num botão, e também **Duplicar** e **Excluir** para os
+marcados. Arrastar a linha até outra pasta também funciona.
+
+![A ficha do Lich aberta para ver: a pasta no alto, Duplicar, Excluir e Editar, e o bloco grande que já rola](docs/prints/inimigo.png)
+
+Um clique no nome abre a **ficha do inimigo para ver**: o bloco grande, com dano e cura, **Pôr na iniciativa** e os
+ataques que rolam. O **Editar** abre o editor ao lado do bloco: imagem, CA, vida, atributos, desafio (com XP e proficiência
+pela tabela do livro), sentidos, resistências e as ações em grupos (traços, ações, ações bônus, reações e lendárias), cada
+uma com acerto e dano para rolar; **Ver a ficha** volta. A barra do alto troca a pasta (ou cria uma, em **Nova pasta…**),
+e **Duplicar** faz o "Goblin 2" para o mesmo encontro. Tudo isso é só do mestre: as regras do banco não deixam os
+jogadores lerem os inimigos. O inimigo em branco, recém-criado, já abre no editor.
 
 ![A mesa com a janela de inimigos do mestre aberta e a iniciativa no alto das mensagens](docs/prints/mesa-inimigos.png)
 
-No alto da mesa, o mestre tem os botões em símbolos (Palco e Escudo, painel do mestre, inimigos e convidar, com o nome ao
-passar o mouse). O de inimigos abre uma janela só do mestre, que ele arrasta e redimensiona por cima da mesa (nunca por cima
+No alto da mesa, o mestre tem os botões em símbolos (Palco, Escudo e Combate, painel do mestre, inimigos e convidar, com o
+nome ao passar o mouse). O de inimigos abre uma janela só do mestre, que ele arrasta e redimensiona por cima da mesa (nunca por cima
 da barra lateral) enquanto vê os
 jogadores: a lista com a vida de cada inimigo e, num clique, o bloco dele, com dano e cura, rolagens que só ele vê e
-**Pôr na iniciativa**.
+**Pôr na iniciativa**. A lista vem separada pelas pastas do painel, e cada pasta recolhe com um clique no nome. Vários
+inimigos ficam abertos ao mesmo tempo (cada clique abre ou fecha um), o botão das setas abre ou fecha todos e o **+** abre o
+bestiário sem sair da mesa.
 
 ![A mesa "A Cripta de Valdren" no modo Palco, com o mestre e os personagens lado a lado e as mensagens da mesa](docs/prints/mesa.png)
 
@@ -146,11 +182,34 @@ hora). Dali em diante a mesa mostra todo mundo ao vivo:
   passiva.
 - **Escudo:** cartões grandes com a vida em destaque, CA, percepção, CD de magia e quem está concentrando, e as câmeras numa
   faixa fina.
-- As mensagens da mesa ficam à direita: rolagens, magias conjuradas, descansos e dano de todos.
+- **Combate** (só o mestre tem este botão): uma barra com a rodada, de quem é a vez e **Próximo turno** (que passa a
+  vez e pula os inimigos derrotados); o **⋯** guarda **Encerrar o combate**, que limpa a iniciativa. Embaixo, a ordem da
+  iniciativa numa lista de linhas iguais (nada pula quando a vez passa): a iniciativa, o retrato, o nome com as
+  condições, a vida numa barra e a CA num escudinho; a linha da vez fica marcada e os derrotados, riscados. Embaixo da lista fica a
+  ficha do inimigo da vez, ou de quem o mestre clicou na lista, arrumada para ler de relance. No alto, em destaque, a CA num escudo grande, a vida em número grande com a barra
+  grossa (o número fica amarelo ou vermelho quando o inimigo está ferido) e o dano e a cura logo embaixo dela, e, ao
+  lado, deslocamento e percepção passiva. Embaixo, as condições e as vulnerabilidades, resistências e imunidades em
+  faixas coloridas; depois, as ações (ações, ações bônus, reações, lendárias e, por último, os traços), cada uma com o
+  botão de rolar ao lado do nome, que rola o acerto e o dano juntos (no 20 natural, o dano dobra os dados); e, ao lado,
+  os atributos com o modificador grande (um clique rola o teste), salvaguardas, perícias, sentidos, idiomas e o
+  desafio. As três últimas rolagens ficam no alto da ficha, a mais nova em destaque, e o resultado também aparece no
+  cartão da ação rolada. **Reduzir** deixa só os ataques, e a escolha fica guardada; o lápis abre o inimigo
+  na janela dos inimigos para editar. O **×** de cada linha tira aquele inimigo.
+  **Adicionar inimigos**, no fim da lista, abre o **elenco**: uma aba por pasta e cada inimigo dela como uma ficha de
+  marcar. Um clique põe o inimigo no combate, rolando a iniciativa dele, e outro o tira; o botão direito (ou segurar o
+  dedo) deixa digitar a iniciativa. **Pôr a pasta toda** e **Tirar a pasta toda** fazem o mesmo com a aba inteira, e
+  **+ Novo inimigo** cria pelo bestiário já no combate. As câmeras ficam escondidas, e o botão de câmera no alto as
+  mostra numa faixa (escondidas, a chamada continua). A vez fica só no navegador do mestre.
+- As mensagens da mesa ficam à direita: rolagens, magias conjuradas, descansos e dano de todos. Como na ficha, puxar a
+  borda esquerda delas muda a largura, e a escolha fica guardada.
+
+Na mesa, a barra lateral do site já começa recolhida (só os ícones), como na ficha, para sobrar espaço para a mesa.
 
 ![A mesa no modo Escudo](docs/prints/escudo.png)
 
-Os jogadores também abrem a mesa e veem o mesmo, só para olhar. A ficha de outra pessoa abre **só para ver**: nada muda e
+![A vista Combate do mestre: a lista da iniciativa com a CA de cada um num escudinho e, embaixo, a ficha do Lich com a CA no escudo, a vida em destaque e as resistências e imunidades em faixas](docs/prints/combate.png)
+
+Os jogadores também abrem a mesa e veem o mesmo (Palco e Escudo), só para olhar. A ficha de outra pessoa abre **só para ver**: nada muda e
 ninguém rola nela. Quem edita e rola é sempre quem é dono da ficha.
 
 ## Câmeras
@@ -252,7 +311,7 @@ Precisa do Node 20.19 ou mais novo.
 
 ## Créditos
 
-- Catálogos de magias, habilidades e equipamento: o texto vem do
+- Catálogos de magias, habilidades, equipamento e monstros: o texto vem do
   [System Reference Document 5.1](https://dnd.wizards.com/resources/systems-reference-document) da Wizards of the Coast LLC,
   licenciado sob a [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/legalcode), traduzido
   para o português e com as medidas em metros. Os dados de partida vieram do projeto

@@ -1,4 +1,4 @@
-<app-casca>
+<app-casca [compacta]="true">
   @if (!nuvem.ativa) {
     <div class="lista-pagina">
       <div class="aviso-nuvem" role="note">
@@ -15,7 +15,7 @@
     </div>
   } @else {
     @let m = mesa()!;
-    <div class="mesa-pagina">
+    <div class="mesa-pagina" [style.--largura-mensagens.px]="larguraDasMensagens()">
       <section class="mesa-principal">
         <header class="mesa-topo">
           <input
@@ -32,7 +32,7 @@
           <div class="mesa-vistas" role="group" aria-label="Jeito de ver a mesa">
             <button
               type="button"
-              [attr.aria-pressed]="vista() === 'palco'"
+              [attr.aria-pressed]="vistaAtual() === 'palco'"
               (click)="mudarVista('palco')"
               title="Palco: as câmeras e o grupo lado a lado"
               aria-label="Palco"
@@ -46,7 +46,7 @@
             </button>
             <button
               type="button"
-              [attr.aria-pressed]="vista() === 'escudo'"
+              [attr.aria-pressed]="vistaAtual() === 'escudo'"
               (click)="mudarVista('escudo')"
               title="Escudo: a vida do grupo bem à vista"
               aria-label="Escudo"
@@ -55,9 +55,38 @@
                 <path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z" />
               </svg>
             </button>
+            @if (souMestre()) {
+              <!-- Só o mestre tem esta vista: os jogadores nem veem o botão. -->
+              <button
+                type="button"
+                [attr.aria-pressed]="vistaAtual() === 'combate'"
+                (click)="mudarVista('combate')"
+                title="Combate: os inimigos em jogo e a vez de cada um (só você vê)"
+                aria-label="Combate"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 4l10 10M14 18l4-4M16 16l4 4M20 4L10 14M10 18l-4-4M8 16l-4 4" />
+                </svg>
+              </button>
+            }
           </div>
           @if (souMestre()) {
             <div class="mesa-ferramentas">
+              @if (vistaAtual() === 'combate') {
+                <button
+                  type="button"
+                  class="mesa-ferramenta"
+                  [attr.aria-pressed]="camerasNoCombate()"
+                  (click)="alternarCamerasNoCombate()"
+                  [title]="camerasNoCombate() ? 'Esconder as câmeras' : 'Mostrar as câmeras'"
+                  aria-label="Câmeras"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="2.5" y="6" width="13" height="12" rx="2" />
+                    <path d="M15.5 10.5l6-3.5v10l-6-3.5z" />
+                  </svg>
+                </button>
+              }
               <a
                 class="mesa-ferramenta"
                 [routerLink]="['/mesa', m.id, 'painel']"
@@ -124,6 +153,7 @@
           <app-janela-inimigos
             [mesa]="m.id"
             [inimigos]="inimigos()"
+            [focar]="focoNaJanela()"
             (fechar)="inimigosAbertos.set(false)"
           />
         }
@@ -139,7 +169,7 @@
           />
         }
 
-        @if (vista() === 'palco') {
+        @if (vistaAtual() === 'palco') {
           <!-- Palco: o mestre e cada jogador como "lugares à mesa", do mesmo tamanho: a câmera em cima e, embaixo, a
              ficha do jogador (ou, no lugar do mestre, os controles da chamada). -->
           <!-- Os controles da chamada, em símbolos, valem para o mestre e para os jogadores. -->
@@ -360,6 +390,21 @@
 
           <!-- Escondido: é o que vai para a janela à parte ao desencaixar (só as câmeras, em grade ou destaque). -->
           <app-cameras #painelDaJanela class="cameras-so-janela" [mesa]="m.id" nome="Mestre" />
+        } @else if (vistaAtual() === 'combate') {
+          <!-- Combate (só o mestre): a vez de cada um e os inimigos em jogo. As câmeras ficam escondidas até o botão do
+             topo pedir, mas montadas, para o mestre continuar na chamada. -->
+          <app-cameras
+            [mesa]="m.id"
+            nome="Mestre"
+            [faixa]="true"
+            [class.cameras-escondidas]="!camerasNoCombate()"
+          />
+          <app-combate
+            [mesa]="m.id"
+            [inimigos]="inimigos()"
+            [personagens]="noCombate()"
+            (verFicha)="verFicha($event)"
+          />
         } @else {
           <!-- Escudo: câmeras numa faixa fina e o grupo em cartões grandes, com a vida bem à vista. -->
           <app-cameras [mesa]="m.id" nome="Mestre" [faixa]="true" />
@@ -442,7 +487,7 @@
           </ul>
         }
 
-        @if (m.fichas.length === 0) {
+        @if (m.fichas.length === 0 && vistaAtual() !== 'combate') {
           <p class="registro-vazio">
             @if (souMestre()) {
               Nenhuma ficha na mesa ainda. Use o botão de convidar no alto e mande o link: cada
@@ -479,6 +524,13 @@
       </ng-template>
 
       <aside class="painel-rolagens mesa-mensagens" aria-label="Mensagens da mesa">
+        <span
+          class="janela-borda"
+          data-borda="w"
+          title="Arraste para mudar a largura"
+          (pointerdown)="puxarLargura($event)"
+          aria-hidden="true"
+        ></span>
         <header class="painel-topo">
           <h2>Mensagens da mesa</h2>
           <button

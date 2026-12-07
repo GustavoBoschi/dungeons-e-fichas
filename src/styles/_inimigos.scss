@@ -11,68 +11,62 @@
   }
 }
 
+// A capa é uma faixa baixa: a imagem do mestre (cortada em 5 por 2) ou uma paisagem desenhada atrás do título. Com
+// imagem, ela fica escurecida por igual para o texto ser legível em qualquer foto.
 .painel-capa {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-
-// A capa: 5 por 2, a imagem do mestre ou a inicial; clicar troca.
-.painel-capa-imagem {
   position: relative;
-  display: grid;
-  place-items: center;
-  aspect-ratio: 5 / 2;
-  max-height: 300px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px 24px;
+  min-height: 220px;
+  padding: 26px 28px 22px;
   overflow: hidden;
   border: 1px solid var(--linha);
   border-radius: 14px;
   background: var(--painel);
-  cursor: pointer;
-  img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+  > :not(.painel-capa-fundo) {
+    position: relative;
   }
-  &:hover .painel-capa-trocar,
-  &:focus-within .painel-capa-trocar {
-    opacity: 1;
+  &.com-imagem {
+    color: #f1efe9;
+    .painel-capa-fundo {
+      filter: brightness(0.45);
+    }
+    .botao-texto {
+      color: #e7e5de;
+    }
   }
 }
 
-.painel-capa-letra {
-  font-family: var(--fonte-titulo);
-  font-size: 120px;
-  font-weight: 600;
-  color: var(--destaque-texto);
-}
-
-.painel-capa-trocar {
+.painel-capa-fundo {
   position: absolute;
-  right: 12px;
-  bottom: 12px;
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: rgba(10, 10, 12, 0.7);
-  color: #ecebe6;
-  font-size: 13px;
-  font-weight: 700;
-  opacity: 0;
-  transition: opacity 0.15s;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  .longe {
+    fill: color-mix(in srgb, var(--destaque) 10%, var(--campo));
+  }
+  .perto {
+    fill: color-mix(in srgb, var(--destaque) 16%, var(--campo));
+  }
 }
 
-.painel-titulo {
+.painel-capa-texto {
+  flex: 1 1 380px;
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
   h1 {
-    margin: 6px 0 0;
+    margin: 0;
     font-family: var(--fonte-titulo);
-    font-size: 54px;
+    font-size: clamp(38px, 6vw, 56px);
     font-weight: 600;
     line-height: 0.95;
+    overflow-wrap: anywhere;
   }
   .papel {
     margin: 0;
@@ -86,40 +80,236 @@
   gap: 10px;
 }
 
+.painel-capa.com-imagem .painel-convidar {
+  border-color: #f1efe9;
+  background: rgba(12, 12, 14, 0.55);
+  color: #f1efe9;
+}
+
 .painel-ir {
-  padding: 10px 22px;
-  font-size: 16px;
+  padding: 11px 24px;
+  font-size: 16.5px;
 }
 
-.painel-cartoes {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  grid-auto-rows: 1fr;
+// Trocar e tirar a capa: discretos, no canto de cima.
+.painel-capa .painel-capa-trocar {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  display: flex;
   gap: 14px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  font-size: 13px;
+  label {
+    cursor: pointer;
+  }
 }
 
-.painel-cartao {
-  position: relative;
-  height: 100%;
+// Encontros e grupo, lado a lado; em tela estreita, um embaixo do outro.
+.preparo {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr);
+  align-items: start;
+  gap: 28px;
+  margin-top: 30px;
+  > section {
+    margin-top: 0;
+  }
+  .inicio-sec small {
+    color: var(--tinta-suave);
+  }
+  @media (max-width: 860px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.encontros {
   display: flex;
   flex-direction: column;
+  gap: 12px;
+}
+
+.encontro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 4px;
-  padding: 16px 14px 14px;
+  gap: 12px 18px;
+  padding: 15px 18px;
   border: 1px solid var(--linha);
   border-radius: 12px;
   background: var(--papel);
-  color: inherit;
-  text-align: center;
-  text-decoration: none;
+  &[data-estado='combate'] {
+    border-color: var(--perigo);
+  }
+  @media (max-width: 560px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.encontro-corpo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.encontro-titulo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  svg {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: var(--destaque-texto);
+    stroke-width: 1.7;
+  }
   b {
     font-family: var(--fonte-titulo);
-    font-size: 21px;
+    font-size: 25px;
     font-weight: 600;
-    line-height: 1.1;
+    line-height: 1;
+    overflow-wrap: anywhere;
+  }
+}
+
+.encontro-estado {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--campo);
+  color: var(--tinta-suave);
+  font-family: var(--fonte-versalete);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: lowercase;
+  .encontro[data-estado='pronto'] & {
+    background: color-mix(in srgb, var(--vida-cheia) 18%, transparent);
+    color: var(--vida-cheia);
+  }
+  .encontro[data-estado='combate'] & {
+    background: color-mix(in srgb, var(--perigo) 18%, transparent);
+    color: var(--perigo);
+  }
+}
+
+.encontro-linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  color: var(--tinta-suave);
+  font-size: 14px;
+}
+
+.encontro-rostos {
+  display: flex;
+  gap: 4px;
+  > span {
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    border: 1.5px solid var(--perigo);
+    border-radius: 50%;
+    background: var(--campo);
+    color: var(--perigo);
+    font-family: var(--fonte-titulo);
+    font-size: 16px;
+    font-weight: 600;
+  }
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .encontro-mais {
+    border-style: dashed;
+    color: var(--tinta-suave);
+    font-family: var(--fonte-texto);
+    font-size: 12px;
+  }
+}
+
+.encontro-acoes {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  .botao-texto {
+    font-size: 13.5px;
+  }
+}
+
+.encontro-novo {
+  align-self: flex-start;
+  padding: 8px 14px;
+  border: 1px dashed var(--linha);
+  border-radius: 6px;
+  background: none;
+  color: var(--tinta);
+  &:hover {
+    border-color: var(--destaque);
+    color: var(--destaque-texto);
+  }
+}
+
+.grupo-lista {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  background: var(--papel);
+  list-style: none;
+  li + li {
+    border-top: 1px solid var(--linha);
+  }
+}
+
+.grupo-linha {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 42px 42px;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  color: inherit;
+  text-decoration: none;
+  &:hover b {
+    color: var(--destaque-texto);
+  }
+}
+
+.grupo-retrato {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 2px solid var(--cor-item);
+  border-radius: 50%;
+  color: var(--cor-item);
+  font-family: var(--fonte-titulo);
+  font-size: 20px;
+  font-weight: 600;
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.grupo-nome {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  > span:first-child {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 6px;
   }
   small {
     color: var(--tinta-suave);
@@ -127,10 +317,36 @@
   }
 }
 
-a.painel-cartao:hover b {
-  color: var(--destaque-texto);
+.grupo-vida {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  .vida-barra {
+    flex: 1;
+    height: 6px;
+  }
+  small {
+    white-space: nowrap;
+  }
 }
 
+.grupo-numero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  small {
+    color: var(--tinta-suave);
+    font-family: var(--fonte-versalete);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: lowercase;
+  }
+  b {
+    font-size: 17px;
+  }
+}
+
+// O retrato redondo dos inimigos na janela da mesa.
 .painel-cartao-retrato {
   width: 72px;
   height: 72px;
@@ -152,66 +368,160 @@ a.painel-cartao:hover b {
   }
 }
 
-.painel-cartao-vida {
-  width: 100%;
-  height: 5px;
-  margin-top: auto;
-  overflow: hidden;
-  border-radius: 3px;
-  background: var(--linha-fina);
-  span {
-    display: block;
-    height: 100%;
-    background: var(--vida-cheia, var(--rt-verde));
-  }
-}
-
-// O cartão do inimigo: o cartão inteiro abre a ficha (link por baixo); os botões ficam por cima dele.
-.painel-inimigo {
-  .painel-cartao-retrato {
-    border-color: var(--perigo);
-  }
-}
-
-.painel-cartao-abrir {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-}
-
-.painel-inimigo-acoes {
-  position: relative;
-  display: flex;
-  gap: 8px;
-  margin-top: auto;
-  padding-top: 8px;
-  .botao-texto {
-    font-size: 13px;
-  }
-  .botao {
-    padding: 3px 10px;
-    font-size: 13px;
-  }
-}
-
-.painel-novo form {
-  height: 100%;
-  display: flex;
+// O bestiário: o desafio no selo da carta e, ao lado, a ficha do monstro; quantos entram fica no rodapé.
+.selo-nd {
   flex-direction: column;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 16px 14px;
-  border: 1.5px dashed var(--linha);
-  border-radius: 12px;
+  gap: 0;
+  color: var(--cor-item);
+  font: 700 22px/1 var(--fonte-numeral);
+  small {
+    font: 700 11px/1 var(--fonte-versalete);
+    text-transform: lowercase;
+    color: var(--tinta-suave);
+  }
+}
+
+.catalogo-lado-monstro {
+  width: 440px;
+  .bloco-inimigo {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+}
+
+.catalogo-ingles {
+  color: var(--tinta-suave);
+  font-size: 13px;
+  font-style: italic;
+}
+
+// Os dois caminhos do Novo inimigo: abas largas, com o que cada uma faz embaixo do nome.
+.novo-modos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+  button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border: 1px solid var(--linha);
+    border-radius: 10px;
+    background: none;
+    color: var(--tinta-suave);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    &:hover {
+      color: var(--tinta);
+    }
+    &[aria-selected='true'] {
+      border-color: var(--perigo);
+      background: color-mix(in srgb, var(--perigo) 9%, transparent);
+      color: var(--tinta);
+      svg {
+        stroke: var(--perigo);
+      }
+    }
+  }
+  svg {
+    flex: none;
+    width: 26px;
+    height: 26px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  span {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
   b {
     font-family: var(--fonte-titulo);
     font-size: 21px;
     font-weight: 600;
+    line-height: 1.05;
   }
-  .campo-linha {
-    flex: none;
-    max-width: none;
-    width: 100%;
+  small {
+    font-size: 13px;
+  }
+}
+
+.novo-zero {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 560px;
+  margin: 18px auto 30px;
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    span {
+      color: var(--tinta-suave);
+      font: 700 13px var(--fonte-versalete);
+      text-transform: lowercase;
+    }
+  }
+  p {
+    margin: 0;
+    color: var(--tinta-suave);
+    font-size: 14px;
+  }
+}
+
+.novo-zero-nome {
+  height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--linha);
+  border-radius: 8px;
+  background: var(--campo);
+  color: var(--tinta);
+  font-family: var(--fonte-titulo);
+  font-size: 24px;
+  &:focus {
+    border-color: var(--perigo);
+    outline: none;
+  }
+}
+
+.novo-rodape {
+  .novo-pasta {
+    margin-right: auto;
+    color: var(--tinta-suave);
+    font-size: 13.5px;
+    b {
+      color: var(--tinta);
+    }
+  }
+  .encontro-quantos {
+    margin-left: 8px;
+  }
+}
+
+.encontro-quantos {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  small {
+    margin-right: 4px;
+    font: 700 12.5px var(--fonte-versalete);
+    text-transform: lowercase;
+    color: var(--tinta-suave);
+  }
+  b {
+    min-width: 2ch;
+    text-align: center;
+    font: 700 18px var(--fonte-numeral);
+  }
+  .botao-icone {
+    width: 28px;
+    height: 28px;
   }
 }
 
@@ -234,6 +544,72 @@ a.painel-cartao:hover b {
     color: var(--tinta-suave);
     font-weight: 700;
     text-decoration: none;
+  }
+}
+
+// A barra do alto da ficha do inimigo: a pasta à esquerda; duplicar, excluir e editar (ou voltar a ver) à direita.
+.inimigo-barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.inimigo-pasta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: var(--tinta-suave);
+    stroke-width: 1.7;
+    stroke-linejoin: round;
+  }
+  select,
+  input {
+    height: 34px;
+    min-width: 180px;
+    padding: 0 10px;
+    border: 1px solid var(--linha);
+    border-radius: 6px;
+    background: var(--campo);
+    color: var(--tinta);
+    font: inherit;
+  }
+}
+
+.inimigo-barra-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+  .botao svg {
+    width: 16px;
+    height: 16px;
+    margin-right: 6px;
+    vertical-align: -3px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+  }
+}
+
+// Ver a ficha: o bloco do jeito que fica na mesa, numa coluna de leitura.
+.inimigo-ver {
+  max-width: 760px;
+  margin: 0 auto;
+  .bloco-topo h3 {
+    font-size: 38px;
+  }
+  .bloco-retrato {
+    width: 84px;
+    height: 84px;
+    font-size: 40px;
   }
 }
 
@@ -395,14 +771,6 @@ a.painel-cartao:hover b {
   label:first-child {
     flex: 0 0 70px;
   }
-}
-
-.inimigo-rodape {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 10px;
 }
 
 .inimigo-previa {
@@ -635,6 +1003,8 @@ a.painel-cartao:hover b {
     margin: 0;
     font-size: 14px;
     line-height: 1.45;
+    // As listas de magias da Conjuração vêm em linhas.
+    white-space: pre-line;
   }
 }
 
@@ -758,14 +1128,6 @@ a.painel-cartao:hover b {
   min-height: 0;
   overflow-y: auto;
   padding: 12px;
-  .bloco-inimigo {
-    border-top-width: 1px;
-  }
-  > .botao-texto {
-    display: inline-block;
-    margin-top: 10px;
-    font-size: 13px;
-  }
 }
 
 .janela-inimigos-lista {
@@ -775,22 +1137,18 @@ a.painel-cartao:hover b {
   margin: 0;
   padding: 0;
   list-style: none;
-  button {
-    width: 100%;
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) 70px;
-    align-items: center;
-    gap: 10px;
-    padding: 8px 10px;
-    border: 1px solid var(--linha-fina);
+  // Aberto, o inimigo vira um cartão só: a linha em cima e o bloco embaixo.
+  > li.aberto {
+    border: 1px solid var(--perigo);
     border-radius: 10px;
     background: var(--papel);
-    color: var(--tinta);
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
-    &:hover {
-      border-color: var(--perigo);
+    .janela-inimigo-linha {
+      border-color: transparent;
+      border-bottom-color: var(--linha-fina);
+      border-radius: 10px 10px 0 0;
+    }
+    .janela-inimigo-seta {
+      transform: rotate(180deg);
     }
   }
   .painel-cartao-retrato {
@@ -799,6 +1157,49 @@ a.painel-cartao:hover b {
     margin: 0;
     border-color: var(--perigo);
     font-size: 20px;
+  }
+}
+
+.janela-inimigo-linha {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 70px 18px;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--linha-fina);
+  border-radius: 10px;
+  background: var(--papel);
+  color: var(--tinta);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  &:hover {
+    border-color: var(--perigo);
+  }
+}
+
+.janela-inimigo-seta {
+  grid-column: 4;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: var(--tinta-suave);
+  stroke-width: 2;
+  transition: transform 0.15s;
+}
+
+.janela-inimigo-bloco {
+  padding: 10px;
+  .bloco-inimigo {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  > .botao-texto {
+    display: inline-block;
+    margin-top: 10px;
+    font-size: 13px;
   }
 }
 
@@ -818,7 +1219,355 @@ a.painel-cartao:hover b {
 }
 
 .janela-inimigos-vazio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
   padding: 20px 10px;
   color: var(--tinta-suave);
   text-align: center;
+}
+
+// A biblioteca do painel: os inimigos em lista, por pasta --------------------------------------------------------
+
+.biblioteca {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.biblioteca-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  h2 {
+    margin: 0;
+    font-family: var(--fonte-titulo);
+    font-size: 27px;
+    font-weight: 600;
+  }
+}
+
+.biblioteca-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.pasta-nova,
+.pasta-renomear {
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--perigo);
+  border-radius: 6px;
+  background: var(--campo);
+  color: var(--tinta);
+  font: inherit;
+  outline: none;
+}
+
+.encontro-nome-novo {
+  align-self: flex-start;
+  width: min(100%, 280px);
+}
+
+// A barra dos marcados: fica presa no alto enquanto a lista rola, para mover sem perder de vista.
+.selecao {
+  position: sticky;
+  top: 10px;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 10px 14px;
+  border: 1px solid var(--perigo);
+  border-radius: 10px;
+  background: var(--papel);
+  box-shadow: var(--sombra);
+}
+
+.selecao-mover {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  small {
+    color: var(--tinta-suave);
+    font: 700 12.5px var(--fonte-versalete);
+    text-transform: lowercase;
+  }
+  // O nome da pasta como o mestre escreveu.
+  button {
+    padding: 4px 12px;
+    border: 1px solid var(--linha);
+    border-radius: 999px;
+    background: none;
+    color: var(--tinta);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: none;
+    cursor: pointer;
+    &:hover {
+      border-color: var(--perigo);
+      background: color-mix(in srgb, var(--perigo) 10%, transparent);
+    }
+  }
+}
+
+.selecao-acoes {
+  display: flex;
+  gap: 14px;
+  margin-left: auto;
+}
+
+// Cada pasta: o título que recolhe e, embaixo, os inimigos em linhas. Arrastar um inimigo até a pasta o põe nela.
+.pasta {
+  border: 1px solid var(--linha-fina);
+  border-radius: 10px;
+  background: var(--papel);
+  &.alvo {
+    border-color: var(--perigo);
+    background: color-mix(in srgb, var(--perigo) 7%, var(--papel));
+  }
+}
+
+.pasta-cabeca {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px 6px 6px;
+  .pasta-renomear {
+    margin-left: 6px;
+  }
+}
+
+.pasta-abrir {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--tinta);
+  font: inherit;
+  cursor: pointer;
+  &:hover {
+    background: var(--painel);
+  }
+  svg {
+    flex: none;
+    fill: none;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .pasta-seta {
+    width: 16px;
+    height: 16px;
+    stroke: var(--tinta-suave);
+    transition: transform 0.15s;
+  }
+  &[aria-expanded='true'] .pasta-seta {
+    transform: rotate(90deg);
+  }
+  .pasta-icone {
+    width: 19px;
+    height: 19px;
+    stroke: var(--perigo);
+  }
+  b {
+    font-family: var(--fonte-titulo);
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1;
+  }
+  small {
+    color: var(--tinta-suave);
+    font-size: 13px;
+  }
+}
+
+.pasta-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-left: auto;
+  .botao-icone {
+    width: 30px;
+    height: 30px;
+    color: var(--tinta-suave);
+    opacity: 0.75;
+    &:hover {
+      color: var(--tinta);
+      opacity: 1;
+    }
+  }
+  svg {
+    width: 17px;
+    height: 17px;
+  }
+}
+
+.pasta-lista {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0 6px 6px;
+  list-style: none;
+}
+
+// Um inimigo: marcar à esquerda, o nome (que abre a ficha) e duplicar à direita.
+.painel-inimigo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 6px 4px 10px;
+  border-top: 1px solid var(--linha-fina);
+  border-radius: 6px;
+  cursor: grab;
+  &:hover,
+  &.marcado {
+    background: var(--painel);
+  }
+  &.marcado {
+    box-shadow: inset 3px 0 0 var(--perigo);
+  }
+  &.arrastando {
+    opacity: 0.4;
+  }
+  .botao-icone {
+    flex: none;
+    width: 30px;
+    height: 30px;
+    color: var(--tinta-suave);
+    opacity: 0;
+    svg {
+      width: 16px;
+      height: 16px;
+    }
+  }
+  &:hover .botao-icone,
+  .botao-icone:focus-visible {
+    opacity: 1;
+  }
+  @media (hover: none) {
+    .botao-icone {
+      opacity: 1;
+    }
+  }
+}
+
+.painel-inimigo-marcar {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  accent-color: var(--perigo);
+  cursor: pointer;
+}
+
+.painel-inimigo-abrir {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 34px minmax(0, auto) minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 12px;
+  padding: 5px 0;
+  color: inherit;
+  text-decoration: none;
+  b {
+    overflow: hidden;
+    font-size: 15.5px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  small {
+    overflow: hidden;
+    color: var(--tinta-suave);
+    font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  &:hover b {
+    color: var(--destaque-texto);
+  }
+}
+
+.painel-inimigo-retrato {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1.5px solid var(--perigo);
+  border-radius: 50%;
+  color: var(--perigo);
+  font-family: var(--fonte-titulo);
+  font-size: 17px;
+  font-weight: 600;
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.pasta-vazia {
+  margin: 0;
+  padding: 4px 16px 14px 46px;
+  color: var(--tinta-suave);
+  font-size: 13.5px;
+  b {
+    color: var(--tinta);
+  }
+}
+
+// As pastas na janela dos inimigos da mesa: um título que recolhe a pasta.
+.janela-pasta {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto 18px;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 6px;
+  padding: 2px 4px;
+  border: 0;
+  background: none;
+  color: var(--tinta);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  &:first-child {
+    margin-top: 0;
+  }
+  > svg:first-child {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: var(--perigo);
+    stroke-width: 1.7;
+    stroke-linejoin: round;
+  }
+  b {
+    overflow: hidden;
+    font-family: var(--fonte-versalete);
+    font-size: 14px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  small {
+    color: var(--tinta-suave);
+    font-size: 12.5px;
+  }
+  &[aria-expanded='true'] .janela-inimigo-seta {
+    transform: rotate(180deg);
+  }
 }

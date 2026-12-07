@@ -83,7 +83,7 @@
 
 .mesa-pagina {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 380px;
+  grid-template-columns: minmax(0, 1fr) var(--largura-mensagens, 380px);
   min-height: 100vh;
 }
 
@@ -363,6 +363,11 @@ video.espelho {
   display: none;
 }
 
+// No Combate, a faixa das câmeras só aparece pelo botão do topo; escondida, continua montada (e na chamada).
+.cameras.cameras-escondidas {
+  display: none;
+}
+
 .lugar-numeros {
   grid-row: 1 / span 2;
   grid-column: 2;
@@ -557,6 +562,11 @@ video.espelho {
 .mesa-mensagens {
   height: 100vh;
   top: 0;
+  > .janela-borda {
+    top: 0;
+    bottom: 0;
+    left: -4px;
+  }
 }
 
 // O filtro das mensagens: um botão por personagem, com a inicial na cor dele no chat.
@@ -1159,5 +1169,1122 @@ video.espelho {
       flex-basis: 160px;
       height: 90px;
     }
+  }
+}
+
+// Combate (só o mestre) -------------------------------------------------------------------------------------------
+
+// A largura que conta é a do combate (a mesa divide a tela com a lateral e as mensagens), não a da janela.
+.combate {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 16px;
+  container-type: inline-size;
+}
+
+.combate-barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+
+.combate-rodada {
+  font-family: var(--fonte-titulo);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.combate-vez {
+  color: var(--tinta-suave);
+  b {
+    color: var(--tinta);
+  }
+}
+
+.combate-barra-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+// O "⋯": guarda o que se usa pouco (Encerrar o combate), num menu que abre embaixo dele.
+.combate-mais {
+  position: relative;
+}
+
+.combate-mais-botao {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--linha);
+  border-radius: 6px;
+  background: none;
+  color: var(--tinta-suave);
+  cursor: pointer;
+  svg {
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
+  }
+  &:hover,
+  &[aria-expanded='true'] {
+    border-color: var(--tinta-suave);
+    color: var(--tinta);
+  }
+}
+
+.combate-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  min-width: 190px;
+  padding: 4px;
+  border: 1px solid var(--linha);
+  border-radius: 8px;
+  background: var(--papel);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  button {
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: var(--tinta);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    &:hover,
+    &:focus-visible {
+      background: var(--painel);
+      color: var(--perigo);
+    }
+  }
+}
+
+// A ordem: linhas da mesma altura, para nada pular quando a vez passa. A da vez tem o filete vermelho e o fundo; a do
+// inimigo que está na ficha embaixo, só o fundo.
+.combate-ordem {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--linha-fina);
+  border-radius: 10px;
+  list-style: none;
+  > li + li {
+    border-top: 1px solid var(--linha-fina);
+  }
+}
+
+.ordem-linha {
+  display: flex;
+  align-items: center;
+  &.escolhido {
+    background: var(--painel);
+  }
+  &.vez {
+    background: color-mix(in srgb, var(--perigo) 12%, transparent);
+    box-shadow: inset 3px 0 0 var(--perigo);
+  }
+  &.fora,
+  &.sem-valor {
+    opacity: 0.5;
+  }
+  &.fora .ordem-nome b {
+    text-decoration: line-through;
+  }
+  &:hover .ordem-tirar,
+  &:focus-within .ordem-tirar {
+    opacity: 1;
+  }
+}
+
+// Valor, retrato, nome, vida e CA em colunas fixas, alinhadas de uma linha para a outra.
+.ordem-abrir {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 34px 34px minmax(0, 1fr) minmax(90px, 170px) 40px;
+  align-items: center;
+  gap: 12px;
+  min-height: 54px;
+  padding: 8px 6px 8px 12px;
+  border: 0;
+  background: none;
+  color: var(--tinta);
+  font: inherit;
+  text-align: left;
+  @container (max-width: 460px) {
+    grid-template-columns: 30px 30px minmax(0, 1fr) 40px;
+    .ordem-pv {
+      display: none;
+    }
+  }
+}
+
+button.ordem-abrir {
+  cursor: pointer;
+  &:hover {
+    background: color-mix(in srgb, var(--tinta) 5%, transparent);
+  }
+}
+
+.combate-valor {
+  font-size: 18px;
+  font-weight: 800;
+  text-align: center;
+  color: var(--tinta-suave);
+  .vez & {
+    color: var(--destaque-texto);
+  }
+}
+
+.ordem-retrato {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 2px solid var(--cor-item, var(--linha));
+  border-radius: 50%;
+  color: var(--cor-item, var(--tinta-suave));
+  font-family: var(--fonte-titulo);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1;
+  .inimigo & {
+    border-color: var(--perigo);
+    color: var(--perigo);
+  }
+  .sem-valor & {
+    border-style: dashed;
+  }
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.ordem-nome {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  b {
+    overflow: hidden;
+    font-size: 16px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  small {
+    color: var(--tinta-suave);
+    font-size: 13px;
+  }
+}
+
+.ordem-condicao {
+  padding: 0 8px;
+  border: 1px solid var(--ouro);
+  border-radius: 999px;
+  color: var(--ouro);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ordem-pv {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  small {
+    flex: none;
+    min-width: 46px;
+    color: var(--tinta);
+    font-size: 14.5px;
+    font-weight: 700;
+  }
+}
+
+.ordem-vida {
+  flex: 1;
+  display: block;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--linha-fina);
+  > span {
+    display: block;
+    height: 100%;
+    background: var(--vida-cheia);
+  }
+  &[data-vida='ferida'] > span {
+    background: var(--vida-ferida);
+  }
+  &[data-vida='critica'] > span {
+    background: var(--vida-critica);
+  }
+  &.ordem-vida-pc > span {
+    background: var(--cor-item, var(--vida-cheia));
+  }
+}
+
+// A CA da linha num escudinho, como o da ficha embaixo; o "CA" escrito fica só para o leitor de tela.
+.ordem-ca {
+  width: 36px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  padding-bottom: 6px;
+  background: color-mix(in srgb, var(--tinta) 12%, transparent);
+  clip-path: polygon(50% 100%, 0 74%, 0 0, 100% 0, 100% 74%);
+  b {
+    font-size: 16px;
+    font-weight: 800;
+  }
+  small {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+.ordem-tirar,
+.ordem-tirar-vago {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  margin-right: 8px;
+}
+
+.ordem-tirar {
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--tinta-suave);
+  opacity: 0;
+  cursor: pointer;
+  svg {
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+  &:hover {
+    background: var(--linha-fina);
+    color: var(--perigo);
+  }
+  @media (hover: none) {
+    opacity: 1;
+  }
+}
+
+.ordem-vazia {
+  padding: 18px 14px;
+  color: var(--tinta-suave);
+  text-align: center;
+}
+
+.ordem-adicionar button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border: 0;
+  background: none;
+  color: var(--tinta-suave);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  &:hover,
+  &[aria-expanded='true'] {
+    color: var(--tinta);
+  }
+}
+
+// A ficha do inimigo da vez (ou do clicado), embaixo da lista, sempre no mesmo lugar.
+.combate-ficha {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 20px;
+  border: 1px solid var(--linha-fina);
+  border-top: 3px solid var(--linha);
+  border-radius: 10px;
+  background: var(--papel);
+  &.vez {
+    border-top-color: var(--perigo);
+  }
+  &.derrotado {
+    .combate-retrato,
+    .combate-numeros {
+      opacity: 0.55;
+    }
+  }
+}
+
+.combate-ficha-topo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.combate-retrato {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 2px solid var(--perigo);
+  border-radius: 50%;
+  color: var(--perigo);
+  font-family: var(--fonte-titulo);
+  font-size: 26px;
+  font-weight: 600;
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.combate-nome {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  b {
+    font-family: var(--fonte-titulo);
+    font-size: 30px;
+    font-weight: 600;
+    line-height: 1;
+    overflow-wrap: anywhere;
+  }
+  small {
+    color: var(--tinta-suave);
+    font-size: 13.5px;
+  }
+  .vez & small {
+    color: var(--destaque-texto);
+    font-weight: 700;
+  }
+}
+
+.combate-reduzir {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--linha);
+  border-radius: 6px;
+  background: none;
+  color: var(--tinta-suave);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  svg {
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  &:hover {
+    border-color: var(--tinta-suave);
+    color: var(--tinta);
+  }
+}
+
+.combate-editar {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--tinta-suave);
+  cursor: pointer;
+  svg {
+    width: 17px;
+    height: 17px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  &:hover {
+    background: var(--painel);
+    color: var(--tinta);
+  }
+}
+
+// O foco da ficha: a CA num escudo grande, a vida enorme com a barra grossa (o número toma a cor da barra quando o
+// inimigo está ferido) e, ao lado, deslocamento e percepção. Estreito, o lado desce para baixo da vida.
+.combate-numeros {
+  --cor-vida: var(--tinta);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px 30px;
+  padding: 20px 22px;
+  border-radius: 12px;
+  background: var(--painel);
+  &[data-vida='ferida'] {
+    --cor-vida: var(--vida-ferida);
+  }
+  &[data-vida='critica'] {
+    --cor-vida: var(--vida-critica);
+  }
+  small,
+  dt {
+    color: var(--tinta-suave);
+    font-family: var(--fonte-versalete);
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: lowercase;
+  }
+  @container (max-width: 560px) {
+    grid-template-columns: auto minmax(0, 1fr);
+    .combate-outros {
+      grid-column: 1 / -1;
+      flex-direction: row;
+      gap: 26px;
+    }
+  }
+}
+
+.combate-ca {
+  width: 84px;
+  height: 94px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 14px;
+  background: color-mix(in srgb, var(--tinta) 12%, transparent);
+  clip-path: polygon(50% 100%, 0 74%, 0 0, 100% 0, 100% 74%);
+  b {
+    font-size: 40px;
+    font-weight: 800;
+    line-height: 1;
+  }
+}
+
+.combate-vida {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  .bloco-barra {
+    height: 12px;
+    border-radius: 6px;
+  }
+}
+
+.combate-vida-numero {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  b {
+    color: var(--cor-vida);
+    font-size: 52px;
+    font-weight: 800;
+    line-height: 0.9;
+  }
+  i {
+    color: var(--tinta-suave);
+    font-size: 22px;
+    font-style: normal;
+    font-weight: 700;
+  }
+}
+
+.combate-mudar {
+  display: flex;
+  gap: 6px;
+  input {
+    width: 72px;
+    height: 40px;
+    padding: 0 8px;
+    border: 1px solid var(--linha);
+    border-radius: 6px;
+    background: var(--campo);
+    color: var(--tinta);
+    font: inherit;
+    font-size: 17px;
+    font-weight: 700;
+    text-align: center;
+  }
+  .botao {
+    height: 40px;
+    padding: 0 16px;
+  }
+}
+
+.combate-outros {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding-left: 24px;
+  border-left: 1px solid var(--linha-fina);
+  dd {
+    margin: 2px 0 0;
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  @container (max-width: 560px) {
+    padding: 14px 0 0;
+    border-top: 1px solid var(--linha-fina);
+    border-left: 0;
+  }
+}
+
+.bloco-barra[data-vida='cheia'] span {
+  background: var(--vida-cheia);
+}
+.bloco-barra[data-vida='ferida'] span {
+  background: var(--vida-ferida);
+}
+.bloco-barra[data-vida='critica'] span {
+  background: var(--vida-critica);
+}
+
+// As últimas rolagens do inimigo: a mais nova grande, as anteriores menores e apagadas.
+.combate-rolagens {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 16px;
+    padding: 4px 12px;
+    border-left: 3px solid transparent;
+    color: var(--tinta-suave);
+    font-size: 13.5px;
+    strong {
+      color: var(--tinta);
+      font-size: 15px;
+    }
+    small {
+      margin-left: 3px;
+      font-size: 12.5px;
+    }
+    em {
+      font-size: 12.5px;
+      font-style: normal;
+      font-weight: 700;
+    }
+  }
+  li:first-child {
+    padding: 10px 14px;
+    border-left-color: var(--linha);
+    border-radius: 4px;
+    background: var(--painel);
+    color: var(--tinta);
+    font-size: 15px;
+    strong {
+      font-size: 24px;
+      line-height: 1;
+    }
+    small {
+      color: var(--tinta-suave);
+    }
+  }
+  li.critico {
+    border-left-color: var(--vida-cheia);
+    em {
+      color: var(--vida-cheia);
+    }
+  }
+  li.falha {
+    border-left-color: var(--vida-critica);
+    em {
+      color: var(--vida-critica);
+    }
+  }
+}
+
+.combate-rolagem-nome {
+  min-width: 110px;
+}
+
+// O que muda o dano, em faixas coloridas: vulnerável em vermelho, resistente em ouro, imune em azul.
+.combate-defesas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  li {
+    --cor-defesa: var(--ouro);
+    padding: 5px 12px;
+    border: 1px solid color-mix(in srgb, var(--cor-defesa) 55%, transparent);
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--cor-defesa) 10%, transparent);
+    font-size: 14px;
+    b {
+      color: var(--cor-defesa);
+    }
+  }
+  [data-tipo='vulneravel'] {
+    --cor-defesa: var(--perigo);
+  }
+  [data-tipo='imune'] {
+    --cor-defesa: var(--pal-celeste);
+  }
+}
+
+// As ações à esquerda (o que se lê no turno) e, à direita, atributos e detalhes; estreito, um embaixo do outro.
+.combate-ficha-corpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 270px);
+  align-items: start;
+  gap: 22px;
+  padding-top: 16px;
+  border-top: 1px solid var(--linha-fina);
+  @container (max-width: 700px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.combate-acoes {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.combate-grupo {
+  h4 {
+    margin: 0 0 8px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid color-mix(in srgb, var(--perigo) 40%, transparent);
+    color: var(--perigo);
+    font-family: var(--fonte-titulo);
+    font-size: 21px;
+    font-weight: 600;
+  }
+  > ul {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}
+
+// Uma ação: o nome e o botão de rolar na mesma linha, o texto embaixo.
+.combate-acao {
+  padding: 10px 12px;
+  border: 1px solid var(--linha-fina);
+  border-radius: 8px;
+  &.rolada {
+    border-color: color-mix(in srgb, var(--perigo) 60%, transparent);
+  }
+  p {
+    max-width: 75ch;
+    margin: 6px 0 0;
+    color: var(--tinta-suave);
+    font-size: 14.5px;
+    line-height: 1.5;
+    // As listas de magias da Conjuração vêm em linhas.
+    white-space: pre-line;
+  }
+}
+
+.combate-acao-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  > b {
+    font-size: 16.5px;
+  }
+}
+
+.combate-rolar {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  padding: 4px 10px 4px 4px;
+  border: 1px solid color-mix(in srgb, var(--perigo) 60%, transparent);
+  border-radius: 7px;
+  background: none;
+  color: var(--tinta);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  &:hover {
+    border-color: var(--perigo);
+    background: color-mix(in srgb, var(--perigo) 10%, transparent);
+  }
+  &:not(:has(.combate-rolar-acerto)) {
+    padding-left: 10px;
+  }
+}
+
+.combate-rolar-acerto {
+  padding: 2px 8px;
+  border-radius: 5px;
+  background: var(--perigo);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.combate-acao .combate-acao-resultado {
+  display: flex;
+  gap: 16px;
+  color: var(--tinta);
+  font-size: 14px;
+  strong {
+    font-size: 18px;
+  }
+}
+
+.combate-sem-acoes,
+.combate-notas {
+  margin: 0;
+  color: var(--tinta-suave);
+  font-size: 14px;
+  white-space: pre-wrap;
+}
+
+// O lado fica parado enquanto as ações rolam, se a ficha for comprida.
+.combate-lado {
+  position: sticky;
+  top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  @container (max-width: 700px) {
+    position: static;
+  }
+}
+
+// Os atributos com o modificador grande (é ele que entra no teste) e o valor pequeno embaixo.
+.combate-atributos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  @container (max-width: 700px) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  button {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 6px 2px 5px;
+    border: 1px solid var(--linha-fina);
+    border-radius: 8px;
+    background: none;
+    color: var(--tinta);
+    font: inherit;
+    cursor: pointer;
+    &:hover {
+      border-color: var(--perigo);
+    }
+  }
+  small {
+    color: var(--tinta-suave);
+    font-family: var(--fonte-versalete);
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: lowercase;
+  }
+  b {
+    font-size: 21px;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+  span {
+    color: var(--tinta-suave);
+    font-size: 12px;
+  }
+}
+
+.combate-props {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  font-size: 14px;
+  dt {
+    color: var(--tinta-suave);
+    font-family: var(--fonte-versalete);
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: lowercase;
+  }
+  dd {
+    margin: 1px 0 0;
+    line-height: 1.4;
+  }
+}
+
+.combate-golpes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 8px;
+  button {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: 9px 12px;
+    border: 1px solid var(--linha);
+    border-radius: 8px;
+    background: none;
+    color: var(--tinta);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    &:hover {
+      border-color: var(--perigo);
+      background: color-mix(in srgb, var(--perigo) 8%, transparent);
+    }
+  }
+  b {
+    font-size: 14.5px;
+  }
+  small {
+    color: var(--tinta-suave);
+    font-size: 12.5px;
+  }
+}
+
+.combate-condicoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.combate-condicao {
+  padding: 2px 9px;
+  border: 1px solid var(--ouro);
+  border-radius: 999px;
+  background: none;
+  color: var(--ouro);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.combate-nova-condicao {
+  height: 26px;
+  padding: 0 6px;
+  border: 1px dashed var(--linha);
+  border-radius: 999px;
+  background: none;
+  color: var(--tinta-suave);
+  font: inherit;
+  font-size: 12.5px;
+}
+
+// O elenco ("Adicionar inimigos"): os inimigos da mesa como interruptores, uma aba por pasta. No combate, cheio e com a
+// iniciativa; fora, tracejado e com o "+".
+.elenco {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--linha-fina);
+  border-radius: 10px;
+  background: var(--barra);
+}
+
+.elenco-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.elenco-abas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  button {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 5px 10px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: none;
+    color: var(--tinta-suave);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    &:hover {
+      color: var(--tinta);
+    }
+    &[aria-selected='true'] {
+      border-bottom-color: var(--perigo);
+      color: var(--tinta);
+    }
+  }
+  small {
+    font-weight: 400;
+  }
+}
+
+.elenco-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-left: auto;
+  .botao-texto {
+    font-size: 13.5px;
+  }
+}
+
+.elenco-lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.elenco-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px 5px 5px;
+  border: 1px dashed var(--linha);
+  border-radius: 999px;
+  background: none;
+  color: var(--tinta);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  user-select: none;
+  -webkit-touch-callout: none;
+  &:hover {
+    border-color: var(--perigo);
+  }
+  &[aria-pressed='true'] {
+    border-style: solid;
+    border-color: var(--perigo);
+    background: color-mix(in srgb, var(--perigo) 14%, transparent);
+    .elenco-marca {
+      background: var(--perigo);
+      color: #fff;
+    }
+  }
+  &.derrotado {
+    opacity: 0.55;
+  }
+  &.digitando {
+    border-style: solid;
+    border-color: var(--perigo);
+    cursor: default;
+  }
+}
+
+.elenco-marca,
+.elenco-campo {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.elenco-marca {
+  display: grid;
+  place-items: center;
+  background: var(--linha-fina);
+  color: var(--tinta-suave);
+}
+
+.elenco-campo {
+  width: 44px;
+  border: 1px solid var(--perigo);
+  border-radius: 999px;
+  background: var(--campo);
+  color: var(--tinta);
+  font-family: inherit;
+}
+
+.elenco-nome {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+  b {
+    font-size: 14.5px;
+  }
+  small {
+    color: var(--tinta-suave);
+    font-size: 12px;
+  }
+}
+
+.elenco-novo {
+  padding: 5px 14px;
+  border: 1px dashed var(--linha);
+  border-radius: 999px;
+  background: none;
+  color: var(--tinta-suave);
+  font: inherit;
+  cursor: pointer;
+  &:hover {
+    border-color: var(--perigo);
+    color: var(--tinta);
   }
 }

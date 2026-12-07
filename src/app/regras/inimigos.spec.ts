@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { acaoVazia, inimigoVazio, normalizarInimigo } from '../modelos/inimigo';
-import { bonusDoNd, duplicarInimigo, mudarVida, valorDoNd, xpDoNd } from './inimigos';
+import {
+  bonusDoNd,
+  duplicarInimigo,
+  mudarVida,
+  sentidosDoInimigo,
+  valorDoNd,
+  xpDoNd,
+} from './inimigos';
 
 describe('fichas de inimigo', () => {
   it('lê o ND como no livro', () => {
@@ -53,5 +60,21 @@ describe('fichas de inimigo', () => {
     expect(i.acoes[0].tipo).toBe('acao');
     expect(i.acoes[0].acerto).toBe(6);
     expect(i.imagem).toBe('');
+  });
+
+  it('separa a percepção passiva do resto dos sentidos', () => {
+    expect(sentidosDoInimigo('visão no escuro 18 m, Percepção passiva 9')).toEqual({
+      passiva: 9,
+      resto: 'visão no escuro 18 m',
+    });
+    expect(sentidosDoInimigo('Percepção passiva 12')).toEqual({ passiva: 12, resto: '' });
+    expect(
+      sentidosDoInimigo('percepção às cegas 3 m, Percepção passiva 21, visão no escuro 36 m'),
+    ).toEqual({ passiva: 21, resto: 'percepção às cegas 3 m, visão no escuro 36 m' });
+    expect(sentidosDoInimigo('percepcao passiva: 14')).toEqual({ passiva: 14, resto: '' });
+    expect(sentidosDoInimigo(' visão no escuro 18 m ')).toEqual({
+      passiva: null,
+      resto: 'visão no escuro 18 m',
+    });
   });
 });

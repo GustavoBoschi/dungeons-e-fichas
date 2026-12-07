@@ -72,3 +72,12 @@ export function estadoDaVida(v: Vida): EstadoDaVida {
   if (pct > 25) return 'ferido';
   return 'critico';
 }
+
+/** "24/32 +5": a vida atual, o máximo e os temporários, como a mesa mostra; sem vida nenhuma, ''. */
+export function textoDaVida(v: Vida): string {
+  const atual = valido(v.pvAtual) ? v.pvAtual : valido(v.pvMax) ? v.pvMax : null;
+  if (atual === null) return '';
+  const max = valido(v.pvMax) && v.pvMax > 0 ? '/' + v.pvMax : '';
+  const temp = valido(v.pvTemp) && v.pvTemp > 0 ? ' +' + v.pvTemp : '';
+  return `${atual}${max}${temp}`;
+}

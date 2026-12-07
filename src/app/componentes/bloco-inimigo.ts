@@ -64,14 +64,16 @@ const ROLAGENS_A_VISTA = 6;
       </span>
     </div>
 
-    <form class="bloco-dano" (submit)="$event.preventDefault()">
-      <input #quanto inputmode="numeric" placeholder="0" aria-label="Quanto de dano ou cura" />
-      <button type="button" class="botao perigo" (click)="vida(quanto, 1)">Dano</button>
-      <button type="button" class="botao" (click)="vida(quanto, -1)">Cura</button>
-      <button type="button" class="botao" (click)="porNaIniciativa()" [disabled]="!mesa()">
-        {{ naIniciativa() ? 'Na iniciativa: ' + naIniciativa() : 'Pôr na iniciativa' }}
-      </button>
-    </form>
+    @if (!soLeitura()) {
+      <form class="bloco-dano" (submit)="$event.preventDefault()">
+        <input #quanto inputmode="numeric" placeholder="0" aria-label="Quanto de dano ou cura" />
+        <button type="button" class="botao perigo" (click)="vida(quanto, 1)">Dano</button>
+        <button type="button" class="botao" (click)="vida(quanto, -1)">Cura</button>
+        <button type="button" class="botao" (click)="porNaIniciativa()" [disabled]="!mesa()">
+          {{ naIniciativa() ? 'Na iniciativa: ' + naIniciativa() : 'Pôr na iniciativa' }}
+        </button>
+      </form>
+    }
 
     <ul class="bloco-atributos" aria-label="Atributos (clique para rolar o teste)">
       @for (a of ATRIBUTOS; track a.id) {
@@ -158,6 +160,8 @@ export class BlocoInimigo {
   readonly mesa = input('');
   /** O valor que este inimigo já tem na iniciativa, para o botão mostrar. */
   readonly naIniciativa = input<number | null>(null);
+  /** Só para ver (o bestiário): sem dano, cura e iniciativa; os testes e ataques ainda rolam aqui. */
+  readonly soLeitura = input(false);
   readonly mudou = output<Inimigo>();
 
   private readonly nuvem = inject(NuvemService);
